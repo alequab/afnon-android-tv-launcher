@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class PrayerDayActivity extends Screen {
 
-    private static final int ROWS = 6, HOME = ROWS, ROOM = ROWS + 1;
+    private static final int ROWS = 6, HOME = ROWS, ROOM = ROWS + 1, DETAILS = ROWS + 2;
     private static final float ROW_TOP = 236, ROW_H = 104, ROW_GAP = 12;
 
     private final FocusTile[] row = new FocusTile[ROWS];
@@ -30,7 +30,7 @@ public class PrayerDayActivity extends Screen {
     private final Icon[] bellIcon = new Icon[ROWS];
     /** 0 past, 1 now, 2 upcoming; the row's resting look. */
     private final int[] state = new int[ROWS];
-    private FocusTile homePill;
+    private FocusTile homePill, detailsPill;
     private TextView dates, degrees, direction, northLabel, qiblaHint, roomLabel;
     private QiblaView dial;
     private FocusTile roomButton;
@@ -73,6 +73,7 @@ public class PrayerDayActivity extends Screen {
         place(head, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         homePill = homePill();
+        detailsPill = detailsPill();
 
         for (int i = 0; i < ROWS; i++) row[i] = prayerRow(i);
 
@@ -112,6 +113,36 @@ public class PrayerDayActivity extends Screen {
         b.setOnClickListener(v -> finish());
         b.setOnFocusChangeListener((v, has) -> { if (has) setHints(hints, java.util.Collections.singletonList(t.hintOk(t.home()))); });
         placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W), 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
+        return b;
+    }
+
+    /** The day in detail (DayTimesActivity), beside the Home pill. */
+    private FocusTile detailsPill() {
+        FocusTile b = new FocusTile(this, 36);
+        b.setRest(0, Tokens.LINE_SOFT, 2);
+        TextView label = text(ui400, 24, Tokens.PLASTER_100);
+        label.setText(t.day("open"));
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
+        b.addView(label, new FrameLayout.LayoutParams(-2, -1));
+        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
+        b.setOnClickListener(v -> startActivity(new android.content.Intent(this, DayTimesActivity.class)));
+        b.setOnFocusChangeListener((v, has) -> {
+            if (has) {
+                List<String> h = new ArrayList<>();
+                h.add(t.hintOk(t.day("open")));
+                h.add(t.day("hintDetails"));
+                setHints(hints, h);
+            }
+        });
+        placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W) + 230, 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
+        // Once the Home pill is measured, sit 16px beyond it.
+        homePill.post(() -> {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) b.getLayoutParams();
+            int reach = Ui.ipx(FocusTile.REACH);
+            lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + 16) + homePill.getWidth() - 3 * reach);
+            b.setLayoutParams(lp);
+        });
         return b;
     }
 
@@ -429,6 +460,8 @@ public class PrayerDayActivity extends Screen {
         int from = current();
         int to;
         if (from < 0) to = day.nextIndex;
+        else if (from == DETAILS) to = k == KeyEvent.KEYCODE_DPAD_RIGHT ? HOME : (k == KeyEvent.KEYCODE_DPAD_DOWN ? 0 : -1);
+        else if (from == HOME && k == KeyEvent.KEYCODE_DPAD_LEFT) to = DETAILS;
         else if (from == ROOM) to = k == KeyEvent.KEYCODE_DPAD_LEFT ? lastRow : (k == KeyEvent.KEYCODE_DPAD_UP ? HOME : -1);
         else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) to = from == HOME ? -1 : ROOM;
         else if (k == KeyEvent.KEYCODE_DPAD_LEFT) to = -1;
@@ -436,6 +469,7 @@ public class PrayerDayActivity extends Screen {
         else if (k == KeyEvent.KEYCODE_DPAD_UP) to = from == 0 ? HOME : from - 1;
         else to = Math.min(ROWS - 1, from + 1);
         if (to == HOME) homePill.requestFocus();
+        else if (to == DETAILS) detailsPill.requestFocus();
         else if (to == ROOM) roomButton.requestFocus();
         else if (to >= 0) row[to].requestFocus();
         return true;
@@ -470,6 +504,7 @@ public class PrayerDayActivity extends Screen {
         View f = getCurrentFocus();
         if (f == homePill) return HOME;
         if (f == roomButton) return ROOM;
+        if (f == detailsPill) return DETAILS;
         for (int i = 0; i < ROWS; i++) if (row[i] == f) return i;
         return -1;
     }

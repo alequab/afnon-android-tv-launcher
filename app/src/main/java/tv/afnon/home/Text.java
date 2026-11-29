@@ -687,4 +687,107 @@ final class Text {
     }
 
     String hijriSuffix() { return ar ? " هـ" : " AH"; }
+
+    // ---------------------------------------------------------------- The day in detail (DayTimesActivity)
+
+    /** Arabic and English for the day-in-detail screen, by key. */
+    private static final java.util.Map<String, String[]> DAY = new java.util.HashMap<>();
+    static {
+        String[][] rows = {
+            {"title", "تفاصيل اليوم", "The day in detail"},
+            {"open", "تفاصيل اليوم", "Day in detail"},
+            // Windows: name, then why
+            {"fajr", "وقت الفجر", "Fajr time"},
+            {"fajr.why", "من طلوع الفجر الصادق حتى الشروق", "From true dawn until sunrise"},
+            {"afterFajr", "نهي بعد صلاة الفجر", "Forbidden after Fajr prayer"},
+            {"afterFajr.why", "لا نافلة بعد أن تصلّي الفجر حتى تطلع الشمس", "No voluntary prayer after Fajr until sunrise"},
+            {"sunrise", "نهي عند الشروق", "Forbidden at sunrise"},
+            {"sunrise.why", "حين تطلع الشمس حتى ترتفع قيد رمح", "From sunrise until the sun is a spear's length up"},
+            {"duha", "الضحى", "Duha"},
+            {"duha.why", "لا فريضة، والنافلة جائزة", "No obligatory prayer; voluntary prayer is allowed"},
+            {"zenith", "نهي عند الزوال", "Forbidden at the zenith"},
+            {"zenith.why", "حين يقوم قائم الظهيرة حتى تميل الشمس", "While the sun stands at its height, until it turns"},
+            {"dhuhr", "وقت الظهر", "Dhuhr time"},
+            {"dhuhr.why", "من الزوال حتى دخول العصر", "From noon until Asr begins"},
+            {"asr", "العصر · وقت الاختيار", "Asr · chosen time"},
+            {"asr.why", "صلِّها قبل أن تصفرّ الشمس", "Pray it before the sun turns yellow"},
+            {"afterAsr", "نهي بعد صلاة العصر", "Forbidden after Asr prayer"},
+            {"afterAsr.why", "لا نافلة بعد أن تصلّي العصر حتى تغرب الشمس", "No voluntary prayer after Asr until sunset"},
+            {"yellow", "العصر · وقت الاضطرار", "Asr · necessity time"},
+            {"yellow.why", "وقت نهي، ولا تؤخَّر العصر إليه إلا لعذر", "A forbidden time: delay Asr to it only with an excuse"},
+            {"maghrib", "وقت المغرب", "Maghrib time"},
+            {"maghrib.why", "من الغروب حتى مغيب الشفق", "From sunset until the twilight is gone"},
+            {"isha", "العشاء · وقت الاختيار", "Isha · chosen time"},
+            {"isha.why", "حتى نصف الليل", "Until the middle of the night"},
+            {"ishaNeed", "العشاء · وقت الاضطرار", "Isha · necessity time"},
+            {"ishaNeed.why", "من نصف الليل حتى الفجر، لا تؤخَّر إليه إلا لعذر", "Midnight to Fajr: only with an excuse"},
+            // Short names inside the band
+            {"s.duha", "الضحى · نافلة", "Duha"},
+            {"s.dhuhr", "الظهر", "Dhuhr"},
+            {"s.asr", "اختيار", "Chosen"},
+            {"s.maghrib", "المغرب", "Maghrib"},
+            {"s.isha", "العشاء · اختيار", "Isha · chosen"},
+            {"s.ishaNeed", "اضطرار", "Necessity"},
+            {"s.fajr", "الفجر", "Fajr"},
+            // Marks and callouts
+            {"half", "نصف الليل", "Midnight"},
+            {"lastThird", "الثلث الآخر", "Last third"},
+            {"lastThird.row", "الثلث الآخر من الليل", "Last third of the night"},
+            {"lastThird.why", "وقت قيام الليل", "The time for night prayer"},
+            {"c.sunrise", "نهي · الشروق", "Sunrise"},
+            {"c.zenith", "نهي · الزوال", "Zenith"},
+            {"c.yellow", "نهي · الاصفرار", "Yellowing"},
+            {"f.afterFajr", "بعد صلاة الفجر", "After Fajr prayer"},
+            {"f.sunrise", "عند الشروق", "At sunrise"},
+            {"f.zenith", "عند الزوال", "At the zenith"},
+            {"f.afterAsr", "بعد صلاة العصر", "After Asr prayer"},
+            {"f.yellow", "عند اصفرار الشمس", "When the sun yellows"},
+            {"forbiddenToday", "أوقات النهي اليوم", "Today's forbidden times"},
+            {"sunUp", "ارتفاع الشمس", "Sun up"},
+            {"yellowing", "الاصفرار", "Yellowing"},
+            {"zenithMark", "الزوال", "Zenith"},
+            {"pageDuha", "الشروق والضحى", "Sunrise & Duha"},
+            {"chosen", "وقت الاختيار", "Chosen time"},
+            {"need", "وقت الاضطرار", "Necessity time"},
+            {"needForbidden", "وقت الاضطرار · نهي", "Necessity · forbidden"},
+            // Legend
+            {"l.prayer", "وقت الصلاة", "Prayer time"},
+            {"l.need", "وقت الاضطرار", "Necessity time"},
+            {"l.strict", "وقت نهي", "Forbidden"},
+            {"l.soft", "نهي بعد أداء الصلاة", "Forbidden after praying"},
+            {"l.free", "لا فريضة", "No obligatory prayer"},
+            {"l.now", "الآن", "Now"},
+            // Ledger groups and arch
+            {"g.day", "النهار", "Day"},
+            {"g.night", "العصر والليل", "Asr and night"},
+            {"thenForbidden", "ثم وقت نهي حتى %s", "Then forbidden until %s"},
+            // Status
+            {"left", "باقٍ %s", "%s left"},
+            {"until", "حتى %s", "until %s"},
+            {"from", "من %s", "from %s"},
+            {"passed", "مضى اليوم", "Passed today"},
+            {"nowAt", "الآن %s", "Now %s"},
+            // Looks
+            {"look0", "شريط اليوم", "Day band"},
+            {"look1", "مسار الشمس", "Sun path"},
+            {"look2", "سجل اليوم", "Day list"},
+            {"look3", "دائرة اليوم", "Day circle"},
+            {"look4", "نصف دائرة", "Half circle"},
+            {"look5", "صلاة صلاة", "One prayer at a time"},
+            {"hintLook", "OK  الشكل التالي: %s", "OK  Next look: %s"},
+            {"hintMoveLR", "◀ ▶  التنقّل", "◀ ▶  Move"},
+            {"hintMoveUD", "▲ ▼  التنقّل", "▲ ▼  Move"},
+            {"hintPrayer", "◀ ▶  الصلاة السابقة والتالية", "◀ ▶  Previous and next prayer"},
+            {"hintBack", "رجوع  مواقيت اليوم", "Back  Today's prayers"},
+            {"hintDetails", "تفاصيل اليوم: أوقات النهي والاختيار", "Day in detail: forbidden and chosen times"},
+        };
+        for (String[] r : rows) DAY.put(r[0], new String[] {r[1], r[2]});
+    }
+
+    /** A day-in-detail string; %s is filled with {@code arg}, in this screen's digits. */
+    String day(String key, String... arg) {
+        String[] v = DAY.get(key);
+        String s = v == null ? key : v[ar ? 0 : 1];
+        return d(arg.length > 0 ? String.format(java.util.Locale.US, s, (Object[]) arg) : s);
+    }
 }
