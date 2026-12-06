@@ -30,7 +30,8 @@ final class Switch extends View {
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight(), r = h / 2;
-        p.setColor(on ? (focused ? Tokens.LAPIS_900 : Tokens.GOLD_400) : Tokens.LAPIS_700);
+        // On at rest is plaster, as a picked segment: gold means focus, so only the focused row's switch shows gold.
+        p.setColor(on ? (focused ? Tokens.LAPIS_900 : Tokens.PLASTER_100) : Tokens.LAPIS_700);
         c.drawRoundRect(0, 0, w, h, r, r, p);
         float knob = h * 18 / 48, inset = h * 6 / 48;
         boolean atEnd = on;

@@ -390,7 +390,7 @@ final class PrayerWatch {
         words.setOrientation(LinearLayout.VERTICAL);
         TextView label = text(ui, 20, Tokens.MIST_400, labelText);
         if (!t.ar) label.setLetterSpacing(0.2f);
-        TextView title = text(display, titleSize, Tokens.PLASTER_100, titleText);
+        TextView title = text(display, titleSize, Tokens.PLASTER_100, Screen.numbersIn(service, t, titleText));
         words.addView(label);
         words.addView(title);
         Screen.lineHeight(title, 1.1f);

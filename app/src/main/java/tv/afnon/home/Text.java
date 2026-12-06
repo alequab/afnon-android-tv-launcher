@@ -41,7 +41,6 @@ final class Text {
     String fav() { return ar ? "المفضلة" : "FAVOURITES"; }
     String more() { return ar ? "المزيد" : "MORE"; }
     /** Home's tile: the label over the count. */
-    String all(int n) { return d((ar ? "كل التطبيقات" : "All apps") + "\n" + n); }
     String ampm(boolean am) { return ar ? (am ? "ص" : "م") : (am ? "AM" : "PM"); }
     String adhanAt() { return ar ? "الأذان" : "Adhan at"; }
     String nowTag() { return ar ? "الآن" : "NOW"; }
@@ -59,6 +58,7 @@ final class Text {
     String hintOk(String what) { return "OK  " + what; }
     String hintApps() { return ar ? "◀  التطبيقات" : "▶  Apps"; }
     String hintMore() { return ar ? "▼  المزيد" : "▼  More"; }
+    String hintAllApps() { return ar ? "▼  كل التطبيقات" : "▼  All apps"; }
     String hintFavs() { return ar ? "▲  المفضلة" : "▲  Favourites"; }
     String open(String app) { return ar ? "فتح " + app : "Open " + app; }
     String network() { return ar ? "إعدادات الشبكة" : "Network settings"; }

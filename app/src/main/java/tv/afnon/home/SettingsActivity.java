@@ -43,7 +43,9 @@ public class SettingsActivity extends Screen {
     private static final int PRAYER = 0, ADJUST = 1, REMINDERS = 2, RADIO = 3, DISPLAY = 4, NETWORK = 5, DEVICE = 6,
         NEWS = 7, SECTIONS = 8;
     private static final int VALUE = 0, SEG = 1, STEP = 2, TOGGLE = 3;
-    private static final float ROWS_TOP = 112, ROW_H = 88, ROW_GAP = 10;
+    private static final float ROWS_TOP = 112, ROW_H = 88, ROW_GAP = 10, ROWS_END = 948;
+    /** Row pitch for the section on screen: ROW_H + ROW_GAP, less when the rows would reach the hint line. */
+    private float rowStep = ROW_H + ROW_GAP;
     private static final float NAV_TOP = 152, NAV_H = 76, NAV_GAP = 10;
 
     /** One row: what it shows and what OK (and ◀▶ while editing) do. */
@@ -226,6 +228,8 @@ public class SettingsActivity extends Screen {
         if (section == NETWORK) sectionLabel.setText(t.sectionNetwork(null));
         for (int i = 0; i < SECTIONS; i++) styleNav(i);
         rows.addAll(rowsFor(section));
+        // A long section (Reminders has nine rows) steps its rows closer so the last one stays clear of the hint line.
+        rowStep = Math.min(ROW_H + ROW_GAP, (ROWS_END - ROWS_TOP + ROW_GAP) / Math.max(1, rows.size()));
         for (int i = 0; i < rows.size(); i++) addRow(rows.get(i), i);
         if (newsPage != null) root.removeView(newsPage);
         newsPage = section == NEWS ? newsPage() : null;
@@ -614,7 +618,7 @@ public class SettingsActivity extends Screen {
         line.addView(r.control, clp);
         r.tile.addView(line, new FrameLayout.LayoutParams(-1, -1));
         r.tile.setLook(f -> render(r, f));
-        placeTile(r.tile, 640, ROWS_TOP + i * (ROW_H + ROW_GAP), Tokens.LAYOUT_SETTINGS_ROW_WIDTH, ROW_H);
+        placeTile(r.tile, 640, ROWS_TOP + i * rowStep, Tokens.LAYOUT_SETTINGS_ROW_WIDTH, rowStep - ROW_GAP);
     }
 
     /** Every row and the preview, from the saved settings. */

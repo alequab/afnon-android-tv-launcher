@@ -166,8 +166,8 @@ public class AllAppsActivity extends Screen {
         ImageView icon = new ImageView(this);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         Apps.showIcon(icon, Apps.icon(this, pkg));
-        mono.addView(icon, new FrameLayout.LayoutParams(Ui.ipx(40), Ui.ipx(40), Gravity.CENTER));
-        top.addView(mono, new FrameLayout.LayoutParams(Ui.ipx(56), Ui.ipx(56), Gravity.START | Gravity.TOP));
+        mono.addView(icon, new FrameLayout.LayoutParams(Ui.ipx(52), Ui.ipx(52), Gravity.CENTER));
+        top.addView(mono, new FrameLayout.LayoutParams(Ui.ipx(68), Ui.ipx(68), Gravity.START | Gravity.TOP));
         int favAt = favs.indexOf(pkg);
         Icon star = null;
         if (favAt >= 0) {
@@ -180,7 +180,7 @@ public class AllAppsActivity extends Screen {
         label.setText(name);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(56)));
+        col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(68)));
         col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         col.addView(label, new LinearLayout.LayoutParams(-1, -2));
         b.addView(col, new FrameLayout.LayoutParams(-1, -1));

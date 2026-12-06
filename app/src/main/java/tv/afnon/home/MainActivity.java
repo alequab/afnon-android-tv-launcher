@@ -120,6 +120,8 @@ public class MainActivity extends Screen {
     /** Under the panel's end corner: Full screen, the other mosque and Stop (nodes FULL, OTHER, STOP). */
     private LinearLayout panelSide, panelButtons;
     private View favLabel, moreLabel;
+    /** The name under the focused icon-only header button. */
+    private TextView iconName;
     /** The panel filling the screen (nodes[FULL] toggles it), where it sits otherwise, and the fading hint. */
     private boolean fullScreen;
     private ViewGroup.LayoutParams panelPlace;
@@ -412,8 +414,18 @@ public class MainActivity extends Screen {
         for (int i = 0; i < 5; i++) {
             nodes[M0 + i] = moreTile(i < moreApps.size() ? moreApps.get(i) : null, M0 + i, Tokens.COURT_X + i * (mw + 20), 764, mw);
         }
-        // All apps comes right after the last app in More, so the row has no empty tiles before it.
-        nodes[ALL] = allAppsTile(Tokens.COURT_X + Math.min(5, moreApps.size()) * (mw + 20), 764, mw);
+        // All apps comes right after the last app in More, so the row has no empty tiles before it. With no apps in
+        // More, its label would promise what isn't there: the label goes and All apps rises into its place.
+        boolean noMore = moreApps.isEmpty();
+        if (noMore) more.setVisibility(View.GONE);
+        nodes[ALL] = allAppsTile(Tokens.COURT_X + Math.min(5, moreApps.size()) * (mw + 20), noMore ? LABEL_ABOVE_MORE : 764, mw);
+
+        // The header's icon-only buttons (Inputs, Night, Settings) name themselves under the focused one.
+        iconName = text(ui400, 22, Tokens.MIST_400);
+        iconName.setGravity(Gravity.CENTER_HORIZONTAL);
+        iconName.setSingleLine(true);
+        iconName.setVisibility(View.INVISIBLE);
+        placeEnd(iconName, 1920 - (Tokens.COURT_X + Tokens.COURT_W) - 104, 142, 280, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         hints = new LinearLayout(this);
         hints.setOrientation(LinearLayout.HORIZONTAL);
@@ -556,7 +568,7 @@ public class MainActivity extends Screen {
         FocusTile b = new FocusTile(this, Tokens.RADIUS_TILE);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(Ui.ipx(24), Ui.ipx(22), Ui.ipx(24), Ui.ipx(22));
+        col.setPadding(Ui.ipx(24), Ui.ipx(16), Ui.ipx(24), Ui.ipx(14));
         ImageView icon = new ImageView(this);
         icon.setScaleType(ImageView.ScaleType.FIT_START);
         if (!icons.containsKey(pkg)) icons.put(pkg, Apps.icon(this, pkg));
@@ -566,7 +578,8 @@ public class MainActivity extends Screen {
         label.setText(name);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(48), Ui.ipx(48)));
+        // The icon is what an eye finds first from the sofa: 60px, the name under it (Arabic's dots need its room).
+        col.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(60), Ui.ipx(60)));
         col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         col.addView(label, new LinearLayout.LayoutParams(-1, -2));
         b.addView(col, new FrameLayout.LayoutParams(-1, -1));
@@ -605,15 +618,29 @@ public class MainActivity extends Screen {
     }
 
     private View allAppsTile(float x, float y, float w) {
+        // A tile like the apps beside it (a dashed box read as an empty slot): the grid icon and the count on top,
+        // the name on one line under them.
         FocusTile b = new FocusTile(this, Tokens.RADIUS_CELL);
-        b.setRest(0, Tokens.LINE_DASH, 2).setDashed();
-        TextView label = text(ui400, 22, Tokens.PLASTER_100);
-        // Two lines: the dashed tile is too narrow for "All apps · N" on one.
-        label.setText(t.all(appCount));
-        label.setPadding(Ui.ipx(12), Ui.ipx(18), Ui.ipx(12), Ui.ipx(18));
-        label.setGravity(Gravity.BOTTOM | Gravity.START);
-        b.addView(label, new FrameLayout.LayoutParams(-1, -1));
-        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(Ui.ipx(14), Ui.ipx(16), Ui.ipx(14), Ui.ipx(14));
+        Icon grid = new Icon(this, Icon.GRID, 2f);
+        grid.setColor(Tokens.PLASTER_100);
+        box.addView(grid, new FrameLayout.LayoutParams(Ui.ipx(30), Ui.ipx(30), Gravity.TOP | Gravity.START));
+        TextView count = text(ui400, 22, Tokens.MIST_400);
+        count.setText(t.d(String.valueOf(appCount)));
+        box.addView(count, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
+        TextView label = text(ui400, 20, Tokens.PLASTER_100);
+        label.setText(t.allTitle());
+        label.setSingleLine(true);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        box.addView(label, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.START));
+        b.addView(box, new FrameLayout.LayoutParams(-1, -1));
+        b.setLook(f -> {
+            int fg = f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100;
+            label.setTextColor(fg);
+            grid.setColor(fg);
+            count.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.MIST_400);
+        });
         b.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
         nodeLabel[ALL] = t.allTitle();
         placeTile(b, x, y, w, 112);
@@ -699,12 +726,13 @@ public class MainActivity extends Screen {
                 cellTime[i].setTextSize(TypedValue.COMPLEX_UNIT_PX, timeSize);
                 lineHeight(cellTime[i], 1.1f);
             }
-            cellTime[i].setText(time(day.times[i], 0.55f));
+            // The times in the display numbers, as on Prayer day and in the arch (Marcellus with Western digits).
+            cellTime[i].setText(displayTime(day.times[i], 0.55f));
             Typeface tf = bold ? ui600 : ui400;
             for (TextView v : new TextView[] {cellTag[i], cellName[i], cellTime[i]}) v.setTextColor(fg);
             cellTag[i].setTypeface(ui400);
             cellName[i].setTypeface(tf);
-            cellTime[i].setTypeface(tf);
+            cellTime[i].setTypeface(numbers);
             if (!t.ar) cellTag[i].setLetterSpacing(0.2f);
         }
     }
@@ -905,6 +933,18 @@ public class MainActivity extends Screen {
 
     private void onNodeFocused(int n) {
         if (n >= F0 && n < M0) lastFav = n;
+        // Under Settings the update chip may stand; the hint line still names it then.
+        boolean named = n == INPUTS || n == NIGHT || (n == SETTINGS && !shown(UPDATE));
+        if (iconName != null) {
+            if (named) {
+                int step = n == SETTINGS ? 0 : n == NIGHT ? 1 : 2;
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) iconName.getLayoutParams();
+                lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + step * (72 + 20) - 104));
+                iconName.setLayoutParams(lp);
+                iconName.setText(nodeLabel[n]);
+            }
+            iconName.setVisibility(named ? View.VISIBLE : View.INVISIBLE);
+        }
         setArchFocused(n == ARCH);
         List<String> h = new ArrayList<>();
         if (n == ARCH) {
@@ -920,7 +960,7 @@ public class MainActivity extends Screen {
             h.add(t.hintOk(t.radioStop()));
         } else if (n >= F0 && n < M0) {
             h.add(t.hintOk(t.open(nodeLabel[n])));
-            h.add(t.hintMore());
+            h.add(moreApps.isEmpty() ? t.hintAllApps() : t.hintMore());
         } else if (n >= M0) {
             h.add(t.hintOk(n == ALL ? nodeLabel[n] : t.open(nodeLabel[n])));
             h.add(t.hintFavs());
@@ -1491,7 +1531,7 @@ public class MainActivity extends Screen {
         // Tiles with no app (nodeLabel "") stay gone (no empty boxes, as when Home is built).
         for (int i = F0; i <= ALL; i++) nodes[i].setVisibility(i != ALL && nodeLabel[i].isEmpty() ? View.GONE : v);
         favLabel.setVisibility(v);
-        moreLabel.setVisibility(v);
+        moreLabel.setVisibility(moreApps.isEmpty() ? View.GONE : v);
     }
 
     /** The panel goes and the strip and rows it covered come back; focus on it moves to the Live pill. */
@@ -1713,7 +1753,7 @@ public class MainActivity extends Screen {
         TextView label = caps(text(ui400, 20, Tokens.ON_PLASTER_LABEL));
         label.setText(t.apLabel());
         TextView title = text(displayBold, 52, Tokens.CARD_TEXT);
-        title.setText(t.apTitle(names[day.nextIndex], Reminders.minutesLeft(day, now), duration(secondsUntil(day.nextTime, now), false)));
+        title.setText(numbersIn(this, t, t.apTitle(names[day.nextIndex], Reminders.minutesLeft(day, now), duration(secondsUntil(day.nextTime, now), false))));
         TextView sub = text(ui400, 24, Tokens.ON_PLASTER_SECONDARY);
         sub.setText(t.apSub(time(day.nextTime, 1f)));
         card.addView(label);

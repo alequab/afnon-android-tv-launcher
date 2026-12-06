@@ -26,7 +26,7 @@ import java.util.Random;
  */
 public class AfnonDream extends DreamService {
 
-    private static final float W = 440, H = 640;
+    private static final float W = 440, H = 680;  // H holds the fast's two lines too, so the drift keeps them on screen
     /** The whole group drawn 20% larger than the design (text read small from the sofa); transform only. */
     private static final float SCALE = 1.2f;
     private static final long DRIFT_MS = 60_000, FADE_MS = 800;
@@ -89,7 +89,8 @@ public class AfnonDream extends DreamService {
         root.setLayoutDirection(t.ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         group = new FrameLayout(this);
-        group.addView(new Outline(this), new FrameLayout.LayoutParams(-1, -1));
+        Outline outline = new Outline(this);
+        group.addView(outline, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -139,6 +140,8 @@ public class AfnonDream extends DreamService {
         clp.rightMargin = Ui.ipx(20);
         clp.topMargin = Ui.ipx(190);
         group.addView(col, clp);
+        // The arch's sides reach a little past whatever the column shows (the fast's two lines make it longer).
+        col.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> outline.setBottom(b / Ui.px(1) + 28));
         group.setClipChildren(false);
         root.setClipChildren(false);
         // Pinned to the physical top-left, so the drift's translation means the same in Arabic and English.
@@ -278,10 +281,21 @@ public class AfnonDream extends DreamService {
         return lp;
     }
 
-    /** The arch's open outline: M2 580 L2 230 C2 120 100 52 220 2 C340 52 438 120 438 230 L438 580. */
+    /**
+     * The arch's open outline: M2 bottom L2 230 C2 120 100 52 220 2 C340 52 438 120 438 230 L438 bottom, its sides fading
+     * out over their last 140 so the open end reads as meant. bottom follows the column, at least 580.
+     */
     private static final class Outline extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private float bottom = 580;
+
+        void setBottom(float b) {
+            b = Math.max(580, b);
+            if (b == bottom) return;
+            bottom = b;
+            invalidate();
+        }
 
         Outline(Context c) {
             super(c);
@@ -294,11 +308,14 @@ public class AfnonDream extends DreamService {
             float k = getWidth() / W;
             p.setStrokeWidth(2 * k);
             path.reset();
-            path.moveTo(2 * k, 580 * k);
+            path.moveTo(2 * k, bottom * k);
             path.lineTo(2 * k, 230 * k);
             path.cubicTo(2 * k, 120 * k, 100 * k, 52 * k, 220 * k, 2 * k);
             path.cubicTo(340 * k, 52 * k, 438 * k, 120 * k, 438 * k, 230 * k);
-            path.lineTo(438 * k, 580 * k);
+            path.lineTo(438 * k, bottom * k);
+            int line = Tokens.SCREENSAVER_ARCH_LINE;
+            p.setShader(new android.graphics.LinearGradient(0, (bottom - 140) * k, 0, bottom * k, line, line & 0x00FFFFFF,
+                android.graphics.Shader.TileMode.CLAMP));
             c.drawPath(path, p);
         }
     }

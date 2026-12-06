@@ -402,6 +402,19 @@ abstract class Screen extends Activity {
         return s;
     }
 
+    /**
+     * Text set in Amiri with its numbers ("الفجر بعد 4:23") in Marcellus, as every large number in Arabic with Western
+     * digits; unchanged otherwise (English is Marcellus already, Eastern digits stay Amiri).
+     */
+    static CharSequence numbersIn(Context c, Text t, CharSequence s) {
+        if (s == null || !marcellusDigits(t)) return s;
+        Typeface m = c.getResources().getFont(R.font.marcellus_regular);
+        SpannableString out = new SpannableString(s);
+        java.util.regex.Matcher x = java.util.regex.Pattern.compile("[0-9]+(?::[0-9]+)*").matcher(s);
+        while (x.find()) out.setSpan(new TypefaceSpan(m), x.start(), x.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return out;
+    }
+
     void readClockFormat() {
         h24 = Prefs.clock24(this);
     }
