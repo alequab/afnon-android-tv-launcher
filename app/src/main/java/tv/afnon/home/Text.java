@@ -737,8 +737,6 @@ final class Text {
             {"c.sunrise", "نهي · الشروق", "Sunrise"},
             {"c.zenith", "نهي · الزوال", "Zenith"},
             {"c.yellow", "نهي · الاصفرار", "Yellowing"},
-            {"f.afterFajr", "بعد صلاة الفجر", "After Fajr prayer"},
-            {"f.afterAsr", "بعد صلاة العصر", "After Asr prayer"},
             {"sunUp", "ارتفاع الشمس", "Sun up"},
             {"yellowing", "الاصفرار", "Yellowing"},
             {"zenithMark", "الزوال", "Zenith"},
@@ -746,28 +744,30 @@ final class Text {
             {"chosen", "وقت الاختيار", "Chosen time"},
             {"need", "وقت الاضطرار", "Necessity time"},
             {"needForbidden", "وقت الاضطرار · نهي", "Necessity · forbidden"},
-            // Legend
-            {"l.prayer", "وقت الصلاة", "Prayer time"},
-            {"l.need", "وقت الاضطرار", "Necessity time"},
-            {"l.strict", "وقت نهي", "Forbidden"},
-            {"l.soft", "نهي بعد أداء الصلاة", "Forbidden after praying"},
-            {"l.free", "لا فريضة", "No obligatory prayer"},
-            {"l.now", "الآن", "Now"},
-            // Ledger groups and arch
             // Status
             {"left", "باقٍ %s", "%s left"},
             {"until", "حتى %s", "until %s"},
             {"from", "من %s", "from %s"},
             {"passed", "مضى اليوم", "Passed today"},
             {"nowAt", "الآن %s", "Now %s"},
+            {"leftUntil", "باقٍ، حتى %s", "left, until %s"},
+            // The forbidden time now or next, in one line
+            {"r.now", "نهي الآن %s، حتى %s", "Forbidden now, %s, until %s"},
+            {"r.next", "لا نهي الآن · التالي %s، %s", "Not forbidden now · next %s, %s"},
+            {"r.afterFajr", "بعد صلاة الفجر", "after Fajr prayer"},
+            {"r.sunrise", "عند الشروق", "at sunrise"},
+            {"r.zenith", "عند الزوال", "at the zenith"},
+            {"r.afterAsr", "بعد صلاة العصر", "after Asr prayer"},
+            {"r.yellow", "عند اصفرار الشمس", "as the sun yellows"},
             // Looks
             {"look0", "نصف دائرة", "Half circle"},
-            {"look1", "صلاة صلاة", "One prayer at a time"},
+            {"look1", "صلاة بصلاة", "One prayer at a time"},
             {"look2", "شريط اليوم", "Day band"},
             {"hintLook", "OK  الشكل التالي: %s", "OK  Next look: %s"},
             {"hintMoveLR", "◀ ▶  التنقّل", "◀ ▶  Move"},
             {"hintPrayer", "◀ ▶  الصلاة السابقة والتالية", "◀ ▶  Previous and next prayer"},
             {"hintBack", "رجوع  مواقيت اليوم", "Back  Today's prayers"},
+            {"hintNow", "رجوع  الآن", "Back  Now"},
             {"hintDetails", "تفاصيل اليوم: أوقات النهي والاختيار", "Day in detail: forbidden and chosen times"},
         };
         for (String[] r : rows) DAY.put(r[0], new String[] {r[1], r[2]});

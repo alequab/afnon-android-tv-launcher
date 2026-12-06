@@ -105,7 +105,7 @@ public class DayTimesActivity extends Screen {
 
         head = new LinearLayout(this);
         head.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(displayBold, 64, Tokens.PLASTER_100);
+        TextView title = text(displayBold, 52, Tokens.PLASTER_100);
         title.setText(t.day("title"));
         TextView dates = text(ui400, 26, Tokens.MIST_400);
         dates.setText(hijri(day) + t.sep() + gregorian(new Date()) + t.sep() + t.city());
@@ -119,21 +119,27 @@ public class DayTimesActivity extends Screen {
         hints = new LinearLayout(this);
         hints.setOrientation(LinearLayout.HORIZONTAL);
         place(hints, startX, 984, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        List<String> h = new ArrayList<>();
-        h.add(t.day(look == TURN ? "hintPrayer" : "hintMoveLR"));
-        h.add(t.day("hintLook", t.day("look" + (look + 1) % LOOKS)));
-        h.add(t.day("hintBack"));
-        setHints(hints, h);
+        showHints();
 
         setContentView(root);
     }
 
-    /** Focus starts on what is happening now. */
+    /** The hint line; while a window is picked, Back goes back to now. */
+    void showHints() {
+        List<String> h = new ArrayList<>();
+        h.add(t.day(look == TURN ? "hintPrayer" : "hintMoveLR"));
+        h.add(t.day("hintLook", t.day("look" + (look + 1) % LOOKS)));
+        h.add(t.day(focus >= 0 ? "hintNow" : "hintBack"));
+        setHints(hints, h);
+    }
+
+    /**
+     * At rest nothing is picked (gold means focus, and the screen opens on now, not on a choice); the first arrow
+     * picks what is happening now. The one prayer at a time look opens on the current prayer's page.
+     */
     private void defaults() {
-        int cur = currentMain();
-        W w = cur >= 0 ? main.get(cur) : null;
         if (look == TURN) page = nowPage;
-        else focus = Math.max(0, cur);
+        else focus = -1;
     }
 
     // ---------------------------------------------------------------- the model
@@ -244,6 +250,32 @@ public class DayTimesActivity extends Screen {
         return t.d(h > 0 ? String.format(Locale.US, "%d:%02d", h, mm % 60) : mm + (t.ar ? " د" : " min"));
     }
 
+    /** Time left as h:mm, rounded up to the minute, in this screen's digits (as Home's countdown). */
+    String countdown(double to) {
+        long mm = Math.max(0, (long) Math.ceil(to - now - 1e-6));
+        return t.d(String.format(Locale.US, "%d:%02d", mm / 60, mm % 60));
+    }
+
+    /**
+     * The forbidden time going on now (a strict one before the soft one under it), else the next one; the next day's
+     * after-Fajr time when none is left. Returns its kind and the line that says it.
+     */
+    Object[] restriction() {
+        Object[][] fs = {
+            {SOFT, "r.afterFajr", fajr, sunrise}, {STRICT, "r.sunrise", sunrise, sunriseEnd},
+            {STRICT, "r.zenith", zenith, dhuhr}, {SOFT, "r.afterAsr", asr, maghrib}, {STRICT, "r.yellow", yellow, maghrib},
+        };
+        Object[] in = null, next = null;
+        for (Object[] f : fs) {
+            double a = (Double) f[2], b = (Double) f[3];
+            if (now >= a && now < b && (in == null || (Integer) f[0] == STRICT)) in = f;
+            if (a > now && (next == null || a < (Double) next[2])) next = f;
+        }
+        if (in != null) return new Object[] {in[0], t.day("r.now", t.day((String) in[1]), tm((Double) in[3]))};
+        if (next == null) return new Object[] {SOFT, t.day("r.next", t.day("r.afterFajr"), tm(fajrNext))};
+        return new Object[] {next[0], t.day("r.next", t.day((String) next[1]), tm((Double) next[2]))};
+    }
+
     int currentMain() {
         for (int i = 0; i < main.size(); i++) if (main.get(i).has(now)) return i;
         return -1;
@@ -271,7 +303,11 @@ public class DayTimesActivity extends Screen {
         int k = e.getKeyCode();
         boolean up = e.getAction() == KeyEvent.ACTION_UP;
         if (k == KeyEvent.KEYCODE_BACK) {
-            if (up) finish();
+            if (up && look != TURN && focus >= 0) {
+                focus = -1;
+                showHints();
+                view.invalidate();
+            } else if (up) finish();
             return true;
         }
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
@@ -296,7 +332,8 @@ public class DayTimesActivity extends Screen {
             page = np;
             view.turn(step);
         } else {
-            focus = Math.max(0, Math.min(main.size() - 1, focus + step));
+            focus = focus < 0 ? Math.max(0, currentMain()) : Math.max(0, Math.min(main.size() - 1, focus + step));
+            showHints();
             view.invalidate();
         }
         return true;
@@ -372,12 +409,18 @@ public class DayTimesActivity extends Screen {
 
         /** Wrapped text in a box from x (its start edge, Arabic coordinates) and width w. */
         void para(Canvas c, String s, float right, float top, float w, float size, Typeface tf, int color) {
+            para(c, s, right, top, w, size, tf, color, false);
+        }
+
+        void para(Canvas c, String s, float right, float top, float w, float size, Typeface tf, int color, boolean centre) {
             text.setTypeface(tf);
             text.setTextSize(size);
             text.setColor(color);
+            text.setShader(null);
             text.setTextAlign(Paint.Align.LEFT);
             StaticLayout l = StaticLayout.Builder.obtain(s, 0, s.length(), text, (int) w)
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0, 1.15f).build();
+                .setAlignment(centre ? Layout.Alignment.ALIGN_CENTER : Layout.Alignment.ALIGN_NORMAL)
+                .setLineSpacing(0, 1.15f).build();
             c.save();
             c.translate(rtl ? right - w : 1920f - right, top);
             l.draw(c);
@@ -516,22 +559,53 @@ public class DayTimesActivity extends Screen {
             }
         }
 
-        /** The hand at now: plaster outside the ring, dark across it so it shows on any fill. */
-        void hand(Canvas c, Curve cv, float R, float ring) {
-            float[] a = cv.at(now, R - ring / 2 - 34), b = cv.at(now, R + ring / 2 + 16);
-            float[] m1 = cv.at(now, R - ring / 2 + 3), m2 = cv.at(now, R + ring / 2 - 3);
+        /** Now, as a plaster lamp riding the ring, ringed in the ground so it shows on any fill. */
+        void nowDot(Canvas c, Curve cv, float R) {
+            float[] q = cv.at(now, R);
             mirror(c);
-            stroke.setShader(null);
-            stroke.setStrokeCap(Paint.Cap.ROUND);
-            stroke.setColor(Tokens.PLASTER_100);
-            stroke.setStrokeWidth(6);
-            c.drawLine(a[0], a[1], b[0], b[1], stroke);
-            stroke.setStrokeCap(Paint.Cap.BUTT);
-            stroke.setColor(Tokens.LAPIS_900);
-            c.drawLine(m1[0], m1[1], m2[0], m2[1], stroke);
+            fill.setShader(null);
+            fill.setColor(Tokens.LAPIS_900);
+            c.drawCircle(q[0], q[1], 18, fill);
             fill.setColor(Tokens.PLASTER_100);
-            c.drawCircle(a[0], a[1], 9, fill);
+            c.drawCircle(q[0], q[1], 13, fill);
             c.restore();
+        }
+
+        /** A window's short name written along the ring's middle, upright, when the window is long enough for it. */
+        void ringWord(Canvas c, Curve cv, W w, float R, String s, int color, Typeface tf) {
+            text.setTypeface(tf);
+            text.setTextSize(24);
+            float need = text.measureText(s) + 36;
+            int n = 48;
+            float[] xs = new float[n + 1], ys = new float[n + 1];
+            float len = 0;
+            for (int i = 0; i <= n; i++) {
+                float[] q = cv.at(w.a + (w.b - w.a) * i / n, R);
+                xs[i] = X(q[0]);
+                ys[i] = q[1];
+                if (i > 0) len += (float) Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+            }
+            if (len < need) return;
+            // Written left to right on screen, so it stands upright over the top of the arc in both languages.
+            boolean flip = xs[0] > xs[n];
+            Path path = new Path();
+            for (int i = 0; i <= n; i++) {
+                int j = flip ? n - i : i;
+                if (i == 0) path.moveTo(xs[j], ys[j]); else path.lineTo(xs[j], ys[j]);
+            }
+            text.setColor(color);
+            text.setShader(null);
+            text.setTextAlign(Paint.Align.CENTER);
+            c.drawTextOnPath(s, path, 0, 8, text);
+        }
+
+        /** The forbidden time now or next, as one line centred on cx with its swatch at its start. */
+        void restrictionLine(Canvas c, float cx, float base, char align) {
+            Object[] r = restriction();
+            String s = (String) r[1];
+            float w = 40 + 14 + tw(s, 26, ui400), start = align == 'C' ? cx + w / 2 : cx;
+            swatch(c, (Integer) r[0], start, base - 9, 40, 24);
+            txt(c, s, start - 54, base, 26, ui400, Tokens.PLASTER_100, 'R');
         }
 
         /** A name above its time; anchor 'S' grows toward the end side from x, 'E' toward the start, 'C' centred. */
@@ -591,7 +665,7 @@ public class DayTimesActivity extends Screen {
             final float L = 96, Wd = 1728, Y = 340, H = 112;
             final double span = fajrNext - fajr;
             java.util.function.DoubleUnaryOperator x = tt -> L + Wd - (tt - fajr) / span * Wd;
-            W f = main.get(focus);
+            W f = focus >= 0 ? main.get(focus) : null;
             W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
             for (W w : main) {
                 if (w.kind == STRICT) continue;
@@ -711,7 +785,7 @@ public class DayTimesActivity extends Screen {
                     line(c, px, Y + H + 9, elbow, Y + H + 9, lc, 2, true);
                     line(c, elbow, Y + H + 9, elbow, top + 4, lc, 2, true);
                 } else if (below) line(c, px, Y + H, px, top + 4, lc, 2, true);
-                else line(c, px, top + 46, px, bandTop, lc, 2, night);
+                else line(c, px, top + 46, px, bandTop, lc, 3, night);
             }
             // Now: a line across the band; the window names drawn over it below keep a clear ground of their own
             if (showNow) line(c, nx, Y - 22, nx, 500, Tokens.PLASTER_100, 4, false);
@@ -730,7 +804,7 @@ public class DayTimesActivity extends Screen {
                     }
                     rect(c, cx - sw / 2 - 10, Y + H / 2 - 20, cx + sw / 2 + 10, Y + H / 2 + 20, 8, ground);
                 }
-                int ink = foc || w == cur ? Tokens.LAPIS_900 : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
+                int ink = foc ? Tokens.LAPIS_900 : w == cur ? Tokens.CURRENT_TEXT : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
                 txt(c, s, cx, Y + H / 2 + 9, 24, foc || w == cur ? ui600 : ui400, ink, 'C');
             }
             // Callouts for the three short windows
@@ -746,20 +820,16 @@ public class DayTimesActivity extends Screen {
                 rect(c, pc - nowW / 2, 500, pc + nowW / 2, 544, 22, Tokens.PLASTER_100);
                 txt(c, nowS, pc, 530, 22, ui500, Tokens.LAPIS_900, 'C');
             }
-            // The focused window
+            // The window now (or the one picked) and, at the panel's end, the forbidden time now or next. The band labels
+            // its windows and its callouts name the forbidden times, so no legend is needed.
+            W p = f != null ? f : cur != null ? cur : main.get(0);
             rect(c, 96, 712, 1824, 944, 24, Tokens.LAPIS_800);
-            txt(c, wname(f), 1776, 792, 52, displayBold, Tokens.PLASTER_100, 'R');
-            String r = range(f.a, f.b);
+            txt(c, wname(p), 1776, 792, 52, displayBold, f != null && f != cur ? Tokens.GOLD_400 : Tokens.PLASTER_100, 'R');
+            String r = range(p.a, p.b);
             txt(c, r, 1776, 846, 30, ui400, Tokens.PLASTER_100, 'R');
-            if (f == cur) txt(c, t.day("left", dur(now, f.b)), 1776 - tw(r, 30, ui400) - 24, 846, 26, ui400, Tokens.MIST_400, 'R');
-            txt(c, why(f), 1776, 894, 26, ui400, Tokens.MIST_400, 'R');
-            int[][] leg = {{PRAYER, NEED}, {STRICT, SOFT}, {FREE, -1}};
-            String[][] legN = {{"l.prayer", "l.need"}, {"l.strict", "l.soft"}, {"l.free", "l.now"}};
-            for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) {
-                float xr = j == 0 ? 744 : 424, yy = 784 + i * 48;
-                swatch(c, leg[i][j], xr, yy, leg[i][j] == -1 ? 6 : 44, 26);
-                txt(c, t.day(legN[i][j]), xr - (leg[i][j] == -1 ? 6 : 44) - 14, yy + 8, 22, ui400, Tokens.PLASTER_100, 'R');
-            }
+            if (p == cur) txt(c, t.day("left", dur(now, p.b)), 1776 - tw(r, 30, ui400) - 24, 846, 26, ui400, Tokens.MIST_400, 'R');
+            txt(c, why(p), 1776, 894, 26, ui400, Tokens.MIST_400, 'R');
+            restrictionLine(c, 900, 846, 'R');
         }
 
         W byId(String id) {
@@ -776,10 +846,23 @@ public class DayTimesActivity extends Screen {
                 double ph = (tt - fajr) / span * Math.PI;
                 return new float[] {(float) (CX + r * Math.cos(ph)), (float) (BASE - r * Math.sin(ph))};
             };
-            W f = main.get(focus);
+            W f = focus >= 0 ? main.get(focus) : null;
+            W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
             line(c, CX - R - 70, BASE + 4, CX + R + 70, BASE + 4, Tokens.LINE_SOFT, 2, false);
             ring(c, cv, R, RING, f);
-            hand(c, cv, R, RING);
+            // The windows that need a word say it on the ring itself, so no legend is needed.
+            for (W w : main) {
+                if (w.kind != NEED && w.kind != FREE) continue;
+                int ink = w == f ? Tokens.LAPIS_900 : w == cur ? Tokens.CURRENT_TEXT : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
+                // The now dot keeps its place: the word takes the longer stretch of its window on either side of it.
+                W at = w;
+                if (w.has(now)) {
+                    double pad = 30 * span / (Math.PI * R);
+                    at = now - w.a > w.b - now ? new W(w.id, w.a, now - pad, w.kind, false) : new W(w.id, now + pad, w.b, w.kind, false);
+                }
+                ringWord(c, cv, at, R, t.day("s." + w.id), ink, w == f || w == cur ? ui600 : ui400);
+            }
+            nowDot(c, cv, R);
             // Each time gets a tick outside the ring and its label beside it. A label that would touch another, the
             // header or the ring slides along the arc (then a step further out) to the nearest free place, and a
             // leader joins it to its tick. Prayers first, then the night's marks.
@@ -797,7 +880,7 @@ public class DayTimesActivity extends Screen {
                 int col = next ? Tokens.GOLD_400 : Tokens.PLASTER_100;
                 float[] t1 = cv.at(tt, edge + 18), t2 = cv.at(tt, edge + 30);
                 // The two Fajrs sit at the ring's ends, which mark them already; a tick there lies on the baseline.
-                if (tt != fajr && tt != fajrNext) line(c, t1[0], t1[1], t2[0], t2[1], next ? Tokens.GOLD_400 : Tokens.MIST_400, 3, false);
+                if (tt != fajr && tt != fajrNext) line(c, t1[0], t1[1], t2[0], t2[1], next ? Tokens.GOLD_400 : Tokens.MIST_400, 4, false);
                 RectF box = null, first = null;
                 float bx = 0, by = 0, lift = 0;
                 char anchor = 'C';
@@ -826,70 +909,25 @@ public class DayTimesActivity extends Screen {
                     if (len > 12) {
                         float k2 = (len - 8) / len;
                         line(c, t2[0], t2[1], t2[0] + dx * k2, t2[1] + dy * k2,
-                            next ? Tokens.GOLD_400 : (Tokens.MIST_400 & 0xFFFFFF) | 0xB3000000, 2, false);
+                            next ? Tokens.GOLD_400 : (Tokens.MIST_400 & 0xFFFFFF) | 0xB3000000, 3, false);
                     }
                 }
                 stacked(c, bx, by, anchor, n, tm(tt), night, col);
             }
-            W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
-            txt(c, f == cur ? t.day("nowAt", tm(now)) : range(f.a, f.b), CX, 470, 26, ui400, Tokens.MIST_400, 'C');
-            txt(c, wname(f), CX, 546, 64, displayBold, f == cur ? Tokens.PLASTER_100 : Tokens.GOLD_400, 'C');
-            txt(c, f == cur ? t.day("left", dur(now, f.b)) + t.sep() + why(f) : why(f), CX, 600, 28, ui400, Tokens.MIST_400, 'C');
-            // The five forbidden times as pills: 2, 2 and 1
-            Object[][] chips = {
-                {STRICT, t.day("c.sunrise"), range(sunrise, sunriseEnd), sunrise, sunriseEnd},
-                {STRICT, t.day("c.zenith"), range(zenith, dhuhr), zenith, dhuhr},
-                {STRICT, t.day("c.yellow"), range(yellow, maghrib), yellow, maghrib},
-                {SOFT, t.day("f.afterFajr"), t.day("until", tm(sunrise)), fajr, sunrise},
-                {SOFT, t.day("f.afterAsr"), t.day("until", tm(maghrib)), asr, maghrib},
-            };
-            int[][] rowsOf = {{0, 1}, {2, 3}, {4}};
-            // The pills stay inside the ring (clear of the soft track along its inside): a row too wide for its
-            // height steps the text down, to the twenty pixel floor at most.
-            final float inner = R - RING / 2f - 44;
-            float yy = 646;
-            for (int[] row : rowsOf) {
-                float room = (float) Math.sqrt(Math.max(0, inner * inner - (BASE - yy) * (BASE - yy))) * 2;
-                float size = 24, total = 0, pad = 22;
-                float[] w = new float[row.length];
-                while (true) {
-                    total = 0;
-                    for (int i = 0; i < row.length; i++) {
-                        Object[] ch = chips[row[i]];
-                        w[i] = pad + 34 + 12 + tw((String) ch[1], size, ui500) + 12 + tw((String) ch[2], size, ui400) + pad;
-                        total += w[i] + (i > 0 ? 16 : 0);
-                    }
-                    if (total <= room || size <= 20) break;
-                    size -= 1;
-                    pad = 18;
-                }
-                float right = CX + total / 2;
-                for (int i = 0; i < row.length; i++) {
-                    Object[] ch = chips[row[i]];
-                    boolean on = now >= (Double) ch[3] && now < (Double) ch[4];
-                    float l = right - w[i];
-                    rect(c, l, yy, right, yy + 56, 28, Tokens.LAPIS_800);
-                    if (on) outline(c, l + 1, yy + 1, right - 1, yy + 55, 27, Tokens.PLASTER_100, 2, false);
-                    swatch(c, (Integer) ch[0], right - pad, yy + 28, 34, 22);
-                    float nx = right - pad - 34 - 12;
-                    txt(c, (String) ch[1], nx, yy + 37, size, ui500, Tokens.PLASTER_100, 'R');
-                    txt(c, (String) ch[2], nx - tw((String) ch[1], size, ui500) - 12, yy + 37, size, ui400, Tokens.MIST_400, 'R');
-                    right = l - 16;
-                }
-                yy += 70;
+            // The middle says one thing big: at rest, the window now and how long it has left; with a window picked,
+            // that window and why. Under it, one line for the forbidden time now or next.
+            if (f == null || f == cur) {
+                W w = cur != null ? cur : main.get(0);
+                txt(c, t.day("nowAt", tm(now)), CX, 470, 26, ui400, Tokens.MIST_400, 'C');
+                txt(c, wname(w), CX, 548, 56, displayBold, f == null ? Tokens.PLASTER_100 : Tokens.GOLD_400, 'C');
+                txt(c, countdown(w.b), CX, 676, 120, numbers, Tokens.PLASTER_100, 'C');
+                txt(c, t.day("leftUntil", tm(w.b)), CX, 726, 28, ui400, Tokens.MIST_400, 'C');
+            } else {
+                txt(c, range(f.a, f.b), CX, 470, 26, ui400, Tokens.MIST_400, 'C');
+                txt(c, wname(f), CX, 560, 64, displayBold, Tokens.GOLD_400, 'C');
+                para(c, why(f), CX + 380, 600, 760, 28, ui400, Tokens.MIST_400, true);
             }
-            int[] lk = {PRAYER, NEED, STRICT, SOFT, -1};
-            String[] ln = {"l.prayer", "l.need", "l.strict", "l.soft", "l.now"};
-            float total = 0;
-            for (int i = 0; i < 5; i++) total += (lk[i] == -1 ? 6 : 44) + 12 + tw(t.day(ln[i]), 22, ui400) + (i > 0 ? 36 : 0);
-            float xr = CX + total / 2;
-            for (int i = 0; i < 5; i++) {
-                float sw = lk[i] == -1 ? 6 : 44;
-                swatch(c, lk[i], xr, 920, sw, 26);
-                String s = t.day(ln[i]);
-                txt(c, s, xr - sw - 12, 928, 22, ui400, Tokens.PLASTER_100, 'R');
-                xr -= sw + 12 + tw(s, 22, ui400) + 36;
-            }
+            restrictionLine(c, CX, 806, 'C');
         }
 
         // ---------------------------------------------------------------- one prayer at a time
@@ -974,7 +1012,7 @@ public class DayTimesActivity extends Screen {
                     float dx = ex - q2[0], dy = ey - q2[1], len = (float) Math.hypot(dx, dy);
                     if (len > 12) {
                         float k2 = (len - 8) / len;
-                        line(c, q2[0], q2[1], q2[0] + dx * k2, q2[1] + dy * k2, (Tokens.MIST_400 & 0xFFFFFF) | 0xB3000000, 2, false);
+                        line(c, q2[0], q2[1], q2[0] + dx * k2, q2[1] + dy * k2, (Tokens.MIST_400 & 0xFFFFFF) | 0xB3000000, 3, false);
                     }
                 }
                 txt(c, mn, lx, ly + 28, 28, ui500, Tokens.PLASTER_100, al);
@@ -985,25 +1023,38 @@ public class DayTimesActivity extends Screen {
             txt(c, tm(p.a), CX + R, BASE + 82, 26, ui400, Tokens.MIST_400, 'C');
             txt(c, p.endName, CX - R, BASE + 50, 34, displayBold, Tokens.MIST_400, 'C');
             txt(c, tm(p.b), CX - R, BASE + 82, 26, ui400, Tokens.MIST_400, 'C');
-            if (inNow) hand(c, cv, R, RING);
+            if (inNow) nowDot(c, cv, R);
             boolean next = pageIndex == nowPage + 1;
             // The period's name fills the arc but never touches it.
-            float nameSize = Math.min(96, 96 * (2 * (R - RING / 2f) - 96) / tw(p.name, 96, displayBold));
-            txt(c, p.name, CX, 470, nameSize, displayBold, next ? Tokens.GOLD_400 : Tokens.PLASTER_100, 'C');
-            txt(c, range(p.a, p.b), CX, 522, 32, ui400, Tokens.PLASTER_100, 'C');
-            String status;
+            float room = 2 * (R - RING / 2f) - 96;
             if (inNow) {
+                // The prayer now: its name, then the time its window has left, big, inside the arc.
                 W cw = p.segs.get(0);
                 for (W w : p.segs) if (w.has(now)) cw = w;
-                status = t.day("nowAt", tm(now)) + t.sep() + t.day("left", dur(now, cw.b));
-            } else status = pageIndex < nowPage ? t.day("passed") : t.in(dur(now, p.a));
-            txt(c, status, CX, 560, 26, ui400, inNow ? Tokens.PLASTER_100 : Tokens.MIST_400, 'C');
+                float nameSize = Math.min(76, 76 * room / tw(p.name, 76, displayBold));
+                txt(c, p.name, CX, 414, nameSize, displayBold, Tokens.PLASTER_100, 'C');
+                txt(c, countdown(cw.b), CX, 526, 88, numbers, Tokens.PLASTER_100, 'C');
+                txt(c, t.day("nowAt", tm(now)) + t.sep() + t.day("leftUntil", tm(cw.b)), CX, 570, 26, ui400, Tokens.MIST_400, 'C');
+            } else {
+                float nameSize = Math.min(96, 96 * room / tw(p.name, 96, displayBold));
+                txt(c, p.name, CX, 470, nameSize, displayBold, next ? Tokens.GOLD_400 : Tokens.PLASTER_100, 'C');
+                txt(c, range(p.a, p.b), CX, 522, 32, ui400, Tokens.PLASTER_100, 'C');
+                String status = pageIndex < nowPage ? t.day("passed") : t.in(dur(now, p.a));
+                txt(c, status, CX, 560, 26, ui400, Tokens.MIST_400, 'C');
+            }
             // The period's windows
             List<Object[]> rows = new ArrayList<>();
             for (W w : p.segs) rows.add(new Object[] {swKind(w), segName(p, w), why(w), range(Math.max(w.a, p.a), Math.min(w.b, p.b)), inNow && w.has(now)});
             if (p.soft != null) rows.add(new Object[] {SOFT, wname(p.soft), why(p.soft), range(p.soft.a, p.soft.b), false});
             if (p.extra != null) rows.add(new Object[] {FREE, p.extra[0], p.extra[1], p.extra[2], false});
             float yy = 716;
+            if (rows.size() == 1) {
+                // One window only: the arc already shows it, so just say why, with its times.
+                Object[] r = rows.get(0);
+                txt(c, (String) r[2], CX, 760, 30, ui400, Tokens.PLASTER_100, 'C');
+                txt(c, (String) r[3], CX, 806, 26, ui400, Tokens.MIST_400, 'C');
+                rows.clear();
+            }
             for (Object[] r : rows) {
                 swatch(c, (Integer) r[0], 1660, yy + 31, 44, 26);
                 txt(c, (String) r[1], 1600, yy + 41, 28, ui500, Tokens.PLASTER_100, 'R');
