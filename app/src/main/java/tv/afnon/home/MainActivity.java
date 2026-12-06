@@ -379,7 +379,7 @@ public class MainActivity extends Screen {
         for (int i = 0; i < 6; i++) {
             LinearLayout v = new LinearLayout(this);
             v.setOrientation(LinearLayout.VERTICAL);
-            v.setPadding(Ui.ipx(20), Ui.ipx(16), Ui.ipx(20), Ui.ipx(16));
+            v.setPadding(Ui.ipx(20), Ui.ipx(14), Ui.ipx(20), Ui.ipx(8));
             cellTag[i] = text(ui400, 20, Tokens.PLASTER_100);
             cellName[i] = text(ui400, 26, Tokens.PLASTER_100);
             cellTime[i] = text(ui400, 34, Tokens.PLASTER_100);
@@ -387,6 +387,8 @@ public class MainActivity extends Screen {
             cellTime[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             cellTime[i].setFontFeatureSettings("tnum");
             cellTime[i].setSingleLine(true);
+            // The time's font padding would take the room the tag (Now / Next) needs above the name.
+            cellTime[i].setIncludeFontPadding(false);
             v.addView(cellTag[i], new LinearLayout.LayoutParams(-1, 0, 1));
             v.addView(cellName[i], new LinearLayout.LayoutParams(-1, -2));
             v.addView(cellTime[i], new LinearLayout.LayoutParams(-1, -2));
@@ -702,6 +704,20 @@ public class MainActivity extends Screen {
         archSub2.setText(t.d(sub2));
         archSub2.setVisibility(sub2.isEmpty() ? View.GONE : View.VISIBLE);
 
+        // The times as large as the cells allow: Marcellus sits lower and lighter than the old Alexandria, so a fixed
+        // 34px read small. The widest of the six, ص/م and all, sets one size for the strip (at most 44px).
+        // Western digits in Marcellus, as Prayer day and the arch; Eastern digits keep Alexandria's own numerals (Amiri's
+        // tall line would squeeze the tag and the name above them in a 146px cell).
+        boolean eastern = t.ar && t.eastern;
+        float room = Ui.px((Tokens.COURT_W - 5 * 12) / 6f - 40), timeSize = Ui.px(eastern ? 40 : 44);
+        android.text.TextPaint tp = new android.text.TextPaint(cellTime[0].getPaint());
+        tp.setTypeface(eastern ? ui600 : numbers);
+        for (int i = 0; i < 6; i++) {
+            CharSequence s = eastern ? time(day.times[i], cellMarker(timeSize)) : displayTime(day.times[i], cellMarker(timeSize));
+            tp.setTextSize(timeSize);
+            float wNow = android.text.Layout.getDesiredWidth(s, tp);
+            if (wNow > room) timeSize = Math.max(Ui.px(30), timeSize * room / wNow);
+        }
         for (int i = 0; i < 6; i++) {
             String tag = i == day.nowIndex ? t.nowTag() : (i == day.nextIndex ? t.nextTag() : "");
             if (day.ramadan && i == PrayerDay.FAJR) tag = t.suhoorTag();
@@ -720,21 +736,24 @@ public class MainActivity extends Screen {
             cell[i].setBackground(g);
             cellTag[i].setText(tag);
             cellName[i].setText(names[i]);
-            // English 12-hour ("12:41 PM") is too wide for a cell at 34px; Arabic's ص/م is narrow enough.
-            float timeSize = Ui.px(!h24 && !t.ar ? 30 : 34);
             if (cellTime[i].getTextSize() != timeSize) {
                 cellTime[i].setTextSize(TypedValue.COMPLEX_UNIT_PX, timeSize);
                 lineHeight(cellTime[i], 1.1f);
             }
             // The times in the display numbers, as on Prayer day and in the arch (Marcellus with Western digits).
-            cellTime[i].setText(displayTime(day.times[i], 0.55f));
+            cellTime[i].setText(eastern ? time(day.times[i], cellMarker(timeSize)) : displayTime(day.times[i], cellMarker(timeSize)));
             Typeface tf = bold ? ui600 : ui400;
             for (TextView v : new TextView[] {cellTag[i], cellName[i], cellTime[i]}) v.setTextColor(fg);
             cellTag[i].setTypeface(ui400);
             cellName[i].setTypeface(tf);
-            cellTime[i].setTypeface(numbers);
+            cellTime[i].setTypeface(eastern ? tf : numbers);
             if (!t.ar) cellTag[i].setLetterSpacing(0.2f);
         }
+    }
+
+    /** ص/م (AM/PM) half the digits' size, never under the 20px floor, read from a sofa. */
+    private float cellMarker(float timeSize) {
+        return Math.max(0.5f, Ui.px(22) / timeSize);
     }
 
     private void updateWifi() {
