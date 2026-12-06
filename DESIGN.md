@@ -208,7 +208,7 @@ that is interface, in both scripts and both digit sets. With Western digits in A
 Marcellus and their ص/م in Amiri.
 
 ### Hierarchy
-- **Display** (Amiri 700 / Marcellus, 150px, 120px with hours, line-height 1): the arch's countdown; the clock is 96px.
+- **Display** (Amiri 700 / Marcellus, 150px, 120px with hours, line-height 1): the arch's countdown; the clock is 88px (it shares its row with the header pills at its widest, 12:58).
   On Home the countdown is h:mm (rounded up) until the last 15 minutes, then m:ss; Prayer day always shows seconds.
 - **Headline** (Amiri 700, 88px, 1): the next prayer's name in the arch.
 - **Title** (Amiri 700 / Marcellus, 52–64px, 1.15): screen titles, the call screen, a banner's title (34–44px).
@@ -316,3 +316,31 @@ button opens Today's prayers and the Qibla. When the next prayer's adhan is off,
 - **Don't** letter-space Arabic.
 - **Don't** animate anything but transform and opacity, or rely on an animation the TV may have turned off.
 - **Don't** cover the arch's crown, or make it focusable.
+
+## TV checks (learned the hard way)
+
+Mistakes made once on this launcher, each now a check before any UI change ships. The screen is read from a sofa, about
+3 m away, on a 720p panel: it is a TV, not a phone.
+
+- **Measure, don't assume.** Size numbers and labels by measuring them into their box (Home's prayer times fit the
+  widest of the six). A font swap changes how big a size looks: Marcellus at 34px read smaller than Alexandria at 34px.
+- **Reserve for the widest content, not today's.** The header was checked against 11:05 but collides at 12:58 م; a
+  long Wi-Fi name or a playing station widens a pill. Guard with the worst case (MainActivity.fitHeader) and give up
+  words in a fixed order, never overlap.
+- **Look on the 720p TCL, not only the 1080p render.** The tag pressing on the prayer name showed only on the panel.
+- **Sweep, don't spot-check.** Arabic, English and Eastern digits; winter and summer; morning, inside each forbidden
+  time and night (pc-tests/render.ps1 in the local tools). One clock time hides most collisions.
+- **Labels never touch.** Anything placed by code (labels on a curve or a band) is checked against the header, the
+  other labels, their ticks and the safe edges; it moves to the next free place, with a leader when it moved.
+- **Long text gets a plan.** A reason beside a column shrinks to the 20px floor, then wraps; a tile name stays on one
+  line (re-check after any icon or padding change: bigger icons cut «كل التطبيقا…» and Arabic dots).
+- **Lists end above the hint line.** A long section steps its rows closer rather than running into the hints.
+- **Gold means focus, always.** Nothing opens already gold (the day screen opened on a gold window), and an "on"
+  switch is plaster. When focus stops being the default, check the ink on current.fill (it was dark on dark).
+- **Amiri needs room.** Its tall line squeezes small boxes; compact cells set Eastern digits in Alexandria.
+- **One format per thing.** Time left is h:mm everywhere; large Western digits are Marcellus everywhere; an estimate
+  carries ≈ and says whose estimate it is.
+- **Icons say one thing.** A circle with one slash read as "not allowed"; draw the object (a compass needle).
+- **Nothing religious from memory.** Every hadith or verse is matched word for word in Shamela (with its diacritics)
+  before it ships, with its source under it.
+

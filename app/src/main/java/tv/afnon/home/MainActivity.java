@@ -71,6 +71,8 @@ public class MainActivity extends Screen {
     private final String[] nodeLabel = new String[NODES];
 
     private TextView clock, gdate, hdate, wifiName;
+    /** Live, Radio and Wi-Fi: kept clear of the clock by fitHeader. */
+    private LinearLayout headerPills;
     private LinearLayout hints;
     private PrayerDay day;
     private long lastMinute = -1;
@@ -320,7 +322,9 @@ public class MainActivity extends Screen {
         // Courtyard: clock and dates, then Radio, Wi-Fi, Inputs, night mode and Settings at the end side.
         LinearLayout when = new LinearLayout(this);
         when.setOrientation(LinearLayout.VERTICAL);
-        clock = text(numbers, 96, Tokens.PLASTER_100);
+        // 88px: with the Inputs button the header row holds the clock at its widest (12:58 م, ~313px), Live and Radio
+        // with their words and the Wi-Fi icon, 28px apart (measured on the TCL; 96px left Radio no room for its word).
+        clock = text(numbers, 88, Tokens.PLASTER_100);
         clock.setIncludeFontPadding(false);
         clock.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         clock.setFontFeatureSettings("tnum");
@@ -353,6 +357,7 @@ public class MainActivity extends Screen {
         nodes[RADIO] = radioPill();
         nodes[WIFI] = wifiPill();
         LinearLayout pills = new LinearLayout(this);
+        headerPills = pills;
         pills.setClipChildren(false);
         pills.addView(nodes[LIVE], new LinearLayout.LayoutParams(-2, Ui.ipx(72 + 2 * reach)));
         for (View pill : new View[] {nodes[RADIO], nodes[WIFI]}) {
@@ -366,6 +371,7 @@ public class MainActivity extends Screen {
         root.addView(pills, plp);
         nodes[NIGHT] = nightButton();
         nodes[SETTINGS] = settingsButton();
+        fitHeader();
 
         // Under the header's end, below Settings: a newer release of this fork, while there is one (renderChips).
         nodes[UPDATE] = updateChip();
@@ -389,8 +395,11 @@ public class MainActivity extends Screen {
             cellTime[i].setSingleLine(true);
             // The time's font padding would take the room the tag (Now / Next) needs above the name.
             cellTime[i].setIncludeFontPadding(false);
-            v.addView(cellTag[i], new LinearLayout.LayoutParams(-1, 0, 1));
+            // The tag (Now / Next) and the name read as one pair at the top; the time stands alone at the foot. An
+            // empty tag still holds its line, so the six names stay level.
+            v.addView(cellTag[i], new LinearLayout.LayoutParams(-1, -2));
             v.addView(cellName[i], new LinearLayout.LayoutParams(-1, -2));
+            v.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
             v.addView(cellTime[i], new LinearLayout.LayoutParams(-1, -2));
             lineHeight(cellName[i], 1.1f);
             lineHeight(cellTime[i], 1.1f);
@@ -478,7 +487,7 @@ public class MainActivity extends Screen {
         b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
+        row.setPadding(Ui.ipx(22), 0, Ui.ipx(22), 0);
         Icon icon = new Icon(this, Icon.WIFI, 2f);
         wifiName = text(ui400, 24, Tokens.PLASTER_100);
         wifiName.setTextDirection(View.TEXT_DIRECTION_LTR);
@@ -756,10 +765,45 @@ public class MainActivity extends Screen {
         return Math.max(0.5f, Ui.px(22) / timeSize);
     }
 
+    /**
+     * The pills (Live, Radio, Wi-Fi) never come within 28px of the clock at its widest (12:58 م, 23:58): they give up
+     * their words one at a time (Wi-Fi's network name, Radio's, Live's), keeping their icons, until they fit. Run when Home is built and whenever a pill's words change.
+     */
+    private void fitHeader() {
+        if (headerPills == null || clock == null || wifiName == null) return;
+        android.text.TextPaint cp = new android.text.TextPaint(clock.getPaint());
+        Calendar c = Calendar.getInstance();
+        float widest = 0;
+        for (int h : new int[] {0, 10, 12, 20, 23}) for (int m : new int[] {0, 8, 58}) {
+            c.set(Calendar.HOUR_OF_DAY, h);
+            c.set(Calendar.MINUTE, m);
+            widest = Math.max(widest, android.text.Layout.getDesiredWidth(displayTime(c.getTime(), 0.4f), cp));
+        }
+        float buttons = (nodes[INPUTS] != null ? 3 : 2) * (72 + 20);
+        float room = Ui.px(Tokens.COURT_W - buttons - 28) - widest;
+        wifiName.setMaxWidth(Ui.ipx(200));
+        wifiName.setVisibility(View.VISIBLE);
+        if (radioLabel != null) radioLabel.setVisibility(View.VISIBLE);
+        if (liveLabel != null) liveLabel.setVisibility(View.VISIBLE);
+        // The network's name goes first (the Wi-Fi icon says enough), then Radio's word, then Live's.
+        for (int step = 0; step < 3 && pillsWidth() > room; step++) {
+            if (step == 0) wifiName.setVisibility(View.GONE);
+            else if (step == 1 && radioLabel != null) radioLabel.setVisibility(View.GONE);
+            else if (step == 2 && liveLabel != null) liveLabel.setVisibility(View.GONE);
+        }
+    }
+
+    private float pillsWidth() {
+        headerPills.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        return headerPills.getMeasuredWidth() - 2 * Ui.px(FocusTile.REACH);
+    }
+
     private void updateWifi() {
         if (wifiName == null) return;
         String ssid = ssid();
+        String was = wifiName.getText().toString();
         wifiName.setText(ssid == null ? "Wi-Fi" : ssid);
+        if (!was.contentEquals(wifiName.getText())) fitHeader();
     }
 
     // ---------------------------------------------------------------- chips
@@ -1002,7 +1046,7 @@ public class MainActivity extends Screen {
         b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
+        row.setPadding(Ui.ipx(22), 0, Ui.ipx(22), 0);
         FrameLayout glyph = new FrameLayout(this);
         radioIcon = new Icon(this, Icon.RADIO, 2f);
         glyph.addView(radioIcon, new FrameLayout.LayoutParams(-1, -1));
@@ -1031,7 +1075,9 @@ public class MainActivity extends Screen {
         boolean focused = nodes[RADIO].isFocused();
         // The pill keeps to a short word; "retrying" reads as connecting there, the card says more.
         int shown = state == Radio.RETRYING ? Radio.CONNECTING : state;
+        String wasRadio = radioLabel.getText().toString();
         radioLabel.setText(on ? t.radioStatus(shown) : t.radio());
+        if (!wasRadio.contentEquals(radioLabel.getText())) fitHeader();
         radioIcon.setVisibility(on ? View.GONE : View.VISIBLE);
         pillBars.setVisibility(on ? View.VISIBLE : View.GONE);
         pillBars.setLive(playing);
@@ -1192,7 +1238,7 @@ public class MainActivity extends Screen {
         b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
+        row.setPadding(Ui.ipx(22), 0, Ui.ipx(22), 0);
         liveIcon = new Icon(this, Icon.LIVE, 2f);
         liveLabel = text(ui400, 24, Tokens.PLASTER_100);
         liveLabel.setText(t.live());
