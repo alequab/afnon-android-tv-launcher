@@ -236,24 +236,29 @@ public class DayTimesActivity extends Screen {
         return (d.getTime() - midnight) / 60000.0;
     }
 
+    /** A time of the day; the three edges set by estimate (SUNRISE_MIN, ZENITH_MIN, YELLOW_MIN) carry a ≈. */
     String tm(double minutes) {
-        return clock(t, new Date(midnight + Math.round(minutes * 60000)), h24, 1f).toString();
+        String s = clock(t, new Date(midnight + Math.round(minutes * 60000)), h24, 1f).toString();
+        return estimate(minutes) ? "≈" + s : s;
+    }
+
+    boolean estimate(double minutes) {
+        return minutes == sunriseEnd || minutes == zenith || minutes == yellow;
     }
 
     String range(double a, double b) {
         return (t.ar ? "‏" : "") + tm(a) + " – " + tm(b);
     }
 
+    /** A stretch of time as h:mm, rounded up to the minute, as the big countdown, Home and Prayer day write it. */
     String dur(double from, double to) {
-        long mm = Math.max(0, Math.round(to - from));
-        long h = mm / 60;
-        return t.d(h > 0 ? String.format(Locale.US, "%d:%02d", h, mm % 60) : mm + (t.ar ? " د" : " min"));
+        long mm = Math.max(0, (long) Math.ceil(to - from - 1e-6));
+        return t.d(String.format(Locale.US, "%d:%02d", mm / 60, mm % 60));
     }
 
     /** Time left as h:mm, rounded up to the minute, in this screen's digits (as Home's countdown). */
     String countdown(double to) {
-        long mm = Math.max(0, (long) Math.ceil(to - now - 1e-6));
-        return t.d(String.format(Locale.US, "%d:%02d", mm / 60, mm % 60));
+        return dur(now, to);
     }
 
     /**
@@ -1058,7 +1063,12 @@ public class DayTimesActivity extends Screen {
             for (Object[] r : rows) {
                 swatch(c, (Integer) r[0], 1660, yy + 31, 44, 26);
                 txt(c, (String) r[1], 1600, yy + 41, 28, ui500, Tokens.PLASTER_100, 'R');
-                txt(c, (String) r[2], 1200, yy + 40, 24, ui400, Tokens.MIST_400, 'R');
+                // The reason keeps clear of the times: smaller (to the 20px floor), then on two lines.
+                String why = (String) r[2];
+                float whyRoom = 1200 - 260 - tw((String) r[3], 26, ui400) - 40, sz = 24;
+                while (sz > 20 && tw(why, sz, ui400) > whyRoom) sz -= 1;
+                if (tw(why, sz, ui400) <= whyRoom) txt(c, why, 1200, yy + 40, sz, ui400, Tokens.MIST_400, 'R');
+                else para(c, why, 1200, yy + 6, whyRoom, 20, ui400, Tokens.MIST_400);
                 txt(c, (String) r[3], 260, yy + 40, 26, ui400, (Boolean) r[4] ? Tokens.PLASTER_100 : Tokens.MIST_400, 'L');
                 line(c, 260, yy + 62, 1660, yy + 62, (Tokens.PLASTER_100 & 0xFFFFFF) | 0x14000000, 2, false);
                 yy += 62;
