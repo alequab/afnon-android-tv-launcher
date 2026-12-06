@@ -14,7 +14,6 @@ import android.graphics.Typeface;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,9 +28,9 @@ import java.util.Locale;
 
 /**
  * The day in detail, opened from Today's prayers: the prayer times with the five forbidden times, and the chosen
- * and necessity times of Asr (until the sun yellows) and Isha (until the middle of the night). Six looks, drawn on
+ * and necessity times of Asr (until the sun yellows) and Isha (until the middle of the night). Three looks, drawn on
  * one canvas: OK turns to the next look and remembers it; the arrows move between the windows (or the prayers, in
- * the last look); Back returns.
+ * the one prayer at a time look); Back returns.
  *
  * The forbidden times by the sun are estimates set here: 15 minutes after sunrise, 10 before Dhuhr, 15 before
  * Maghrib. Sources: Muslim 831 (the three times by the sun), al-Bukhari 581 and Muslim 825–827 (after Fajr and Asr),
@@ -39,7 +38,8 @@ import java.util.Locale;
  */
 public class DayTimesActivity extends Screen {
 
-    static final int BAND = 0, SUN = 1, LIST = 2, CIRCLE = 3, HALF = 4, TURN = 5, LOOKS = 6;
+    /** The looks in the order OK turns through them; the half circle comes first. */
+    static final int HALF = 0, TURN = 1, BAND = 2, LOOKS = 3;
     static final int PRAYER = 0, NEED = 1, FREE = 2, STRICT = 3, SOFT = 4;
     static final int SUNRISE_MIN = 15, ZENITH_MIN = 10, YELLOW_MIN = 15;
 
@@ -58,22 +58,7 @@ public class DayTimesActivity extends Screen {
         boolean has(double t) { return t >= a && t < b; }
     }
 
-    /** A row of the list look: a prayer (big) or a window under it. */
-    static final class Item {
-        final int col;
-        final boolean big;
-        final int sw;
-        final String name, time;
-        final W w;
-        final double a, b;
-
-        Item(int col, boolean big, int sw, String name, String time, W w, double a, double b) {
-            this.col = col; this.big = big; this.sw = sw; this.name = name; this.time = time; this.w = w;
-            this.a = a; this.b = b;
-        }
-    }
-
-    /** A page of the last look: one prayer's period. */
+    /** A page of the one prayer at a time look: one prayer's period. */
     static final class Page {
         final String tab, name, endName;
         final double a, b;
@@ -101,14 +86,12 @@ public class DayTimesActivity extends Screen {
     String[] names;
     final List<W> wins = new ArrayList<>();
     final List<W> main = new ArrayList<>();
-    final List<W> sunList = new ArrayList<>();
-    final List<Item> items = new ArrayList<>();
     final List<Page> pages = new ArrayList<>();
     int focus = -1, page = -1, nowPage = 0;
 
     @Override
     void build() {
-        look = Math.max(0, Math.min(LOOKS - 1, prefs().getInt("day_look", BAND)));
+        look = Math.max(0, Math.min(LOOKS - 1, prefs().getInt("day_shape", HALF)));
         newRoot();
         readClockFormat();
         compute(new Date());
@@ -117,12 +100,6 @@ public class DayTimesActivity extends Screen {
         defaults();
 
         float startX = 96;
-        if (look == LIST) {
-            buildArch(470, 24, 14, Tokens.MIST_400, 8);
-            archCount.setGravity(Gravity.CENTER_HORIZONTAL);
-            archCount.setPadding(0, 0, 0, 0);
-            startX = Tokens.COURT_X;
-        }
         view = new DayView(this);
         place(view, 0, 0, 1920, 1080);
 
@@ -143,24 +120,19 @@ public class DayTimesActivity extends Screen {
         hints.setOrientation(LinearLayout.HORIZONTAL);
         place(hints, startX, 984, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         List<String> h = new ArrayList<>();
-        h.add(t.day(look == SUN || look == LIST ? "hintMoveUD" : look == TURN ? "hintPrayer" : "hintMoveLR"));
+        h.add(t.day(look == TURN ? "hintPrayer" : "hintMoveLR"));
         h.add(t.day("hintLook", t.day("look" + (look + 1) % LOOKS)));
         h.add(t.day("hintBack"));
         setHints(hints, h);
 
         setContentView(root);
-        if (look == LIST) renderArch();
     }
 
     /** Focus starts on what is happening now. */
     private void defaults() {
         int cur = currentMain();
         W w = cur >= 0 ? main.get(cur) : null;
-        if (look == SUN) focus = w == null ? 0 : sunList.indexOf(w);
-        else if (look == LIST) {
-            focus = 0;
-            for (int i = 0; i < items.size(); i++) if (items.get(i).w == w && !items.get(i).big) { focus = i; break; }
-        } else if (look == TURN) page = nowPage;
+        if (look == TURN) page = nowPage;
         else focus = Math.max(0, cur);
     }
 
@@ -219,31 +191,9 @@ public class DayTimesActivity extends Screen {
         for (W w : all) wins.add(w);
         main.clear();
         for (W w : all) if (w.kind != SOFT) main.add(w);
-        sunList.clear();
-        for (W w : all) sunList.add(w);
 
         nextStart = fajrNext;
         for (double s : new double[] {fajr, dhuhr, asr, maghrib, isha}) if (s > now) { nextStart = s; break; }
-
-        // The list look
-        items.clear();
-        items.add(new Item(0, true, PRAYER, names[0], tm(fajr), wFajr, fajr, sunrise));
-        items.add(new Item(0, false, SOFT, t.day("afterFajr"), t.day("until", tm(sunrise)), wAfterFajr, 0, 0));
-        items.add(new Item(0, true, FREE, names[1], tm(sunrise), wSun, sunrise, dhuhr));
-        items.add(new Item(0, false, STRICT, t.day("sunrise"), range(sunrise, sunriseEnd), wSun, 0, 0));
-        items.add(new Item(0, false, FREE, t.day("s.duha"), range(sunriseEnd, zenith), wDuha, 0, 0));
-        items.add(new Item(0, false, STRICT, t.day("zenith"), range(zenith, dhuhr), wZen, 0, 0));
-        items.add(new Item(0, true, PRAYER, names[2], tm(dhuhr), wDhuhr, dhuhr, asr));
-        items.add(new Item(0, false, PRAYER, t.day("dhuhr.why"), tm(asr), wDhuhr, 0, 0));
-        items.add(new Item(1, true, PRAYER, names[3], tm(asr), wAsr, asr, maghrib));
-        items.add(new Item(1, false, PRAYER, t.day("chosen"), range(asr, yellow), wAsr, 0, 0));
-        items.add(new Item(1, false, SOFT, t.day("afterAsr"), t.day("until", tm(maghrib)), wAfterAsr, 0, 0));
-        items.add(new Item(1, false, STRICT, t.day("needForbidden"), range(yellow, maghrib), wYellow, 0, 0));
-        items.add(new Item(1, true, PRAYER, names[4], tm(maghrib), wMaghrib, maghrib, isha));
-        items.add(new Item(1, true, PRAYER, names[5], tm(isha), wIsha, isha, fajrNext));
-        items.add(new Item(1, false, PRAYER, t.day("chosen"), range(isha, half), wIsha, 0, 0));
-        items.add(new Item(1, false, NEED, t.day("need"), range(half, fajrNext), wNeed, 0, 0));
-        items.add(new Item(1, false, FREE, t.day("lastThird.row"), t.day("from", tm(lastThird)), null, 0, 0));
 
         // One prayer at a time
         pages.clear();
@@ -302,23 +252,6 @@ public class DayTimesActivity extends Screen {
     String wname(W w) { return t.day(w.id); }
     String why(W w) { return t.day(w.id + ".why"); }
 
-    // ---------------------------------------------------------------- the list look's arch
-
-    private void renderArch() {
-        int cur = currentMain();
-        if (cur < 0) return;
-        W w = main.get(cur);
-        String[] parts = wname(w).split(" · |، ");
-        archLabel.setText(t.day("nowAt", tm(now)) + (parts.length > 1 ? t.sep() + parts[1] : ""));
-        archName.setText(parts[0]);
-        archCount.setText(dur(now, w.b));
-        archSub.setText(t.day("until", tm(w.b)));
-        int i = main.indexOf(w);
-        W nx = i + 1 < main.size() ? main.get(i + 1) : null;
-        archSub2.setText(nx != null && nx.isStrict() ? t.day("thenForbidden", tm(nx.b)) : "");
-        arch.setState(ArchView.REST);
-    }
-
     // ---------------------------------------------------------------- time and keys
 
     @Override
@@ -330,7 +263,6 @@ public class DayTimesActivity extends Screen {
         lastMinute = minute;
         if (first) return;
         compute(d);
-        if (look == LIST) renderArch();
         if (view != null) view.invalidate();
     }
 
@@ -344,7 +276,7 @@ public class DayTimesActivity extends Screen {
         }
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
             if (up) {
-                prefs().edit().putInt("day_look", (look + 1) % LOOKS).apply();
+                prefs().edit().putInt("day_shape", (look + 1) % LOOKS).remove("day_look").apply();
                 build();
             }
             return true;
@@ -356,9 +288,7 @@ public class DayTimesActivity extends Screen {
         // Later in the day is Left in Arabic, where time reads right to left; Right in English.
         int later = rtl ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
         int earlier = rtl ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
-        int step = 0;
-        if (look == SUN || look == LIST) step = k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0;
-        else step = k == later ? 1 : k == earlier ? -1 : 0;
+        int step = k == later ? 1 : k == earlier ? -1 : 0;
         if (step == 0) return true;
         if (look == TURN) {
             int np = page + step;
@@ -366,8 +296,7 @@ public class DayTimesActivity extends Screen {
             page = np;
             view.turn(step);
         } else {
-            int n = look == SUN ? sunList.size() : look == LIST ? items.size() : main.size();
-            focus = Math.max(0, Math.min(n - 1, focus + step));
+            focus = Math.max(0, Math.min(main.size() - 1, focus + step));
             view.invalidate();
         }
         return true;
@@ -651,15 +580,12 @@ public class DayTimesActivity extends Screen {
             c.save();
             c.scale(Ui.px(1), Ui.px(1));
             if (look == BAND) band(c);
-            else if (look == SUN) sun(c);
-            else if (look == LIST) list(c);
-            else if (look == CIRCLE) circle(c);
             else if (look == HALF) halfCircle(c);
             else turnLook(c);
             c.restore();
         }
 
-        // ---------------------------------------------------------------- A: the day band
+        // ---------------------------------------------------------------- the day band
 
         void band(Canvas c) {
             final float L = 96, Wd = 1728, Y = 340, H = 112;
@@ -841,255 +767,7 @@ public class DayTimesActivity extends Screen {
             return wins.get(0);
         }
 
-        // ---------------------------------------------------------------- B: the sun's path
-
-        void sun(Canvas c) {
-            final float CX = 680, RX = 380, H = 580, RD = 300, RN = 190;
-            final double sunriseNext = sunrise + 1440;
-            Curve cv = (tt, k) -> {
-                if (tt >= sunrise && tt <= maghrib) {
-                    double p = Math.PI * (tt - sunrise) / (maghrib - sunrise);
-                    return new float[] {(float) (CX + (RX - k) * Math.cos(p)), (float) (H - (RD - k) * Math.sin(p))};
-                }
-                double u = tt < sunrise ? tt + 1440 : tt;
-                double p = Math.PI * (u - maghrib) / (sunriseNext - maghrib);
-                return new float[] {(float) (CX - (RX - k) * Math.cos(p)), (float) (H + (RN - k) * Math.sin(p))};
-            };
-            W f = sunList.get(focus);
-            line(c, 200, H, 1160, H, Tokens.LINE_SOFT, 2, false);
-            for (W w0 : wins) {
-                // Fajr is drawn at dawn, so the night ends where the day begins.
-                double a = w0.id.equals("fajr") || w0.id.equals("afterFajr") ? fajrNext : w0.a;
-                double b = w0.id.equals("fajr") || w0.id.equals("afterFajr") ? sunriseNext : w0.b;
-                if (w0.kind == SOFT) {
-                    strokePath(c, path(cv, a, b, 46), 16, 0xFFFFFFFF, hatchSoft, false);
-                    strokePath(c, path(cv, a, b, 38), 2, (Tokens.MIST_400 & 0xFFFFFF) | 0x6B000000, null, false);
-                    continue;
-                }
-                if (w0.kind == STRICT) continue;
-                Path p = path(cv, a + 1, b - 1, 0);
-                if (w0 == f) {
-                    strokePath(c, path(cv, a, b, 0), 48, Tokens.PLASTER_100, null, false);
-                    strokePath(c, path(cv, a, b, 0), 40, Tokens.LAPIS_900, null, false);
-                    strokePath(c, p, 34, Tokens.GOLD_400, null, false);
-                    continue;
-                }
-                int col = w0.kind == FREE ? Tokens.LAPIS_800_60 : w0.kind == NEED ? Tokens.LAPIS_800 : Tokens.LAPIS_700;
-                strokePath(c, p, 34, col, null, false);
-                if (w0.kind == NEED) {
-                    strokePath(c, path(cv, a + 1, b - 1, 17), 2, Tokens.MIST_400, null, true);
-                    strokePath(c, path(cv, a + 1, b - 1, -17), 2, Tokens.MIST_400, null, true);
-                }
-                if (w0.a == nextStart) {
-                    strokePath(c, path(cv, a + 1, b - 1, 16), 3, Tokens.GOLD_400, null, false);
-                    strokePath(c, path(cv, a + 1, b - 1, -16), 3, Tokens.GOLD_400, null, false);
-                }
-            }
-            for (W w : wins) {
-                if (!w.isStrict()) continue;
-                Path p = path(cv, w.a, w.b, 0);
-                if (w == f) {
-                    strokePath(c, p, 64, Tokens.PLASTER_100, null, false);
-                    strokePath(c, p, 54, Tokens.GOLD_400, null, false);
-                } else {
-                    strokePath(c, p, 58, (Tokens.MIST_400 & 0xFFFFFF) | 0xE6000000, null, false);
-                    strokePath(c, p, 54, 0xFFFFFFFF, hatch, false);
-                }
-            }
-            // Labels pushed outward from the arc; at the horizon they sit beside it
-            Object[][] labs = {
-                {sunrise, names[1], 0f, true, false}, {dhuhr, names[2], 40f, false, false}, {asr, names[3], 58f, false, false},
-                {maghrib, names[4], 0f, true, false}, {isha, names[5], 44f, false, false}, {half, t.day("half"), 34f, false, true},
-                {lastThird, t.day("lastThird"), 34f, false, true}, {fajrNext, names[0], 44f, false, false},
-            };
-            for (Object[] lb : labs) {
-                double tt = (Double) lb[0];
-                String n = (String) lb[1];
-                float out = (Float) lb[2];
-                boolean beside = (Boolean) lb[3], night = (Boolean) lb[4], next = tt == nextStart;
-                float[] p0 = cv.at(tt, 0), p1 = cv.at(tt, -out);
-                int col = next ? Tokens.GOLD_400 : night ? Tokens.MIST_400 : Tokens.PLASTER_100;
-                String time = tm(tt);
-                float nw = night ? tw(n, 22, ui400) : tw(n, 34, displayBold), tot = nw + 10 + tw(time, 22, ui400);
-                float x0, base;
-                if (beside) {
-                    x0 = p0[0] < CX ? p0[0] - 40 : p0[0] + 40 + tot;
-                    base = p0[1] - 30;
-                } else {
-                    line(c, p0[0], p0[1], (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, next ? Tokens.GOLD_400 : Tokens.LINE_SOFT, 2, false);
-                    x0 = p1[0] >= CX ? p1[0] + tot : p1[0];
-                    base = p1[1] + (p1[1] < H ? -20 : -6) + 30;
-                }
-                if (night) txt(c, n, x0, base, 22, ui400, col, 'R');
-                else txt(c, n, x0, base, 34, displayBold, col, 'R');
-                txt(c, time, x0 - nw - 10, base, 22, ui400, next ? Tokens.GOLD_400 : Tokens.MIST_400, 'R');
-            }
-            String[][] inl = {{"sunrise", "c.sunrise"}, {"zenith", "c.zenith"}, {"yellow", "c.yellow"}};
-            for (String[] il : inl) {
-                W w = byId(il[0]);
-                float[] q = cv.at((w.a + w.b) / 2, 96);
-                txt(c, t.day(il[1]), q[0], q[1] + 8, 22, ui500, w == f ? Tokens.GOLD_400 : Tokens.PLASTER_100, 'C');
-            }
-            // The sun, now
-            float[] s = cv.at(now, 0);
-            mirror(c);
-            fill.setShader(null);
-            fill.setColor(Tokens.LAPIS_900);
-            c.drawCircle(s[0], s[1], 36, fill);
-            fill.setColor(Tokens.PLASTER_100);
-            c.drawCircle(s[0], s[1], 30, fill);
-            c.restore();
-            txt(c, wname(f), CX, 486, 44, displayBold, Tokens.PLASTER_100, 'C');
-            W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
-            txt(c, range(f.a, f.b) + (f == cur ? t.sep() + t.day("left", dur(now, f.b)) : ""), CX, 530, 24, ui400, Tokens.MIST_400, 'C');
-            // The list, in the day's order
-            float top = 224;
-            for (int i = 0; i < sunList.size(); i++) {
-                W w = sunList.get(i);
-                float y = top + i * 62;
-                boolean foc = i == focus, isCur = w == cur;
-                if (foc) {
-                    rect(c, 1284, y, 1824, y + 58, 16, Tokens.GOLD_400);
-                    outline(c, 1276, y - 8, 1832, y + 66, 22, Tokens.PLASTER_100, 4, false);
-                } else if (isCur) rect(c, 1284, y, 1824, y + 58, 16, Tokens.CURRENT_FILL);
-                int ink = foc || isCur ? Tokens.LAPIS_900 : w.a == nextStart && w.kind == PRAYER ? Tokens.GOLD_400 : Tokens.PLASTER_100;
-                swatch(c, swKind(w), 1804, y + 29, 34, 22);
-                txt(c, wname(w), 1754, y + 38, 24, foc || isCur ? ui600 : ui400, ink, 'R');
-                txt(c, range(w.a, w.b), 1302, y + 37, 22, ui400, foc || isCur ? Tokens.LAPIS_900 : Tokens.MIST_400, 'L');
-            }
-            int[] lk = {PRAYER, NEED, STRICT, SOFT};
-            String[] ln = {"l.prayer", "l.need", "l.strict", "l.soft"};
-            float xr = 1120;
-            for (int i = 0; i < 4; i++) {
-                swatch(c, lk[i], xr, 920, 44, 26);
-                String s2 = t.day(ln[i]);
-                txt(c, s2, xr - 56, 928, 22, ui400, Tokens.PLASTER_100, 'R');
-                xr -= 56 + tw(s2, 22, ui400) + 40;
-            }
-        }
-
-        // ---------------------------------------------------------------- C: the list beside the arch
-
-        void list(Canvas c) {
-            float[] colRight = {1160, 616};
-            float[] y = {262, 262};
-            txt(c, t.day("g.day"), colRight[0], 244, 24, ui400, Tokens.MIST_400, 'R');
-            txt(c, t.day("g.night"), colRight[1], 244, 24, ui400, Tokens.MIST_400, 'R');
-            for (int i = 0; i < items.size(); i++) {
-                Item it = items.get(i);
-                float r = colRight[it.col], l = r - 520;
-                boolean foc = i == focus;
-                if (it.big) {
-                    float top = y[it.col] + 14, bot = top + 80;
-                    boolean cur = now >= it.a && now < it.b && it.sw != FREE, next = it.a == nextStart;
-                    int fillC = foc ? Tokens.GOLD_400 : cur ? Tokens.CURRENT_FILL : it.sw == FREE ? Tokens.LAPIS_800_60 : Tokens.LAPIS_800;
-                    rect(c, l, top, r, bot, 16, fillC);
-                    if (foc) outline(c, l - 8, top - 8, r + 8, bot + 8, 22, Tokens.PLASTER_100, 4, false);
-                    else if (next) outline(c, l + 1.5f, top + 1.5f, r - 1.5f, bot - 1.5f, 15, Tokens.GOLD_400, 3, false);
-                    int ink = foc || cur ? Tokens.LAPIS_900 : next ? Tokens.GOLD_400 : it.sw == FREE ? Tokens.MIST_400 : Tokens.PLASTER_100;
-                    txt(c, it.name, r - 20, top + 52, it.sw == FREE ? 30 : 34, displayBold, ink, 'R');
-                    txt(c, it.time, l + 18, top + 50, 26, ui400, foc || cur ? Tokens.LAPIS_900 : Tokens.PLASTER_100, 'L');
-                    y[it.col] = bot;
-                } else {
-                    float top = y[it.col], bot = top + 58, rr = r - 36;
-                    line(c, rr + 18, top - 6, rr + 18, bot + 6, Tokens.LINE_SOFT, 2, false);
-                    if (foc) {
-                        rect(c, l, top + 2, rr, bot - 2, 16, Tokens.GOLD_400);
-                        outline(c, l - 8, top - 6, rr + 8, bot + 6, 22, Tokens.PLASTER_100, 4, false);
-                    }
-                    swatch(c, it.sw, rr - 20, top + 29, 30, 20);
-                    int ink = foc ? Tokens.LAPIS_900 : it.w == null ? Tokens.MIST_400 : Tokens.PLASTER_100;
-                    txt(c, it.name, rr - 64, top + 38, 24, foc ? ui600 : ui400, ink, 'R');
-                    txt(c, it.time, l + 16, top + 37, 22, ui400, foc ? Tokens.LAPIS_900 : Tokens.MIST_400, 'L');
-                    y[it.col] = bot;
-                }
-            }
-        }
-
-        // ---------------------------------------------------------------- D: the day as a circle
-
-        void circle(Canvas c) {
-            final float CX = 590, CY = 572, R = 284, RING = 60;
-            final double noon = (sunrise + maghrib) / 2;
-            Curve cv = (tt, r) -> {
-                double th = (noon - tt) / 1440 * 2 * Math.PI;
-                return new float[] {(float) (CX + r * Math.sin(th)), (float) (CY - r * Math.cos(th))};
-            };
-            W f = main.get(focus);
-            ring(c, cv, R, RING, f);
-            hand(c, cv, R, RING);
-            Object[][] marks = {
-                {names[0], fajr, false}, {names[1], sunrise, false}, {names[2], dhuhr, false}, {names[3], asr, false},
-                {names[4], maghrib, false}, {names[5], isha, false}, {t.day("half"), half, true}, {t.day("lastThird"), lastThird, true},
-            };
-            for (Object[] mk : marks) {
-                double tt = (Double) mk[1];
-                double s = Math.sin((noon - tt) / 1440 * 2 * Math.PI);
-                float[] p = null;
-                char anchor = 'C';
-                float y = 0;
-                RectF box = null;
-                for (int k = 0; k < 4; k++) {
-                    p = cv.at(tt, R + 70 + k * 44);
-                    boolean top = p[1] < CY, mid = Math.abs(s) < 0.35;
-                    anchor = mid && top ? 'C' : s > 0 ? 'S' : 'E';
-                    y = p[1] + (mid ? (top ? -14 : 18) : 0) - 40;
-                    box = labelBox(p[0], y, anchor, (String) mk[0], tm(tt), (Boolean) mk[2]);
-                    if (free(box)) break;
-                }
-                placed.add(box);
-                stacked(c, p[0], y, anchor, (String) mk[0], tm(tt), (Boolean) mk[2],
-                    tt == nextStart ? Tokens.GOLD_400 : Tokens.PLASTER_100);
-            }
-            centre(c, f, CX, CY - 112, 60);
-            // The side: the focused window, then today's forbidden times
-            W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
-            rect(c, 1204, 216, 1824, 470, 24, Tokens.LAPIS_800);
-            txt(c, wname(f), 1788, 290, 48, displayBold, Tokens.PLASTER_100, 'R');
-            txt(c, range(f.a, f.b) + (f == cur ? t.sep() + t.day("left", dur(now, f.b)) : ""), 1788, 340, 28, ui400, Tokens.PLASTER_100, 'R');
-            para(c, why(f), 1788, 362, 548, 26, ui400, Tokens.MIST_400);
-            forbiddenRows(c, 1824, 620, 524);
-            int[] lk = {PRAYER, NEED, STRICT, SOFT};
-            String[] ln = {"l.prayer", "l.need", "l.strict", "l.soft"};
-            for (int i = 0; i < 4; i++) {
-                float xr = i % 2 == 0 ? 1824 : 1500, yy = 878 + (i / 2) * 44;
-                swatch(c, lk[i], xr, yy, 44, 26);
-                txt(c, t.day(ln[i]), xr - 58, yy + 8, 22, ui400, Tokens.PLASTER_100, 'R');
-            }
-        }
-
-        /** Today's five forbidden times as rows, starting at y with the heading. */
-        void forbiddenRows(Canvas c, float right, float w, float y) {
-            txt(c, t.day("forbiddenToday"), right, y, 30, ui500, Tokens.PLASTER_100, 'R');
-            Object[][] rows = {
-                {SOFT, "f.afterFajr", t.day("until", tm(sunrise)), fajr, sunrise},
-                {STRICT, "f.sunrise", range(sunrise, sunriseEnd), sunrise, sunriseEnd},
-                {STRICT, "f.zenith", range(zenith, dhuhr), zenith, dhuhr},
-                {SOFT, "f.afterAsr", t.day("until", tm(maghrib)), asr, maghrib},
-                {STRICT, "f.yellow", range(yellow, maghrib), yellow, maghrib},
-            };
-            float yy = y + 20;
-            for (Object[] r : rows) {
-                boolean on = now >= (Double) r[3] && now < (Double) r[4];
-                swatch(c, (Integer) r[0], right, yy + 29, 40, 24);
-                txt(c, t.day((String) r[1]), right - 58, yy + 39, 28, on ? ui600 : ui400, Tokens.PLASTER_100, 'R');
-                txt(c, (String) r[2], right - w, yy + 38, 26, ui400, on ? Tokens.PLASTER_100 : Tokens.MIST_400, 'L');
-                line(c, right - w, yy + 58, right, yy + 58, (Tokens.PLASTER_100 & 0xFFFFFF) | 0x14000000, 2, false);
-                yy += 58;
-            }
-        }
-
-        /** The focused window's name, big, with its time under it. */
-        void centre(Canvas c, W f, float cx, float top, float big) {
-            W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
-            String[] parts = wname(f).split(" · |، ");
-            txt(c, f == cur ? t.day("nowAt", tm(now)) : range(f.a, f.b), cx, top + 28, 26, ui400, Tokens.MIST_400, 'C');
-            txt(c, parts[0], cx, top + 28 + big + 10, big, displayBold, f == cur ? Tokens.PLASTER_100 : Tokens.GOLD_400, 'C');
-            if (parts.length > 1) txt(c, parts[1], cx, top + 28 + big + 56, 30, ui400, Tokens.PLASTER_100, 'C');
-            if (f == cur) txt(c, t.day("left", dur(now, f.b)), cx, top + 28 + big + 100, 28, ui400, Tokens.MIST_400, 'C');
-        }
-
-        // ---------------------------------------------------------------- E: the day as a half circle
+        // ---------------------------------------------------------------- the day as a half circle
 
         void halfCircle(Canvas c) {
             final float CX = 960, BASE = 862, R = 520, RING = 64;
@@ -1214,7 +892,7 @@ public class DayTimesActivity extends Screen {
             }
         }
 
-        // ---------------------------------------------------------------- F: one prayer at a time
+        // ---------------------------------------------------------------- one prayer at a time
 
         void turnLook(Canvas c) {
             final Page p = pages.get(page);
