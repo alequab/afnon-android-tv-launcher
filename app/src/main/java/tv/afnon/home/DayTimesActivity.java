@@ -33,8 +33,11 @@ import java.util.Locale;
  * the one prayer at a time look); Back returns.
  *
  * The forbidden times by the sun are estimates set here: 15 minutes after sunrise, 10 before Dhuhr, 15 before
- * Maghrib. Sources: Muslim 831 (the three times by the sun), al-Bukhari 581 and Muslim 825–827 (after Fajr and Asr),
- * Muslim 612 (Asr until the sun yellows, Isha until the middle of the night).
+ * Maghrib, after Ibn Uthaymeen (Fatawa Nur ala al-Darb, the forbidden times: a spear's length is a third or a quarter
+ * of an hour, the zenith about ten to seven minutes); they show with a ≈. Every window shows its hadith, word for word
+ * as checked in Shamela (Text "q.<id>" and "src.<id>"): Muslim 612 (the times of the five prayers), 681 (necessity,
+ * until the next prayer's time), 831 (the three times by the sun), 832 (Duha); al-Bukhari 586 (after Fajr and Asr),
+ * 1145 (the last third). Muslim in Abd al-Baqi's numbering, al-Bukhari in the Sultaniyya edition's.
  */
 public class DayTimesActivity extends Screen {
 
@@ -413,11 +416,11 @@ public class DayTimesActivity extends Screen {
         }
 
         /** Wrapped text in a box from x (its start edge, Arabic coordinates) and width w. */
-        void para(Canvas c, String s, float right, float top, float w, float size, Typeface tf, int color) {
-            para(c, s, right, top, w, size, tf, color, false);
+        float para(Canvas c, String s, float right, float top, float w, float size, Typeface tf, int color) {
+            return para(c, s, right, top, w, size, tf, color, false);
         }
 
-        void para(Canvas c, String s, float right, float top, float w, float size, Typeface tf, int color, boolean centre) {
+        float para(Canvas c, String s, float right, float top, float w, float size, Typeface tf, int color, boolean centre) {
             text.setTypeface(tf);
             text.setTextSize(size);
             text.setColor(color);
@@ -430,6 +433,50 @@ public class DayTimesActivity extends Screen {
             c.translate(rtl ? right - w : 1920f - right, top);
             l.draw(c);
             c.restore();
+            return l.getHeight();
+        }
+
+        /** A window's hadith excerpt (Text "q.<id>", checked word for word) or null. */
+        String quote(String id) {
+            String q = t.day("q." + id);
+            return q.startsWith("q.") ? null : q;
+        }
+
+        /** Its source, as «مسلم ٦١٢» / "Muslim 612", or null. */
+        String source(String id) {
+            String q = t.day("src." + id);
+            return q.startsWith("src.") ? null : q;
+        }
+
+        /**
+         * The evidence for a window: its hadith excerpt in the sacred style (Amiri, gold), word for word, and its source
+         * under it. In a box of width w whose start edge is at right (Arabic coordinates); returns its bottom.
+         */
+        float evidence(Canvas c, String id, float right, float top, float w, float size, boolean centre) {
+            String q = quote(id), src = source(id);
+            if (q == null) return top;
+            text.setTypeface(sacred);
+            text.setTextSize(size);
+            text.setColor(Tokens.GOLD_400);
+            text.setShader(null);
+            text.setTextAlign(Paint.Align.LEFT);
+            // The excerpt is Arabic in both languages: read right to left, lined up with the column it sits in.
+            Layout.Alignment al = centre ? Layout.Alignment.ALIGN_CENTER : rtl ? Layout.Alignment.ALIGN_NORMAL : Layout.Alignment.ALIGN_OPPOSITE;
+            StaticLayout l = StaticLayout.Builder.obtain(q, 0, q.length(), text, (int) w)
+                .setAlignment(al).setTextDirection(android.text.TextDirectionHeuristics.RTL).setLineSpacing(0, 1.3f).build();
+            c.save();
+            c.translate(rtl ? right - w : 1920f - right, top);
+            l.draw(c);
+            c.restore();
+            float bottom = top + l.getHeight();
+            if (src != null) txt(c, src, centre ? right - w / 2 : right, bottom + 30, 22, ui400, Tokens.MIST_400, centre ? 'C' : 'R');
+            return bottom + 40;
+        }
+
+        /** A row's reason with its source after it. */
+        String withSource(String why, String id) {
+            String src = source(id);
+            return src == null ? why : why + t.sep() + src;
         }
 
         /** Shapes are drawn in the Arabic coordinates and mirrored whole for English. */
@@ -834,7 +881,8 @@ public class DayTimesActivity extends Screen {
             txt(c, r, 1776, 846, 30, ui400, Tokens.PLASTER_100, 'R');
             if (p == cur) txt(c, t.day("left", dur(now, p.b)), 1776 - tw(r, 30, ui400) - 24, 846, 26, ui400, Tokens.MIST_400, 'R');
             txt(c, why(p), 1776, 894, 26, ui400, Tokens.MIST_400, 'R');
-            restrictionLine(c, 900, 846, 'R');
+            if (f != null) evidence(c, p.id, 900, 742, 780, 28, false);
+            else restrictionLine(c, 900, 846, 'R');
         }
 
         W byId(String id) {
@@ -921,18 +969,20 @@ public class DayTimesActivity extends Screen {
             }
             // The middle says one thing big: at rest, the window now and how long it has left; with a window picked,
             // that window and why. Under it, one line for the forbidden time now or next.
-            if (f == null || f == cur) {
+            if (f == null) {
                 W w = cur != null ? cur : main.get(0);
                 txt(c, t.day("nowAt", tm(now)), CX, 470, 26, ui400, Tokens.MIST_400, 'C');
-                txt(c, wname(w), CX, 548, 56, displayBold, f == null ? Tokens.PLASTER_100 : Tokens.GOLD_400, 'C');
+                txt(c, wname(w), CX, 548, 56, displayBold, Tokens.PLASTER_100, 'C');
                 txt(c, countdown(w.b), CX, 676, 120, numbers, Tokens.PLASTER_100, 'C');
                 txt(c, t.day("leftUntil", tm(w.b)), CX, 726, 28, ui400, Tokens.MIST_400, 'C');
+                restrictionLine(c, CX, 806, 'C');
             } else {
+                // A picked window: its name and times, why, and the hadith it rests on with its source.
                 txt(c, range(f.a, f.b), CX, 470, 26, ui400, Tokens.MIST_400, 'C');
-                txt(c, wname(f), CX, 560, 64, displayBold, Tokens.GOLD_400, 'C');
-                para(c, why(f), CX + 380, 600, 760, 28, ui400, Tokens.MIST_400, true);
+                txt(c, wname(f), CX, 548, 56, displayBold, Tokens.GOLD_400, 'C');
+                float h = para(c, why(f), CX + 380, 572, 760, 26, ui400, Tokens.MIST_400, true);
+                evidence(c, f.id, CX + 380, 572 + h + 22, 760, 30, true);
             }
-            restrictionLine(c, CX, 806, 'C');
         }
 
         // ---------------------------------------------------------------- one prayer at a time
@@ -1049,15 +1099,15 @@ public class DayTimesActivity extends Screen {
             }
             // The period's windows
             List<Object[]> rows = new ArrayList<>();
-            for (W w : p.segs) rows.add(new Object[] {swKind(w), segName(p, w), why(w), range(Math.max(w.a, p.a), Math.min(w.b, p.b)), inNow && w.has(now)});
-            if (p.soft != null) rows.add(new Object[] {SOFT, wname(p.soft), why(p.soft), range(p.soft.a, p.soft.b), false});
-            if (p.extra != null) rows.add(new Object[] {FREE, p.extra[0], p.extra[1], p.extra[2], false});
+            for (W w : p.segs) rows.add(new Object[] {swKind(w), segName(p, w), withSource(why(w), w.id), range(Math.max(w.a, p.a), Math.min(w.b, p.b)), inNow && w.has(now), w.id});
+            if (p.soft != null) rows.add(new Object[] {SOFT, wname(p.soft), withSource(why(p.soft), p.soft.id), range(p.soft.a, p.soft.b), false, p.soft.id});
+            if (p.extra != null) rows.add(new Object[] {FREE, p.extra[0], withSource(p.extra[1], "lastThird"), p.extra[2], false, "lastThird"});
             float yy = 716;
             if (rows.size() == 1) {
-                // One window only: the arc already shows it, so just say why, with its times.
+                // One window only: the arc already shows it and its times, so say why and give the hadith itself.
                 Object[] r = rows.get(0);
-                txt(c, (String) r[2], CX, 760, 30, ui400, Tokens.PLASTER_100, 'C');
-                txt(c, (String) r[3], CX, 806, 26, ui400, Tokens.MIST_400, 'C');
+                txt(c, why(p.segs.get(0)), CX, 744, 28, ui400, Tokens.PLASTER_100, 'C');
+                evidence(c, (String) r[5], CX + 420, 770, 840, 30, true);
                 rows.clear();
             }
             for (Object[] r : rows) {
