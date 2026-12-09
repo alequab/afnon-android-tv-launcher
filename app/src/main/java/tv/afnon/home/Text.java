@@ -585,6 +585,9 @@ final class Text {
         return n + (andUp ? "+" : "") + " m";
     }
     String textSizeRow() { return ar ? "حجم الخط" : "Text size"; }
+    String sizeRow() { return ar ? "حجم الشاشة والخط" : "Screen and text size"; }
+    String sizeHelp() { return ar ? "حجم الخط يُقترح من حجم الشاشة وبُعد مكان الجلوس" : "The text size is suggested from the screen size and how far away you sit"; }
+    String homePreview() { return ar ? "معاينة الرئيسية" : "Home preview"; }
     String[] textSizes() { return ar ? new String[] {"عادي", "كبير", "أكبر"} : new String[] {"Normal", "Large", "Largest"}; }
     String textSizeHelp(String suggested) {
         return ar ? "المقترح لهذه الشاشة والمسافة: " + suggested : "Suggested for this screen and distance: " + suggested;

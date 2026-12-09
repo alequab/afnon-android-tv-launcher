@@ -5,8 +5,10 @@ import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.provider.Settings;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -122,12 +124,16 @@ public class SettingsActivity extends Screen {
         // old root (newRoot forgets it), and its adhan preview.
         stopPreview();
         editing = null;
+        // A rebuild (the text size saved) starts from a new root: the live view's views went with the old one.
+        sizeViews.clear();
+        sizePanel = null;
         // First run (MainActivity.sizeSetupOnce): open on the screen-size row, the first of the size rows.
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_SIZE_SETUP, false)) {
             getIntent().removeExtra(EXTRA_SIZE_SETUP);
             section = DISPLAY;
             onNav = false;
             rowIndex = 0;
+            root.post(this::showSizePanel);
         }
         newRoot();
         root.setBackgroundColor(Tokens.LAPIS_900);
@@ -460,31 +466,17 @@ public class SettingsActivity extends Screen {
                     void select(int i) { Prefs.setRadioScreenOff(c, minutes[i]); }
                 });
             case DISPLAY: return Arrays.asList(
-                // The size of the text for where the viewer sits: the screen and the distance suggest a step, which
-                // the third row can change. Home opens these once, on first run (MainActivity.sizeSetupOnce).
-                new Row(SEG) {
-                    String label() { return t.screenSizeRow(); }
-                    String help() { int d = Ui.detectedInches(c); return d > 0 ? t.screenSizeDetected(d) : t.screenSizeHelp(); }
-                    String[] segs() { String[] s = new String[SCREENS.length]; for (int i = 0; i < s.length; i++) s[i] = t.inches(SCREENS[i], i == SCREENS.length - 1); return s; }
-                    int selected() { return indexOf(SCREENS, screenInches()); }
-                    void select(int i) { prefs().edit().putInt("size_screen", SCREENS[i]).apply(); suggestText(); }
-                },
-                new Row(SEG) {
-                    String label() { return t.distanceRow(); }
-                    String help() { return t.distanceHelp(); }
-                    String[] segs() { String[] s = new String[DISTANCES.length]; for (int i = 0; i < s.length; i++) s[i] = t.meters(DISTANCES[i], i == DISTANCES.length - 1); return s; }
-                    int selected() { return indexOf(DISTANCES, prefs().getInt("size_distance", 3)); }
-                    void select(int i) { prefs().edit().putInt("size_distance", DISTANCES[i]).apply(); suggestText(); }
-                },
-                new Row(SEG) {
-                    String label() { return t.textSizeRow(); }
-                    String help() {
-                        int s = Ui.suggestedText(screenInches(), prefs().getInt("size_distance", 3));
-                        return t.textSizeHelp(t.textSizes()[indexOf(Ui.TEXT_STEPS, s)]);
+                // Screen size, seat distance and text size, one row: OK opens the live view (showSizePanel) with
+                // all three and Home's preview. Home opens it once, on first run (MainActivity.sizeSetupOnce).
+                new Row(VALUE) {
+                    String label() { return t.sizeRow(); }
+                    String help() { return t.sizeHelp(); }
+                    String value() {
+                        return t.inches(screenInches(), screenInches() == SCREENS[SCREENS.length - 1]) + t.sep()
+                            + t.meters(prefs().getInt("size_distance", 3), false) + t.sep()
+                            + t.textSizes()[indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0]))];
                     }
-                    String[] segs() { return t.textSizes(); }
-                    int selected() { return indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0])); }
-                    void select(int i) { setTextSize(Ui.TEXT_STEPS[i]); }
+                    void open() { showSizePanel(); }
                 },
                 new Row(SEG) {
                     final String[] values = {"system", "ar", "en"};
@@ -647,11 +639,6 @@ public class SettingsActivity extends Screen {
     private static int indexOf(int[] a, int v) {
         for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
         return 0;
-    }
-
-    /** A new screen size or distance: the suggested text size, at once. */
-    private void suggestText() {
-        setTextSize(Ui.suggestedText(screenInches(), prefs().getInt("size_distance", 3)));
     }
 
     /** Saves the text size and rebuilds this screen in it, so the change shows where it was made. */
@@ -827,6 +814,182 @@ public class SettingsActivity extends Screen {
         setHints(hints, h);
     }
 
+    /**
+     * The size live view: screen size, seat distance and text size, one line each, beside Home's preview at the
+     * size the choices give. ▲▼ pick a line, ◀▶ change it (a new screen or distance re-suggests the text size), OK
+     * saves all three, Back leaves them as they were. Its views sit over the whole screen (sizeViews).
+     */
+    private View sizePanel;
+    private final List<View> sizeViews = new ArrayList<>();
+    private int sizeLine, dScreen, dDist, dText;
+
+    private void showSizePanel() {
+        dScreen = indexOf(SCREENS, screenInches());
+        dDist = indexOf(DISTANCES, prefs().getInt("size_distance", 3));
+        dText = indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0]));
+        sizeLine = 0;
+        renderSizePanel();
+    }
+
+    private <V extends View> V sizeView(V v, float x, float y, float w, float h) {
+        place(v, x, y, w, h);
+        sizeViews.add(v);
+        return v;
+    }
+
+    private void clearSizePanel() {
+        for (View v : sizeViews) root.removeView(v);
+        sizeViews.clear();
+        sizePanel = null;
+    }
+
+    private void renderSizePanel() {
+        clearSizePanel();
+        View ground = new View(this);
+        ground.setBackgroundColor(Tokens.LAPIS_900);
+        ground.setClickable(true);
+        sizePanel = sizeView(ground, 0, 0, 1920, 1080);
+
+        TextView title = text(displayBold, 52, Tokens.PLASTER_100);
+        title.setText(t.sizeRow());
+        sizeView(title, 96, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lineHeight(title, 1.1f);
+        TextView lead = text(ui400, 22, Tokens.MIST_400);
+        lead.setText(t.sizeHelp());
+        sizeView(lead, 96, 140, 860, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        int detected = Ui.detectedInches(this);
+        String[] screens = new String[SCREENS.length], dists = new String[DISTANCES.length];
+        for (int i = 0; i < screens.length; i++) screens[i] = t.inches(SCREENS[i], i == SCREENS.length - 1);
+        for (int i = 0; i < dists.length; i++) dists[i] = t.meters(DISTANCES[i], i == DISTANCES.length - 1);
+        int suggested = Ui.suggestedText(SCREENS[dScreen], DISTANCES[dDist]);
+        sizeLine(0, t.screenSizeRow(), detected > 0 ? t.screenSizeDetected(detected) : t.screenSizeHelp(), screens, dScreen);
+        sizeLine(1, t.distanceRow(), t.distanceHelp(), dists, dDist);
+        sizeLine(2, t.textSizeRow(), t.textSizeHelp(t.textSizes()[indexOf(Ui.TEXT_STEPS, suggested)]), t.textSizes(), dText);
+
+        sizeView(previewCard(Ui.TEXT_STEPS[dText]), 1000, 200, 824, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        TextView keys = text(ui400, 22, Tokens.MIST_400);
+        keys.setText(t.hintMove() + "    " + t.hintChange() + "    " + t.hintSave() + "    " + t.hintBackCancel());
+        sizeView(keys, 96, 976, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /** One line of the live view: its name and help, then its choices; the focused line on a tile, its choice gold. */
+    private void sizeLine(int line, String label, String help, String[] choices, int chosen) {
+        boolean focused = line == sizeLine;
+        float top = 216 + line * 220;
+        if (focused) {
+            View tile = new View(this);
+            tile.setBackground(round(Tokens.LAPIS_800, 16));
+            sizeView(tile, 96, top - 20, 860, 196);
+        }
+        TextView name = text(ui500, 28, Tokens.PLASTER_100);
+        name.setText(label);
+        sizeView(name, 124, top, 800, ViewGroup.LayoutParams.WRAP_CONTENT);
+        TextView sub = text(ui400, 20, Tokens.MIST_400);
+        sub.setText(help);
+        sizeView(sub, 124, top + 44, 800, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < choices.length; i++) {
+            TextView c = text(ui500, 24, Tokens.MIST_400);
+            c.setText(choices[i]);
+            c.setPadding(Ui.ipx(22), Ui.ipx(8), Ui.ipx(22), Ui.ipx(8));
+            if (i == chosen) {
+                c.setBackground(round(focused ? Tokens.GOLD_400 : Tokens.LAPIS_700, 24));
+                c.setTextColor(focused ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100);
+            }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            if (i > 0) lp.setMarginStart(Ui.ipx(10));
+            row.addView(c, lp);
+        }
+        sizeView(row, 124, top + 92, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /** Home's own lines at their real size in text size pct: display text (60px and up) keeps its size, as on Home. */
+    private View previewCard(int pct) {
+        float k = pct / 100f;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Ui.ipx(36), Ui.ipx(28), Ui.ipx(36), Ui.ipx(32));
+        card.setBackground(round(Tokens.LAPIS_950, 16));
+        card.addView(sample(ui400, 20, Tokens.MIST_400, t.homePreview(), k, false));
+        if (day == null) return card;
+        int next = day.nextIndex;
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-1, -2);
+        gap.topMargin = Ui.ipx(20);
+        card.addView(sample(ui400, 26, Tokens.PLASTER_100, t.d(hijri(day) + t.sep() + t.city()), k, false), gap);
+        LinearLayout.LayoutParams cellGap = new LinearLayout.LayoutParams(-1, -2);
+        cellGap.topMargin = Ui.ipx(16);
+        card.addView(sample(ui400, 20, Tokens.GOLD_400, t.nextTag(), k, false), cellGap);
+        card.addView(sample(ui600, 26, Tokens.GOLD_400, t.prayerNames()[next], k, false));
+        card.addView(sample(numbers, 34, Tokens.GOLD_400, time(day.times[next], 0.6f), k, false));
+        LinearLayout.LayoutParams archGap = new LinearLayout.LayoutParams(-1, -2);
+        archGap.topMargin = Ui.ipx(24);
+        card.addView(sample(ui400, 22, Tokens.MIST_400, t.nextPrayer(), k, true), archGap);
+        TextView archName = sample(displayBold, 88, Tokens.GOLD_400, t.prayerNames()[next], k, true);
+        // As Home's arch: without the font's own padding, Amiri's tall line would leave a gap above the name.
+        archName.setIncludeFontPadding(false);
+        lineHeightPx(archName, Ui.ipx(88 * 1.15f));
+        card.addView(archName);
+        card.addView(sample(ui400, 26, Tokens.MIST_400,
+            t.d(t.adhanAt() + " " + time(day.times[next], 1f) + t.sep() + t.city()), k, true));
+        String sub2 = day.kahf ? t.kahf() : day.daysToRamadan > 0 ? t.ramadanIn(day.daysToRamadan) : "";
+        if (!sub2.isEmpty()) {
+            LinearLayout.LayoutParams s2 = new LinearLayout.LayoutParams(-1, -2);
+            s2.topMargin = Ui.ipx(8);
+            card.addView(sample(ui400, 24, Tokens.GOLD_200, sub2, k, true), s2);
+        }
+        return card;
+    }
+
+    /** A line of the preview at {@code size} design px, grown by k unless it is display text (60px and up). */
+    private TextView sample(Typeface tf, float size, int color, CharSequence s, float k, boolean centre) {
+        TextView v = text(tf, size, color);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(size) * (size >= 60 ? 1f : k));
+        v.setText(s);
+        if (centre) v.setGravity(Gravity.CENTER_HORIZONTAL);
+        return v;
+    }
+
+    /** Keys while the live view is up. Back acts on release, as on the rest of this screen. */
+    private boolean sizeKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (!down) {
+                clearSizePanel();
+                focusRow(rowIndex);
+            }
+            return true;
+        }
+        if (!down) return true;
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            if (e.getRepeatCount() > 0) return true;
+            prefs().edit().putInt("size_screen", SCREENS[dScreen]).putInt("size_distance", DISTANCES[dDist]).apply();
+            clearSizePanel();
+            setTextSize(Ui.TEXT_STEPS[dText]);
+            showSaved();
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            sizeLine = Math.max(0, Math.min(2, sizeLine + (k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1)));
+            renderSizePanel();
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            int step = (k == KeyEvent.KEYCODE_DPAD_RIGHT) != rtl ? 1 : -1;
+            if (sizeLine == 0) dScreen = Math.max(0, Math.min(SCREENS.length - 1, dScreen + step));
+            else if (sizeLine == 1) dDist = Math.max(0, Math.min(DISTANCES.length - 1, dDist + step));
+            else dText = Math.max(0, Math.min(Ui.TEXT_STEPS.length - 1, dText + step));
+            // A new screen or distance suggests the text size again; the third line can still change it.
+            if (sizeLine < 2) dText = indexOf(Ui.TEXT_STEPS, Ui.suggestedText(SCREENS[dScreen], DISTANCES[dDist]));
+            renderSizePanel();
+            return true;
+        }
+        return true;
+    }
+
     /** Leaves editing; save keeps the draft if it differs from what is saved. */
     private void stopEditing(boolean save) {
         Row r = editing;
@@ -862,6 +1025,7 @@ public class SettingsActivity extends Screen {
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (chooser != null) return chooserKey(e);
+        if (sizePanel != null) return sizeKey(e);
         if (k == KeyEvent.KEYCODE_BACK) {
             if (!down) {
                 if (editing != null) stopEditing(false);
