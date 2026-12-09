@@ -144,6 +144,22 @@ public class MainActivity extends Screen {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         runTest(getIntent());
+        sizeSetupOnce();
+    }
+
+    /**
+     * First run (and the first run after the update that brought it): Settings opens once on the size rows, so the
+     * text suits the screen and how far away the viewer sits. Afterwards it is in Settings → Display & language.
+     */
+    private void sizeSetupOnce() {
+        if (Prefs.of(this).getBoolean("size_set", false)) return;
+        android.content.SharedPreferences.Editor e = Prefs.of(this).edit().putBoolean("size_set", true);
+        // Where the TV reports a believable size, the text size is already suggested for it at 3 m, so even Back
+        // straight away leaves a sensible size; the distance can't be known and is asked.
+        int d = Ui.detectedInches(this);
+        if (d > 0 && !Prefs.of(this).contains("text_size")) e.putInt("text_size", Ui.suggestedText(Ui.nearest(Ui.SCREENS, d), 3));
+        e.apply();
+        startSafely(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_SIZE_SETUP, true));
     }
 
     @Override
@@ -642,6 +658,9 @@ public class MainActivity extends Screen {
         box.addView(count, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
         TextView label = text(ui400, 20, Tokens.PLASTER_100);
         label.setText(t.allTitle());
+        // Larger text (Ui.textScale) would cut «كل التطبيقات»: shrink it into the tile instead (never below 20 × 1).
+        float room = Ui.px(w - 28), want = label.getPaint().measureText(t.allTitle());
+        if (want > room) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(Ui.px(20), label.getTextSize() * room / want));
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
         box.addView(label, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.START));

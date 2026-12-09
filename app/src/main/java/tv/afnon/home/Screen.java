@@ -105,6 +105,7 @@ abstract class Screen extends Activity {
         super.onResume();
         // Back from Afnon Settings with something changed: rebuild in the new language, place or method.
         if (builtSettings != null && !builtSettings.equals(Prefs.key(this))) {
+            Ui.init(this); // the text size may be what changed
             loadSettings(null);
             build();
         }
@@ -231,6 +232,8 @@ abstract class Screen extends Activity {
         verse.setText("إِنَّ الصَّلَاةَ كَانَتْ\nعَلَى الْمُؤْمِنِينَ\nكِتَابًا مَّوْقُوتًا");
         verse.setGravity(Gravity.CENTER_HORIZONTAL);
         verse.setTextDirection(View.TEXT_DIRECTION_RTL);
+        // The crown verse keeps its size at any text size: it fills a fixed place above its reference.
+        verse.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(32));
         lineHeightPx(verse, Ui.ipx(32 * 1.55f));
         place(verse, 156, 238, 480, ViewGroup.LayoutParams.WRAP_CONTENT);
 
@@ -488,7 +491,7 @@ abstract class Screen extends Activity {
     TextView text(Typeface tf, float sizeDesignPx, int color) {
         TextView v = new TextView(this);
         v.setTypeface(tf);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(sizeDesignPx));
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.textPx(sizeDesignPx));
         v.setTextColor(color);
         return v;
     }

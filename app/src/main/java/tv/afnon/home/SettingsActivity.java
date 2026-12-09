@@ -96,6 +96,8 @@ public class SettingsActivity extends Screen {
     }
 
     private int section = PRAYER;
+    /** Opens Display & language on the size rows (Home's first run). */
+    static final String EXTRA_SIZE_SETUP = "size_setup";
     private boolean onNav = true;
     private int rowIndex;
     private final FocusTile[] nav = new FocusTile[SECTIONS];
@@ -120,6 +122,13 @@ public class SettingsActivity extends Screen {
         // old root (newRoot forgets it), and its adhan preview.
         stopPreview();
         editing = null;
+        // First run (MainActivity.sizeSetupOnce): open on the screen-size row, the first of the size rows.
+        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_SIZE_SETUP, false)) {
+            getIntent().removeExtra(EXTRA_SIZE_SETUP);
+            section = DISPLAY;
+            onNav = false;
+            rowIndex = 0;
+        }
         newRoot();
         root.setBackgroundColor(Tokens.LAPIS_900);
         readClockFormat();
@@ -451,6 +460,32 @@ public class SettingsActivity extends Screen {
                     void select(int i) { Prefs.setRadioScreenOff(c, minutes[i]); }
                 });
             case DISPLAY: return Arrays.asList(
+                // The size of the text for where the viewer sits: the screen and the distance suggest a step, which
+                // the third row can change. Home opens these once, on first run (MainActivity.sizeSetupOnce).
+                new Row(SEG) {
+                    String label() { return t.screenSizeRow(); }
+                    String help() { int d = Ui.detectedInches(c); return d > 0 ? t.screenSizeDetected(d) : t.screenSizeHelp(); }
+                    String[] segs() { String[] s = new String[SCREENS.length]; for (int i = 0; i < s.length; i++) s[i] = t.inches(SCREENS[i], i == SCREENS.length - 1); return s; }
+                    int selected() { return indexOf(SCREENS, screenInches()); }
+                    void select(int i) { prefs().edit().putInt("size_screen", SCREENS[i]).apply(); suggestText(); }
+                },
+                new Row(SEG) {
+                    String label() { return t.distanceRow(); }
+                    String help() { return t.distanceHelp(); }
+                    String[] segs() { String[] s = new String[DISTANCES.length]; for (int i = 0; i < s.length; i++) s[i] = t.meters(DISTANCES[i], i == DISTANCES.length - 1); return s; }
+                    int selected() { return indexOf(DISTANCES, prefs().getInt("size_distance", 3)); }
+                    void select(int i) { prefs().edit().putInt("size_distance", DISTANCES[i]).apply(); suggestText(); }
+                },
+                new Row(SEG) {
+                    String label() { return t.textSizeRow(); }
+                    String help() {
+                        int s = Ui.suggestedText(screenInches(), prefs().getInt("size_distance", 3));
+                        return t.textSizeHelp(t.textSizes()[indexOf(Ui.TEXT_STEPS, s)]);
+                    }
+                    String[] segs() { return t.textSizes(); }
+                    int selected() { return indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0])); }
+                    void select(int i) { setTextSize(Ui.TEXT_STEPS[i]); }
+                },
                 new Row(SEG) {
                     final String[] values = {"system", "ar", "en"};
                     String label() { return t.language(); }
@@ -598,6 +633,32 @@ public class SettingsActivity extends Screen {
     private void relaunch() {
         loadSettings(null);
         build();
+    }
+
+    /** Screen sizes (inches, the last means "and larger") and seat distances (meters, the same) offered. */
+    private static final int[] SCREENS = Ui.SCREENS, DISTANCES = {2, 3, 4, 5};
+
+    /** The screen size picked, else what the TV reports (Ui.detectedInches), else 55″. */
+    private int screenInches() {
+        int d = Ui.detectedInches(this);
+        return prefs().getInt("size_screen", d > 0 ? Ui.nearest(SCREENS, d) : 55);
+    }
+
+    private static int indexOf(int[] a, int v) {
+        for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
+        return 0;
+    }
+
+    /** A new screen size or distance: the suggested text size, at once. */
+    private void suggestText() {
+        setTextSize(Ui.suggestedText(screenInches(), prefs().getInt("size_distance", 3)));
+    }
+
+    /** Saves the text size and rebuilds this screen in it, so the change shows where it was made. */
+    private void setTextSize(int pct) {
+        prefs().edit().putInt("text_size", pct).apply();
+        Ui.init(this);
+        relaunch();
     }
 
     // ---------------------------------------------------------------- rows

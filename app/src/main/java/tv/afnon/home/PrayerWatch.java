@@ -474,7 +474,7 @@ final class PrayerWatch {
     private TextView text(Typeface tf, float size, int color, CharSequence s) {
         TextView v = new TextView(service);
         v.setTypeface(tf);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(size));
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.textPx(size));
         v.setTextColor(color);
         v.setText(s);
         return v;

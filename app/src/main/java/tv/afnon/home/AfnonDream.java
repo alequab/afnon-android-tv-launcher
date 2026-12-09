@@ -269,7 +269,7 @@ public class AfnonDream extends DreamService {
     private TextView text(Typeface tf, float size, int color) {
         TextView v = new TextView(this);
         v.setTypeface(tf);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(size));
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.textPx(size));
         v.setTextColor(color);
         v.setGravity(Gravity.CENTER_HORIZONTAL);
         return v;

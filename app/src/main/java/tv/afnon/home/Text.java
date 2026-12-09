@@ -568,6 +568,27 @@ final class Text {
     }
     String adhanRow() { return ar ? "الأذان" : "Adhan"; }
     String adhanHelp() { return ar ? "يُشغَّل عند دخول الوقت · يمكن إيقافه لكل صلاة" : "Plays when the time begins · can be muted per prayer"; }
+    // Settings → Display & language: the text size for where the viewer sits (Ui.suggestedText).
+    String screenSizeRow() { return ar ? "حجم الشاشة" : "Screen size"; }
+    String screenSizeHelp() { return ar ? "قطرها بالبوصة، كما على علبة التلفاز" : "Its diagonal in inches, as on the TV's box"; }
+    /** What the TV reports (Ui.detectedInches): in words in Arabic, where a ″ after the number would jump sides. */
+    String screenSizeDetected(int inches) {
+        return ar ? d("يقول التلفاز إن قطره " + inches + " بوصة، ويمكن تغييره") : "The TV says it is " + inches + "″; change it if not";
+    }
+    /** A screen size choice: 43″; the last one means that size and larger. */
+    String inches(int n, boolean andUp) { return "⁦" + d(n + "″" + (andUp ? "+" : "")) + "⁩"; }
+    String distanceRow() { return ar ? "بُعد مكان الجلوس" : "Seat distance"; }
+    String distanceHelp() { return ar ? "من الشاشة، تقريبًا" : "From the screen, roughly"; }
+    /** A distance choice: 3 م / 3 m; the last one means that far and farther. */
+    String meters(int n, boolean andUp) {
+        if (ar) return d(n + " م") + (andUp ? " فأكثر" : "");
+        return n + (andUp ? "+" : "") + " m";
+    }
+    String textSizeRow() { return ar ? "حجم الخط" : "Text size"; }
+    String[] textSizes() { return ar ? new String[] {"عادي", "كبير", "أكبر"} : new String[] {"Normal", "Large", "Largest"}; }
+    String textSizeHelp(String suggested) {
+        return ar ? "المقترح لهذه الشاشة والمسافة: " + suggested : "Suggested for this screen and distance: " + suggested;
+    }
     String language() { return ar ? "اللغة" : "Language"; }
     String languageHelp() { return ar ? "«التلفاز» يتبع لغة التلفاز" : "“TV” follows the TV's language"; }
     String[] languages() { return new String[] {ar ? "التلفاز" : "TV", "العربية", "English"}; }
