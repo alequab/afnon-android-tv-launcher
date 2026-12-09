@@ -361,7 +361,10 @@ final class Updates {
         StringBuilder b = new StringBuilder();
         int lines = 0;
         for (String line : part.split("\r?\n")) {
-            String l = line.replaceAll("^[#>*\\-\\s]+", "").replace("**", "").trim();
+            // The Arabic part sits in <div dir="rtl"> (GitHub's rule for release notes): tags and marks aren't words.
+            String l = line.replaceAll("<[^>]*>", "").replaceAll("&(rlm|lrm|nbsp);", "")
+                .replaceAll("[\\u200e\\u200f\\u2066-\\u2069]", "")
+                .replaceAll("^[#>*\\-\\s]+", "").replace("**", "").trim();
             if (l.isEmpty()) continue;
             if (b.length() > 0) b.append('\n');
             b.append(l);
