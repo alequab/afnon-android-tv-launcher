@@ -165,8 +165,9 @@ public class MainActivity extends Screen {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // The Home key closes a fast's banner opened from its chip.
+        // The Home key closes a fast's banner opened from its chip, and ends a test's wrong clock.
         closePinnedFast();
+        testWrongClock = false;
         boolean changed = loadSettings(intent);
         if (changed) build();
         // Home key from anywhere: back to Home with focus on the arch (FocusMap: Home key). Posted, because the
@@ -221,6 +222,7 @@ public class MainActivity extends Screen {
             showReminder();
             if (Prefs.remindVoice(this)) Announce.before(this, day.nextIndex, day.friday);
         });
+        else if ("clock".equals(kind)) { testWrongClock = true; render(true); }
         else if ("friday".equals(kind) || "ramadan".equals(kind) || "now".equals(kind) || kind.startsWith("at:")) shiftTo(kind);
         else if ("radio".equals(kind)) Radio.toggle(this);
         // One spoken line now, to hear a clip: --ei prayer 0..5 (Fajr..Isha); --ez end true for «أوشك…» (its time
@@ -680,7 +682,63 @@ public class MainActivity extends Screen {
     // ---------------------------------------------------------------- live content
 
     /** Called every second. Recomputes the prayer day once a minute; the countdown changes every call. */
+    /** Over Home while the TV's clock can't be right (Clock): what's wrong and the way to the TV's date and time. */
+    private final List<View> clockCard = new ArrayList<>();
+    /** Test only: `--es test clock` shows the card as if the clock were wrong, until Home is opened again. */
+    private boolean testWrongClock;
+    private FocusTile clockButton;
+
+    private void showClockCard() {
+        View ground = new View(this);
+        ground.setBackgroundColor(Tokens.LAPIS_900);
+        ground.setClickable(true);
+        place(ground, 0, 0, 1920, 1080);
+        clockCard.add(ground);
+        TextView title = text(displayBold, 56, Tokens.PLASTER_100);
+        title.setText(t.clockWrongTitle());
+        title.setGravity(Gravity.CENTER_HORIZONTAL);
+        title.setIncludeFontPadding(false);
+        place(title, 360, 330, 1200, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clockCard.add(title);
+        TextView body = text(ui400, 28, Tokens.MIST_400);
+        body.setText(t.clockWrongBody());
+        body.setGravity(Gravity.CENTER_HORIZONTAL);
+        lineHeightPx(body, Ui.ipx(28 * 1.6f));
+        place(body, 360, 450, 1200, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clockCard.add(body);
+        FocusTile b = new FocusTile(this, 32);
+        b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
+        TextView label = text(ui500, 28, Tokens.PLASTER_100);
+        label.setText(t.clockSet());
+        label.setGravity(Gravity.CENTER);
+        b.addView(label, new FrameLayout.LayoutParams(-1, -1));
+        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
+        b.setOnClickListener(v -> {
+            Intent i = new Intent(Settings.ACTION_DATE_SETTINGS);
+            if (i.resolveActivity(getPackageManager()) == null) i = new Intent(Settings.ACTION_SETTINGS);
+            startSafely(i);
+        });
+        placeTile(b, 960 - 240, 660, 480, 80);
+        clockCard.add(b);
+        clockButton = b;
+        // After Home's own focus posts (onNewIntent puts it on the arch), or the arch would hold it under the card.
+        root.post(b::requestFocus);
+    }
+
+    private void hideClockCard() {
+        for (View v : clockCard) root.removeView(v);
+        clockCard.clear();
+        clockButton = null;
+        if (nodes[ARCH] != null) nodes[ARCH].requestFocus();
+    }
+
     private void render(boolean force) {
+        // A clock before Afnon was installed is wrong (the TCL starts at 1 January after a power cut): no prayer
+        // times from it, until the internet or the viewer sets it. Test clocks (shift) are never "wrong".
+        boolean wrongClock = testWrongClock || (shift == 0 && Clock.wrong(this));
+        if (wrongClock && clockCard.isEmpty()) showClockCard();
+        else if (!wrongClock && !clockCard.isEmpty()) { hideClockCard(); force = true; }
+        if (wrongClock) return;
         Date now = now();
         long minute = now.getTime() / 60000;
         if (force || minute != lastMinute || day == null) {
@@ -1903,6 +1961,15 @@ public class MainActivity extends Screen {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        // The clock card: every remote key goes to its one button (nothing under the card may act); OK opens it.
+        if (clockButton != null && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN
+                || k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_CENTER
+                || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+            clockButton.requestFocus();
+            boolean isOk = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
+            if (isOk && e.getAction() == KeyEvent.ACTION_UP) clockButton.performClick();
+            return true;
+        }
         // Source, where the firmware leaves it to the app in front (CVTE) and nothing else opens the source menu.
         if (k == KeyEvent.KEYCODE_TV_INPUT) {
             Intent source = FirmwareKeys.sourceMenu(this);

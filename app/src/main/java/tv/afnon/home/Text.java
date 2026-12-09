@@ -47,6 +47,13 @@ final class Text {
     String nextTag() { return ar ? "التالية" : "NEXT"; }
     String jumuahLabel() { return ar ? "صلاة الجمعة" : "JUMU'AH"; }
     String jumuah() { return ar ? "الجمعة" : "Jumu'ah"; }
+    // Home while the TV's clock can't be right (Clock).
+    String clockWrongTitle() { return ar ? "ساعة التلفاز غير مضبوطة" : "The TV's clock isn't set"; }
+    String clockWrongBody() {
+        return ar ? "لذلك توقفت مواقيت الصلاة والأذان حتى تُضبط. يضبطها التلفاز وحده حين يتصل بالإنترنت، أو تُضبط يدويًا من إعدادات التاريخ والوقت."
+            : "So prayer times and the adhan are paused until it is. The TV sets it by itself once it is online, or set it by hand in Date & time.";
+    }
+    String clockSet() { return ar ? "ضبط التاريخ والوقت" : "Set date & time"; }
     String kahf() { return ar ? "سورة الكهف اليوم" : "Surat Al-Kahf today"; }
     /** Home's countdown to Ramadan, from 1 Rajab: one and two in words, 3-10 أيام, 11 and up يومًا. */
     String ramadanIn(int days) {

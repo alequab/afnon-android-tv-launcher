@@ -76,6 +76,8 @@ final class PrayerWatch {
         // Asleep: nothing to show, unless the radio plays with the screen off (TCL Audio Only); then the call
         // still comes, waking the screen.
         if (asleep && !Radio.on()) return;
+        // A clock that can't be right (Clock): no reminder, adhan or wake alarm at times taken from it.
+        if (Clock.wrong(service)) return;
         PrayerDay day = new PrayerDay(service, now);
         rearm(day, now);
 
