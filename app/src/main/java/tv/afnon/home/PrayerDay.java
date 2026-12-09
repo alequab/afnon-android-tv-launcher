@@ -35,6 +35,8 @@ final class PrayerDay {
     final int weekday;
     final boolean ramadan;
     final int hijriDay, hijriMonth, hijriYear;
+    /** Hijri days until 1 Ramadan in Rajab and Sha'ban (1 on its eve's day); -1 otherwise. */
+    final int daysToRamadan;
     final double qibla;
 
     /** With the saved location, method, Asr school, adjustments and Hijri adjustment (Afnon Settings). */
@@ -102,6 +104,14 @@ final class PrayerDay {
         hijriMonth = h.get(IslamicCalendar.MONTH);
         hijriYear = h.get(IslamicCalendar.YEAR);
         ramadan = hijriMonth == IslamicCalendar.RAMADAN;
+        // Home's countdown from 1 Rajab: Hijri days to 1 Ramadan on the same calendar (Umm al-Qura with the offset),
+        // so it agrees with the date line above it; -1 outside Rajab and Sha'ban.
+        int left = -1;
+        if (hijriMonth == IslamicCalendar.RAJAB || hijriMonth == IslamicCalendar.SHABAN) {
+            IslamicCalendar r = (IslamicCalendar) h.clone();
+            for (left = 0; r.get(IslamicCalendar.MONTH) != IslamicCalendar.RAMADAN && left < 70; left++) r.add(IslamicCalendar.DAY_OF_MONTH, 1);
+        }
+        daysToRamadan = left;
 
         qibla = new Qibla(where).direction;
     }

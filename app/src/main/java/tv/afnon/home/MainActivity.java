@@ -699,6 +699,8 @@ public class MainActivity extends Screen {
         String sub = (adhanOn ? t.adhanAt() + " " + nextTime : nextTime + t.sep() + t.bell(false)) + t.sep() + t.city(), sub2 = "";
         if (day.friday && day.nextIndex == PrayerDay.DHUHR) label = t.jumuahLabel();
         if (day.kahf) sub2 = t.kahf();
+        // From 1 Rajab: the days to Ramadan, on the arch's second line (Al-Kahf keeps it on Fridays).
+        else if (day.daysToRamadan > 0) sub2 = t.ramadanIn(day.daysToRamadan);
         if (day.ramadan) {
             sub2 = t.suhoorEnds(time(day.suhoorEnd, 1f).toString());
             if (day.nextIndex == PrayerDay.MAGHRIB) {

@@ -48,6 +48,13 @@ final class Text {
     String jumuahLabel() { return ar ? "صلاة الجمعة" : "JUMU'AH"; }
     String jumuah() { return ar ? "الجمعة" : "Jumu'ah"; }
     String kahf() { return ar ? "سورة الكهف اليوم" : "Surat Al-Kahf today"; }
+    /** Home's countdown to Ramadan, from 1 Rajab: one and two in words, 3-10 أيام, 11 and up يومًا. */
+    String ramadanIn(int days) {
+        if (!ar) return days == 1 ? "Ramadan tomorrow" : d("Ramadan in " + days + " days");
+        if (days == 1) return "رمضان غدًا";
+        if (days == 2) return "رمضان بعد يومين";
+        return d("رمضان بعد " + days + (days <= 10 ? " أيام" : " يومًا"));
+    }
     String iftarIn() { return ar ? "الإفطار بعد" : "IFTAR IN"; }
     String iftar() { return ar ? "الإفطار" : "Iftar"; }
     String iftarTag() { return ar ? "الإفطار" : "IFTAR"; }
