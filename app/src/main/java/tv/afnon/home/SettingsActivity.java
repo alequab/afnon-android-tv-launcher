@@ -505,6 +505,14 @@ public class SettingsActivity extends Screen {
                     String help() { return t.updateHelp(Updates.state(), Updates.failure(), Updates.current(c), Updates.latest()); }
                     String value() { return t.updateValue(Updates.state(), Updates.percent(), Updates.latest()); }
                     void open() { Updates.press(c); refresh(); }
+                },
+                // Stable: releases only. Dev: this fork's test builds (pre-releases) too, to try them before a release.
+                new Row(SEG) {
+                    String label() { return t.channelRow(); }
+                    String help() { return t.channelHelp(Updates.dev(c), Updates.current(c)); }
+                    String[] segs() { return t.channels(); }
+                    int selected() { return Updates.dev(c) ? 1 : 0; }
+                    void select(int i) { Updates.setDev(c, i == 1); refresh(); }
                 });
         }
     }

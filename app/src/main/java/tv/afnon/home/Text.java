@@ -423,7 +423,12 @@ final class Text {
         return (ar ? "أفنون " : "Afnon ") + version(version);
     }
     /** A version number in the chosen digits, with the Arabic decimal mark beside Eastern digits. */
-    String version(String v) { return eastern ? d(v).replace('.', '٫') : v; }
+    /** A version as shown: "0.9.0.2", and a dev build "0.9.0.2 تجريبي 3" / "0.9.0.2 dev 3". */
+    String version(String v) {
+        int i = v == null ? -1 : v.indexOf("-dev.");
+        String core = i < 0 ? v : v.substring(0, i), out = eastern ? d(core).replace('.', '٫') : core;
+        return i < 0 ? out : out + (ar ? " تجريبي " : " dev ") + d(v.substring(i + 5));
+    }
     /**
      * Settings → What's new, newest release first: each group is a version (its heading, newsVersion), then a few
      * short lines, the same lines in the same order in both languages. Each line goes through d(), so its numbers
@@ -578,6 +583,15 @@ final class Text {
     String deviceHelp() { return ar ? "الصورة والصوت والتطبيقات والنظام" : "Picture, sound, apps and system"; }
     // Settings → Device → Afnon updates (Updates): Afnon contacts GitHub only when OK is pressed there.
     String updateRow() { return ar ? "تحديث أفنون" : "Afnon updates"; }
+    String channelRow() { return ar ? "قناة التحديث" : "Update channel"; }
+    String[] channels() { return ar ? new String[] {"ثابتة", "تجريبية"} : new String[] {"Stable", "Dev"}; }
+    String channelHelp(boolean dev, String current) {
+        if (dev) return ar ? "نسخ الاختبار أيضًا، قبل صدورها للجميع" : "Test builds too, before everyone gets them";
+        // Back on stable with a dev build: Android won't go to a lower version, so it waits for the release.
+        if (current != null && current.contains("-dev.")) return ar ? "هذه نسخة تجريبية؛ يأتي الإصدار الثابت التالي فوقها"
+            : "This is a test build; the next stable release replaces it";
+        return ar ? "الإصدارات المكتملة فقط" : "Finished releases only";
+    }
     /** The daily check's banner and Home's chip and card: a newer release, installed only on OK. */
     String updateOffer(String latest) { return ar ? "الإصدار " + version(latest) + " متاح" : "Version " + version(latest) + " is out"; }
     String updateWhere() { return ar ? "من زر التحديث في الرئيسية أو من الإعدادات" : "From Home's update button, or Settings"; }

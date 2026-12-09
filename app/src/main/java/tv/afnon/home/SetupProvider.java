@@ -40,12 +40,13 @@ import java.util.List;
  *     city (an id from cities) · locale (ar|en|system) · favourites (packages, comma-separated, at most 4) ·
  *     keys (KEY=package pairs, comma-separated; KEY is a keycode name or number) · adhan · remind_voice ·
  *     announce (on|off) · wifi_name (API 2: the Wi-Fi network's name as `cmd wifi status` gives it, kept for the
- *     network the TV is on now, for Home's pill where Location is off; the insert returns null off Wi-Fi)
+ *     network the TV is on now, for Home's pill where Location is off; the insert returns null off Wi-Fi) ·
+ *     update_channel (API 3: stable|dev, Afnon's updates; info gives it as "channel")
  * </pre>
  * Each query is one row with one column, "json". Bump {@link #API} when the contract changes; never break it.
  */
 public final class SetupProvider extends ContentProvider {
-    static final int API = 2;
+    static final int API = 3;
     private static final int ICON_PX = 96;
 
     @Override
@@ -85,6 +86,7 @@ public final class SetupProvider extends ContentProvider {
         return new JSONObject()
             .put("version", version)
             .put("api", API)
+            .put("channel", Updates.dev(c) ? "dev" : "stable")
             .put("city", Prefs.city(c).id)
             .put("locale", Prefs.of(c).getString("locale", "system"))
             .put("adhan", Prefs.adhan(c))
@@ -152,6 +154,10 @@ public final class SetupProvider extends ContentProvider {
             case "adhan": Prefs.setAdhan(c, on); break;
             case "remind_voice": Prefs.setRemindVoice(c, on); break;
             case "announce": Prefs.setAnnounce(c, on); break;
+            case "update_channel":
+                if (!"dev".equals(value) && !"stable".equals(value)) return null;
+                Updates.setDev(c, "dev".equals(value));
+                break;
             case "wifi_name":
                 if (!WifiName.remember(c, value.trim())) return null;
                 break;
