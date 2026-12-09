@@ -29,6 +29,7 @@ const Screen = SCREENS[page.screen];
 const images: Record<string, string> = {
   'prayer-day': 'prayer-day.png', reminder: 'reminder.png', call: 'call.png', friday: 'friday.png', ramadan: 'ramadan.png',
   apps: 'all-apps.png', settings: lang === 'en' ? 'settings-en.png' : 'settings-radio.png', screensaver: 'screensaver.png',
+  install: lang === 'en' ? 'settings-en.png' : 'settings-radio.png',
 };
 ---
 <Layout lang={lang} page={page} image={images[page.slug]}>

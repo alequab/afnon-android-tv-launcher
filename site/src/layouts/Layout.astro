@@ -1,7 +1,7 @@
 ---
 // One page of the preview: SEO head, header, the TV (slot), the page's text and the footer.
 import '../styles/base.css';
-import { APK, PAGES, REPO, href, type Page } from '../lib/site';
+import { APK, APK_PLAIN, INSTALLER, PAGES, RELEASES, REPO, UPSTREAM, BASE, href, type Page } from '../lib/site';
 import type { Lang } from '../lib/text';
 
 interface Props { lang: Lang; page: Page; image?: string }
@@ -16,12 +16,16 @@ const name = ar ? 'أفنون' : 'Afnon';
 // The page's heading: its title without the brand part.
 const heading = page.title[lang].split(' · ').find((p) => p !== name) ?? page.title[lang];
 const L = ar
-  ? { download: 'تنزيل التطبيق (APK)', source: 'الكود المصدري على GitHub', screens: 'الشاشات', lang: 'English', skip: 'انتقل إلى الشاشة',
+  ? { download: 'تنزيل أفنون (APK)', source: 'الكود المصدري على GitHub', screens: 'الشاشات', lang: 'English', skip: 'الانتقال إلى الشاشة',
       tvLabel: 'معاينة شاشة التلفاز', keys: 'الأسهم للتنقل · Enter موافق · Esc رجوع',
-      foot: 'مجاني ومفتوح المصدر (MIT). المعاينة لا ترسل أي بيانات؛ إعداداتك تُحفظ في هذا المتصفح فقط.' }
-  : { download: 'Download the APK', source: 'Source on GitHub', screens: 'Screens', lang: 'العربية', skip: 'Skip to the screen',
+      plain: 'دون البث المباشر', installer: 'مثبّت الهاتف', releases: 'الإصدارات', upstream: 'أفنون الأصلي من egyjs',
+      foot: 'مجاني ومفتوح المصدر (MIT). المعاينة لا ترسل أي بيانات، وإعداداتك تُحفظ في هذا المتصفح فقط.' }
+  : { download: 'Download Afnon (APK)', source: 'Source on GitHub', screens: 'Screens', lang: 'العربية', skip: 'Skip to the screen',
       tvLabel: 'TV screen preview', keys: 'Arrows move · Enter is OK · Esc is Back',
+      plain: 'Without live', installer: 'Phone installer', releases: 'Releases', upstream: "egyjs's original Afnon",
       foot: 'Free and open source (MIT). This preview sends no data; your settings stay in this browser.' };
+// The opening every page of this fork starts with (github-rules, own-repos 1): one Kufic picture, both lines in alt.
+const opening = 'بسم الله الرحمن الرحيم، والصلاة والسلام على رسول الله';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -69,6 +73,7 @@ const jsonLd = {
 </head>
 <body>
   <a class="visually-hidden" href="#tv">{L.skip}</a>
+  <div class="opening"><img src={BASE + 'opening-kufic.svg'} width="560" height="132" alt={opening} lang="ar" /></div>
   <header class="top">
     <a class="brand" href={href('', lang)}>
       <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><path d="M14 58V30C14 18 22 11 32 6c10 5 18 12 18 24v28" fill="var(--color-lapis-800)" stroke="var(--color-gold-400)" stroke-width="3"/></svg>
@@ -100,13 +105,21 @@ const jsonLd = {
     <article class="about">
       <p class="lede">{page.description[lang]}</p>
       {page.body[lang].map((para) => <p>{para}</p>)}
+      {page.sections?.[lang].map((s) => (
+        <section>
+          <h2>{s.h}</h2>
+          {s.p?.map((para) => <p>{para}</p>)}
+          {s.items && <ul>{s.items.map((i) => <li>{i}</li>)}</ul>}
+        </section>
+      ))}
     </article>
   </main>
 
   <footer class="foot">
     <p class="sacred" lang="ar" dir="rtl">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا</p>
     <p>{L.foot}</p>
-    <p><a href={APK}>{L.download}</a> · <a href={REPO}>{L.source}</a></p>
+    <p><a href={APK}>{L.download}</a> · <a href={APK_PLAIN}>{L.plain}</a> · <a href={INSTALLER}>{L.installer}</a> · <a href={RELEASES}>{L.releases}</a></p>
+    <p><a href={REPO}>{L.source}</a> · <a href={UPSTREAM}>{L.upstream}</a></p>
   </footer>
 </body>
 </html>
@@ -136,7 +149,12 @@ const jsonLd = {
   .screens a[aria-current] { background: var(--color-gold-400); color: var(--color-lapis-900); border-color: var(--color-gold-400); }
   .about { max-width: 760px; margin: var(--space-6) 0; font-size: 18px; }
   .about .lede { font-size: 21px; color: var(--color-plaster-100); }
-  .about p { color: var(--color-mist-400); }
+  .about p, .about li { color: var(--color-mist-400); }
+  .about section h2 { color: var(--color-plaster-100); margin-top: var(--space-5); }
+  .about ul { padding-inline-start: 1.2em; }
+  .about li { margin-bottom: var(--space-2); }
+  .opening { text-align: center; padding: var(--space-4) var(--gutter) 0; }
+  .opening img { max-width: 100%; height: auto; }
   .foot { border-top: 1px solid var(--color-line-soft); padding: var(--space-5) var(--gutter); text-align: center; color: var(--color-mist-400); font-size: 15px; }
   .foot .sacred { font-size: 24px; }
 </style>
