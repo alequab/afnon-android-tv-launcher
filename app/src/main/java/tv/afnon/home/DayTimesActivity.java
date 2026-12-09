@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -17,6 +18,7 @@ import android.text.TextPaint;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -337,8 +339,9 @@ public class DayTimesActivity extends Screen {
         if (look == TURN) {
             int np = page + step;
             if (np < 0 || np >= pages.size()) return true;
+            int from = page;
             page = np;
-            view.turn(step);
+            view.turn(from, step);
         } else {
             focus = focus < 0 ? Math.max(0, currentMain()) : Math.max(0, Math.min(main.size() - 1, focus + step));
             showHints();
@@ -356,7 +359,16 @@ public class DayTimesActivity extends Screen {
         final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         final Shader hatch, hatchSoft;
         final DashPathEffect dash = new DashPathEffect(new float[] {8, 6}, 0);
-        float turnAngle = 0, turnAlpha = 1;
+        /**
+         * The page turn (one prayer at a time): the page left, which way, and ms since the key. The old page fades
+         * in place (words in OLD_WORDS_MS, ring in OLD_RING_MS); the new ring opens as a wedge from the centre along
+         * time, from the page's start going on (from its end going back); each mark's name fades in as the sweep
+         * reaches it; the middle and the table's rows rise in one after another. Nothing tilts; tabs change at once.
+         */
+        int turnFrom = -1, turnDir = 1;
+        float turnMs = TURN_END;
+        static final float OLD_WORDS_MS = 60, OLD_RING_MS = 120, SWEEP_MS = 380, RISE_MS = 230, ROW_MS = 35,
+            RISE_PX = 14, TURN_END = 700;
         ValueAnimator anim;
 
         DayView(Context c) {
@@ -379,17 +391,29 @@ public class DayTimesActivity extends Screen {
             return new BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
         }
 
-        void turn(int dir) {
+        void turn(int from, int dir) {
             if (anim != null) anim.cancel();
-            anim = ValueAnimator.ofFloat(1f, 0f);
-            anim.setDuration(260);
+            turnFrom = from;
+            turnDir = dir;
+            turnMs = 0;
+            anim = ValueAnimator.ofFloat(0f, TURN_END);
+            anim.setDuration((long) TURN_END);
+            anim.setInterpolator(new LinearInterpolator());
             anim.addUpdateListener(a -> {
-                float v = (float) a.getAnimatedValue();
-                turnAngle = dir * 24f * v;
-                turnAlpha = 1f - v;
+                turnMs = (float) a.getAnimatedValue();
                 invalidate();
             });
             anim.start();
+        }
+
+        float easeOut(float x) {
+            x = Math.max(0, Math.min(1, x));
+            return 1 - (1 - x) * (1 - x) * (1 - x);
+        }
+
+        /** A layer at alpha a (just a save when opaque); undo with restoreToCount. */
+        int layer(Canvas c, float a) {
+            return a >= 1 ? c.save() : c.saveLayerAlpha(0, 0, 1920, 1080, Math.round(Math.max(0, a) * 255));
         }
 
         // ---- helpers, in the Arabic layout's coordinates; English mirrors them
@@ -988,19 +1012,47 @@ public class DayTimesActivity extends Screen {
         // ---------------------------------------------------------------- one prayer at a time
 
         void turnLook(Canvas c) {
-            final Page p = pages.get(page);
+            float ms = turnMs;
+            if (turnFrom >= 0 && turnFrom < pages.size() && turnFrom != page && ms < OLD_RING_MS) {
+                // The page left behind fades where it is, under the new one; its labels don't push the new ones.
+                placed.clear();
+                turnPage(c, turnFrom, 1 - ms / OLD_RING_MS, Math.max(0, 1 - ms / OLD_WORDS_MS), 1, false, -1);
+                placed.clear();
+            }
+            turnPage(c, page, 1, 1, ms >= SWEEP_MS ? 1 : easeOut(ms / SWEEP_MS), turnDir < 0, ms);
+            tabs(c);
+        }
+
+        /** The wedge from the arc's centre that the new ring shows through: sweep 0..1 of the half turn. */
+        Path wedge(float cx, float base, float sweep, boolean fromEnd) {
+            Path w = new Path();
+            float r = 1200;
+            w.moveTo(cx, base);
+            w.arcTo(new RectF(cx - r, base - r, cx + r, base + r), fromEnd ? -180 : 0, (fromEnd ? 180 : -180) * sweep, false);
+            w.close();
+            if (!rtl) {
+                Matrix m = new Matrix();
+                m.setScale(-1, 1, 960, 540);
+                w.transform(m);
+            }
+            return w;
+        }
+
+        /**
+         * One page: ring at ringA, words at wordA, the ring shown through a wedge of sweep (1 = all), and ms since
+         * the turn for the names and rows coming in (below 0: all in).
+         */
+        void turnPage(Canvas c, int pageIndex, float ringA, float wordA, float sweep, boolean fromEnd, float ms) {
+            final Page p = pages.get(pageIndex);
             final float CX = 960, BASE = 600, R = 372, RING = 72;
             Curve cv = (tt, r) -> {
                 double ph = (tt - p.a) / (p.b - p.a) * Math.PI;
                 return new float[] {(float) (CX + r * Math.cos(ph)), (float) (BASE - r * Math.sin(ph))};
             };
-            boolean inNow = page == nowPage;
-            int pageIndex = page;
-            c.save();
-            c.rotate(rtl ? turnAngle : -turnAngle, rtl ? CX : 1920 - CX, BASE);
-            int alpha = Math.round(turnAlpha * 255);
-            c.saveLayerAlpha(0, 0, 1920, 1080, alpha);
+            boolean inNow = pageIndex == nowPage;
+            int ringLayer = layer(c, ringA);
             line(c, CX - R - 90, BASE + 4, CX + R + 90, BASE + 4, Tokens.LINE_SOFT, 2, false);
+            if (sweep < 1) c.clipPath(wedge(CX, BASE, sweep, fromEnd));
             double gap = (p.b - p.a) / 240.0;
             for (W w : p.segs) {
                 double a = Math.max(w.a, p.a), b = Math.min(w.b, p.b);
@@ -1029,14 +1081,20 @@ public class DayTimesActivity extends Screen {
                 strokePath(c, path(cv, p.soft.a, p.soft.b, r - 10), 2, edge, null, false);
                 strokePath(c, path(cv, p.soft.a, p.soft.b, r + 10), 2, edge, null, false);
             }
+            for (int i = 0; i < p.marks.size(); i++) {
+                double tt = p.marks.get(i)[0];
+                float[] q1 = cv.at(tt, R - RING / 2), q2 = cv.at(tt, R + RING / 2f + 18);
+                line(c, q1[0], q1[1], q2[0], q2[1], Tokens.PLASTER_100, 3, false);
+            }
+            if (inNow) nowDot(c, cv, R);
+            c.restoreToCount(ringLayer);
             // Each mark crosses the ring; its label sits outside, sliding along the arc when the header or another
             // label is in the way, with a leader back to the mark.
             final float perDeg = (float) ((p.b - p.a) / 180), edge = R + RING / 2f;
             final float[] shifts = {0, 4, -4, 8, -8, 12, -12, 18, -18, 24, -24, 32, -32};
             for (int i = 0; i < p.marks.size(); i++) {
                 double tt = p.marks.get(i)[0];
-                float[] q1 = cv.at(tt, R - RING / 2), q2 = cv.at(tt, edge + 18);
-                line(c, q1[0], q1[1], q2[0], q2[1], Tokens.PLASTER_100, 3, false);
+                float[] q2 = cv.at(tt, edge + 18);
                 String mn = p.markNames.get(i), mt = tm(tt);
                 float w = Math.max(tw(mn, 28, ui500), tw(mt, 26, ui400));
                 RectF box = null, first = null;
@@ -1061,6 +1119,7 @@ public class DayTimesActivity extends Screen {
                 }
                 if (box == null) box = first;
                 placed.add(box);
+                int markLayer = layer(c, wordA * markIn((tt - p.a) / (p.b - p.a), sweep, fromEnd));
                 if (moved) {
                     float ex = Math.max(box.left + 18, Math.min(box.right - 18, q2[0]));
                     float ey = Math.max(box.top + 6, Math.min(box.bottom - 6, q2[1]));
@@ -1072,16 +1131,21 @@ public class DayTimesActivity extends Screen {
                 }
                 txt(c, mn, lx, ly + 28, 28, ui500, Tokens.PLASTER_100, al);
                 txt(c, mt, lx, ly + 60, 26, ui400, Tokens.MIST_400, al);
+                c.restoreToCount(markLayer);
             }
+            int startLayer = layer(c, wordA * markIn(0, sweep, fromEnd));
             String startName = pageIndex == 1 ? names[1] : p.name;
             txt(c, startName, CX + R, BASE + 50, 34, displayBold, Tokens.PLASTER_100, 'C');
             txt(c, tm(p.a), CX + R, BASE + 82, 26, ui400, Tokens.MIST_400, 'C');
+            c.restoreToCount(startLayer);
+            int endLayer = layer(c, wordA * markIn(1, sweep, fromEnd));
             txt(c, p.endName, CX - R, BASE + 50, 34, displayBold, Tokens.MIST_400, 'C');
             txt(c, tm(p.b), CX - R, BASE + 82, 26, ui400, Tokens.MIST_400, 'C');
-            if (inNow) nowDot(c, cv, R);
+            c.restoreToCount(endLayer);
             boolean next = pageIndex == nowPage + 1;
             // The period's name fills the arc but never touches it.
             float room = 2 * (R - RING / 2f) - 96;
+            int middle = rise(c, wordA, ms, 0);
             if (inNow) {
                 // The prayer now: its name, then the time its window has left, big, inside the arc.
                 W cw = p.segs.get(0);
@@ -1097,6 +1161,7 @@ public class DayTimesActivity extends Screen {
                 String status = pageIndex < nowPage ? t.day("passed") : t.in(dur(now, p.a));
                 txt(c, status, CX, 560, 26, ui400, Tokens.MIST_400, 'C');
             }
+            c.restoreToCount(middle);
             // The period's windows
             List<Object[]> rows = new ArrayList<>();
             for (W w : p.segs) rows.add(new Object[] {swKind(w), segName(p, w), withSource(why(w), w.id), range(Math.max(w.a, p.a), Math.min(w.b, p.b)), inNow && w.has(now), w.id});
@@ -1106,11 +1171,15 @@ public class DayTimesActivity extends Screen {
             if (rows.size() == 1) {
                 // One window only: the arc already shows it and its times, so say why and give the hadith itself.
                 Object[] r = rows.get(0);
+                int one = rise(c, wordA, ms, 1);
                 txt(c, why(p.segs.get(0)), CX, 744, 28, ui400, Tokens.PLASTER_100, 'C');
                 evidence(c, (String) r[5], CX + 420, 770, 840, 30, true);
+                c.restoreToCount(one);
                 rows.clear();
             }
+            int row = 0;
             for (Object[] r : rows) {
+                int rowLayer = rise(c, wordA, ms, ++row);
                 swatch(c, (Integer) r[0], 1660, yy + 31, 44, 26);
                 txt(c, (String) r[1], 1600, yy + 41, 28, ui500, Tokens.PLASTER_100, 'R');
                 // The reason keeps clear of the times: smaller (to the 20px floor), then on two lines.
@@ -1121,10 +1190,27 @@ public class DayTimesActivity extends Screen {
                 else para(c, why, 1200, yy + 6, whyRoom, 20, ui400, Tokens.MIST_400);
                 txt(c, (String) r[3], 260, yy + 40, 26, ui400, (Boolean) r[4] ? Tokens.PLASTER_100 : Tokens.MIST_400, 'L');
                 line(c, 260, yy + 62, 1660, yy + 62, (Tokens.PLASTER_100 & 0xFFFFFF) | 0x14000000, 2, false);
+                c.restoreToCount(rowLayer);
                 yy += 62;
             }
-            c.restore();
-            c.restore();
+        }
+
+        /** How far a mark at f (0..1 along the page) has come in: it fades in as the sweep reaches it. */
+        float markIn(double f, float sweep, boolean fromEnd) {
+            if (sweep >= 1) return 1;
+            double reach = fromEnd ? 1 - f : f;
+            return Math.max(0, Math.min(1, (float) ((sweep - reach) / 0.1)));
+        }
+
+        /** Item i (0 the middle, then the rows) rising in: a layer moved up into place; undo with restoreToCount. */
+        int rise(Canvas c, float wordA, float ms, int i) {
+            float e = ms < 0 ? 1 : easeOut((ms - i * ROW_MS) / RISE_MS);
+            int n = layer(c, wordA * e);
+            c.translate(0, RISE_PX * (1 - e));
+            return n;
+        }
+
+        void tabs(Canvas c) {
             // Tabs, one per prayer: the shown one in gold (it holds the remote), a dot on the current one
             float total = 0;
             float[] w = new float[pages.size()];
