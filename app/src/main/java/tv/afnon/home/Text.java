@@ -128,7 +128,7 @@ final class Text {
     }
     /**
      * The hadith on the fast's virtue, checked word for word in the Shamela library (Humaidi's al-Jam' bayna
-     * al-Sahihayn, Sunan al-Tirmidhi), and its source; English gives the meaning. Null for Monday and Thursday.
+     * al-Sahihayn, Sahih Muslim, Sunan al-Tirmidhi), and its source; English gives the meaning.
      */
     String fastVirtue(int kind) {
         switch (kind) {
@@ -144,12 +144,17 @@ final class Text {
                 : "“Fasting the day of Ashura, I hope from Allah, expiates the year before it.”";
             case Fasts.SHAWWAL: return ar ? "«من صام رمضان ثم أتبعه ستا من شوال، كان كصيام الدهر»"
                 : "“Whoever fasts Ramadan and follows it with six of Shawwal, it is as fasting the whole year.”";
+            case Fasts.MONDAY: return ar ? "«ذاك يوم ولدت فيه، ويوم بعثت، أو أنزل علي فيه»"
+                : "“That is a day on which I was born, and a day on which I was sent, or revelation came to me.”";
+            case Fasts.THURSDAY: return ar ? "«تعرض الأعمال يوم الاثنين والخميس، فأحب أن يعرض عملي وأنا صائم»"
+                : "“Deeds are presented on Monday and Thursday, and I love that my deeds be presented while I am fasting.”";
             default: return null;
         }
     }
     String fastSource(int kind) {
         switch (kind) {
-            case Fasts.WHITE_DAYS: return ar ? "رواه الترمذي" : "al-Tirmidhi";
+            case Fasts.WHITE_DAYS:
+            case Fasts.THURSDAY: return ar ? "رواه الترمذي" : "al-Tirmidhi";
             case Fasts.DHUL_HIJJAH: return ar ? "رواه البخاري" : "al-Bukhari";
             default: return ar ? "رواه مسلم" : "Muslim";
         }

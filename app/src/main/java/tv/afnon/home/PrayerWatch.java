@@ -314,7 +314,7 @@ final class PrayerWatch {
 
         LinearLayout below = new LinearLayout(service);
         below.setOrientation(LinearLayout.VERTICAL);
-        String virtue = quiet || compact ? null : t.fastVirtue(kind);
+        String virtue = compact ? null : t.fastVirtue(kind);
         if (virtue != null) {
             // The hadith in Amiri, a hairline above it, its source under it.
             View rule = new View(service);
@@ -347,7 +347,8 @@ final class PrayerWatch {
             quiet || (!t.ar && due.tomorrow) ? t.fastTitle(kind, hijriDay) : t.fastHome(kind, hijriDay, weekday, due.tomorrow),
             extra.getChildCount() > 0 ? extra : null, below,
             arafah ? Tokens.GOLD_200 : Tokens.GOLD_400, arafah ? 3 : 2,
-            pinned ? Fasts.PINNED_MS : quiet || compact ? Fasts.QUIET_BANNER_MS : Fasts.BANNER_MS, !pinned);
+            // Monday and Thursday come once, after Maghrib: that banner carries their hadith, so it stays as long.
+            pinned ? Fasts.PINNED_MS : compact ? Fasts.QUIET_BANNER_MS : Fasts.BANNER_MS, !pinned);
         pinnedFast = pinned && banner != null;
     }
 
