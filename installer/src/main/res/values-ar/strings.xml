@@ -154,4 +154,11 @@
 
     <string name="guide_both">قوائم التلفاز معروضة بالعربية والإنجليزية</string>
     <string name="g3_wireless">وإن وجدت هذا أيضًا ففعّله:</string>
+    <string name="build_title">أيّ أفنون</string>
+    <string name="build_live">مع البث المباشر من مكة والمدينة</string>
+    <string name="build_plain">بدون البث</string>
+    <string name="channel_stable">ثابتة</string>
+    <string name="channel_dev">تجريبية (نسخ الاختبار)</string>
+    <string name="channel_help">التجريبية تثبّت أحدث نسخة اختبار قبل صدورها. ويمكن تغيير القناة لاحقًا من إعدادات أفنون ← الجهاز.</string>
+    <string name="no_release">لا يوجد على GitHub إصدار بهذه النسخة بعد</string>
 </resources>

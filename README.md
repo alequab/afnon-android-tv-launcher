@@ -20,7 +20,7 @@ Arabic first (RTL) and English · Offline prayer times for 245 cities · 16 adha
 
 هذا فرع [alequab](https://github.com/alequab/afnon-android-tv-launcher) من أفنون، مبنيّ على إصدار egyjs ‏0.9، وفيه زيادات جُرّبت على تلفاز TCL 55P7K:
 
-- **تذكير الصيام بعد كل صلاة** من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه. يذكر التذكير أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة) واسم يومه من الأسبوع، ووقت انتهاء السحور. الاثنين والخميس تذكير هادئ واحد بعد المغرب.
+- **تذكير الصيام بعد كل صلاة** من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه. يذكر التذكير أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة) واسم يومه من الأسبوع، ووقت انتهاء السحور. الاثنين والخميس تذكير هادئ واحد بعد المغرب، ومعه حديثه.
 - **إذا وافق الصيامُ يومَ الاثنين أو الخميس** ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير» (فتاوى نور على الدرب ١٦/٤٣٤).
 - **زر تذكير الصيام في الرئيسية** تحت أزرار الأعلى، لمن فاته التذكير: يعيد عرض التذكير حتى يُضغط رجوع، وعليه نقطة ذهبية حتى يُفتح.
 - **التحديث من إصدارات هذا الفرع**: يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث، فيظهر زر «تحديث» في الرئيسية وتذكير واحد، ولا يُثبَّت شيء إلا بعد «تحديث الآن» أو من الإعدادات ← الجهاز ← تحديث أفنون.
@@ -29,6 +29,21 @@ Arabic first (RTL) and English · Offline prayer times for 245 cities · 16 adha
 
 للتنزيل نسختان في [إصدارات هذا الفرع](https://github.com/alequab/afnon-android-tv-launcher/releases/latest): ‏`afnon-live.apk` فيها البث المباشر من مكة والمدينة، و`afnon.apk` من دونه. وكلتاهما تتحدّث من هذا الفرع وحده، ولا تثبّت إصدارات egyjs فوقها.
 
+### التثبيت من الهاتف، والقناة التجريبية
+
+مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk) من إصداراته. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
+
+- **مع البث المباشر أو بدونه**: يثبّت `afnon-live.apk` أو `afnon.apk`.
+- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.9.0.2-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
+
+وعلى التلفاز تُغيَّر القناة من الإعدادات ← الجهاز ← قناة التحديث:
+
+- **ثابتة**: الإصدارات المكتملة وحدها. رابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.
+- **تجريبية**: نسخ الاختبار أيضًا. يظهر رقمها في زر التحديث، مثل «تحديث 0.9.0.2 تجريبي 1».
+- **العودة إلى الثابتة**: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيُثبَّت فوقها وحده.
+
+نسخ الاختبار تسبق إصدارها: ‏0.9.0.2-dev.1 ثم dev.2، ثم 0.9.0.2 نفسه فوقها كلها.
+
 </div>
 
 **This fork** ([alequab](https://github.com/alequab/afnon-android-tv-launcher)) is Afnon 0.9 from egyjs with these
@@ -36,7 +51,7 @@ additions, tried on a TCL 55P7K:
 
 - **Fasting reminders after each prayer** of the five before a fast's suhoor: Fajr, Dhuhr and Asr of the day before,
   then its Maghrib and Isha. Each says which day it is (first, second or last White Day, the day of Dhul-Hijjah), its
-  weekday and when suhoor ends. Mondays and Thursdays get one quiet reminder after Maghrib.
+  weekday and when suhoor ends. Mondays and Thursdays get one quiet reminder after Maghrib, with its hadith.
 - **A fast that falls on a Monday or Thursday** shows a line on joining both intentions, with Ibn Baz's «وافق خيرًا
   على خير» (Fatawa Nur ala al-Darb 16/434).
 - **A fasting chip on Home**, under the header, for a reminder you missed: OK shows it again until Back, with a gold
@@ -50,6 +65,26 @@ additions, tried on a TCL 55P7K:
 Two downloads in [this fork's releases](https://github.com/alequab/afnon-android-tv-launcher/releases/latest):
 `afnon-live.apk` with the live Makkah and Madinah player, and `afnon.apk` without it. Both update from this fork only,
 never from egyjs's releases.
+
+### From your phone, and the dev channel
+
+This fork's phone installer is
+[`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)
+from its releases. It follows the same steps as the installer below, and its first screen adds a **Which Afnon** card
+with two choices:
+
+- **With or without live**: it installs `afnon-live.apk` or `afnon.apk`.
+- **Stable or Dev**: Stable installs the latest release. Dev installs the newest test build (a GitHub pre-release such
+  as `v0.9.0.2-dev.1`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
+
+On the TV, change the channel in Settings → Device → Update channel:
+
+- **Stable**: finished releases only. GitHub's "latest release" link never sees a test build.
+- **Dev**: test builds too. The update chip shows the build, as in "Update 0.9.0.2 dev 1".
+- **Back to Stable**: Android won't go back to a lower version, so a test build stays until the next stable release,
+  which then installs over it by itself.
+
+Test builds come before their release: 0.9.0.2-dev.1, then dev.2, then 0.9.0.2 itself above them all.
 
 ---
 

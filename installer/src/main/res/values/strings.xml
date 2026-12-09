@@ -156,4 +156,11 @@
 
     <string name="guide_both">TV menus are shown in Arabic and English</string>
     <string name="g3_wireless">If you also see this, turn it on too:</string>
+    <string name="build_title">Which Afnon</string>
+    <string name="build_live">With live Makkah and Madinah</string>
+    <string name="build_plain">Without live</string>
+    <string name="channel_stable">Stable</string>
+    <string name="channel_dev">Dev (test builds)</string>
+    <string name="channel_help">Dev installs the newest test build, before a release. Afnon on the TV can switch channel later in Settings → Device.</string>
+    <string name="no_release">No release with that build on GitHub yet</string>
 </resources>
