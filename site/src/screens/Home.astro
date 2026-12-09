@@ -288,11 +288,11 @@ const W = { site: ar ? 'على التلفاز يفتح هذا' : 'On the TV this
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const k = e.key;
       const vert = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0;
-      if (!vert && !['Enter', ' ', 'Escape', 'Backspace', 'ArrowLeft', 'ArrowRight'].includes(k)) return;
+      if (!vert && !['Enter', ' ', 'Escape', 'ArrowLeft', 'ArrowRight'].includes(k)) return;
       e.preventDefault();
       e.stopPropagation();
       const i = items().indexOf(document.activeElement as HTMLElement);
-      if (k === 'Escape' || k === 'Backspace') { if (back) back(); else close(); }
+      if (k === 'Escape') { if (back) back(); else close(); }
       else if (vert) focusItem(i < 0 ? 0 : i + vert);
       else if ((k === 'Enter' || k === ' ') && i >= 0) onPick(i);
     });

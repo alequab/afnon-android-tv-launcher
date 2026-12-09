@@ -1,6 +1,7 @@
 ---
 // One page of the preview: SEO head, header, the TV (slot), the page's text and the footer.
 import '../styles/base.css';
+import About from '../components/About.astro';
 import { APK, APK_PLAIN, INSTALLER, PAGES, RELEASES, REPO, UPSTREAM, BASE, href, type Page } from '../lib/site';
 import type { Lang } from '../lib/text';
 
@@ -19,10 +20,12 @@ const L = ar
   ? { download: 'تنزيل أفنون (APK)', source: 'الكود المصدري على GitHub', screens: 'الشاشات', lang: 'English', skip: 'الانتقال إلى الشاشة',
       tvLabel: 'معاينة شاشة التلفاز', keys: 'الأسهم للتنقل · Enter موافق · Esc رجوع',
       plain: 'دون البث المباشر', installer: 'مثبّت الهاتف', releases: 'الإصدارات', upstream: 'أفنون الأصلي من egyjs',
+      install: 'التثبيت', fork: 'اشتقاق alequab', skipText: 'الانتقال إلى النص', phone: 'المعاينة أوضح على شاشة أعرض أو بعد تدوير الهاتف.',
       foot: 'مجاني ومفتوح المصدر (MIT). المعاينة لا ترسل أي بيانات، وإعداداتك تُحفظ في هذا المتصفح فقط.' }
   : { download: 'Download Afnon (APK)', source: 'Source on GitHub', screens: 'Screens', lang: 'العربية', skip: 'Skip to the screen',
       tvLabel: 'TV screen preview', keys: 'Arrows move · Enter is OK · Esc is Back',
       plain: 'Without live', installer: 'Phone installer', releases: 'Releases', upstream: "egyjs's original Afnon",
+      install: 'Install', fork: "alequab's fork", skipText: 'Skip to the text', phone: 'The preview reads better on a wider screen, or with the phone turned sideways.',
       foot: 'Free and open source (MIT). This preview sends no data; your settings stay in this browser.' };
 // The opening every page of this fork starts with (github-rules, own-repos 1): one Kufic picture, both lines in alt.
 const opening = 'بسم الله الرحمن الرحيم، والصلاة والسلام على رسول الله';
@@ -73,24 +76,28 @@ const jsonLd = {
 </head>
 <body>
   <a class="visually-hidden" href="#tv">{L.skip}</a>
+  <a class="visually-hidden" href="#about">{L.skipText}</a>
   <div class="opening"><img src={BASE + 'opening-kufic.svg'} width="560" height="132" alt={opening} lang="ar" /></div>
   <header class="top">
     <a class="brand" href={href('', lang)}>
       <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><path d="M14 58V30C14 18 22 11 32 6c10 5 18 12 18 24v28" fill="var(--color-lapis-800)" stroke="var(--color-gold-400)" stroke-width="3"/></svg>
       <span>{name}</span>
     </a>
+    <a class="fork-tag" href={href('fork', lang)}>{L.fork}</a>
     <nav class="top-links">
       <a href={href(page.slug, other)} hreflang={other} lang={other}>{L.lang}</a>
       <a href={REPO}>GitHub</a>
-      <a class="cta" href={APK}>{L.download}</a>
+      <a class="cta" href={href('install', lang)}>{L.install}</a>
     </nav>
   </header>
 
   <main>
     <h1>{heading}</h1>
+    {page.textFirst && <About page={page} lang={lang} />}
     <section id="tv" class="tv-wrap" aria-label={L.tvLabel}>
       <slot />
       <p class="keys">{L.keys}</p>
+      <p class="phone-note">{L.phone}</p>
     </section>
 
     <nav class="screens" aria-label={L.screens}>
@@ -102,17 +109,7 @@ const jsonLd = {
       </ul>
     </nav>
 
-    <article class="about">
-      <p class="lede">{page.description[lang]}</p>
-      {page.body[lang].map((para) => <p>{para}</p>)}
-      {page.sections?.[lang].map((s) => (
-        <section>
-          <h2>{s.h}</h2>
-          {s.p?.map((para) => <p>{para}</p>)}
-          {s.items && <ul>{s.items.map((i) => <li>{i}</li>)}</ul>}
-        </section>
-      ))}
-    </article>
+    {!page.textFirst && <About page={page} lang={lang} />}
   </main>
 
   <footer class="foot">
@@ -131,30 +128,37 @@ const jsonLd = {
 <style>
   body { --gutter: clamp(16px, 4vw, 48px); }
   .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--gutter); flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: var(--space-2); color: var(--color-plaster-100); text-decoration: none; font-family: var(--display); font-weight: var(--display-weight); font-size: 28px; }
+  .brand { display: flex; align-items: center; min-height: 44px; gap: var(--space-2); color: var(--color-plaster-100); text-decoration: none; font-family: var(--display); font-weight: var(--display-weight); font-size: 28px; }
   .top-links { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; font-size: 16px; }
-  .top-links a { text-decoration: none; }
-  .cta { background: var(--color-gold-400); color: var(--color-lapis-900) !important; padding: 8px 18px; border-radius: var(--radius-pill); }
-  .cta:hover { background: var(--color-gold-200); }
+  .top-links a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+  .fork-tag { margin-inline-end: auto; font-size: 14px; color: var(--color-mist-400); text-decoration: none; border: 1px solid var(--color-line-soft); border-radius: var(--radius-pill); padding: 4px 14px; display: inline-flex; align-items: center; min-height: 44px; }
+  .fork-tag:hover, .fork-tag:focus-visible { color: var(--color-plaster-100); border-color: var(--color-plaster-100); }
+  /* Gold is kept for each page's one download button (About's .btn.primary): the header's action is plaster. */
+  .cta { border: 2px solid var(--color-plaster-100); color: var(--color-plaster-100) !important; padding: 0 20px !important; border-radius: var(--radius-pill); }
+  .cta:hover, .cta:focus-visible { background: var(--color-plaster-100); color: var(--color-lapis-900) !important; }
   main { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
-  h1 { font-size: clamp(26px, 4vw, 44px); color: var(--color-gold-400); margin: var(--space-4) 0 var(--space-5); }
+  h1 { font-size: clamp(26px, 4vw, 44px); color: var(--color-plaster-100); margin: var(--space-4) 0 var(--space-5); }
   .tv-wrap { margin: 0; }
-  .keys { color: var(--color-mist-400); font-size: 14px; margin: var(--space-2) 0 0; }
+  .keys { color: var(--color-mist-400); font-size: 16px; margin: var(--space-2) 0 0; }
+  .phone-note { display: none; color: var(--color-mist-400); font-size: 16px; margin: var(--space-2) 0 0; }
+  @media (max-width: 700px) { .phone-note { display: block; } }
   @media (hover: none) { .keys { display: none; } }
   .screens { margin-top: var(--space-6); }
-  .screens h2, .about h2 { font-size: 24px; margin-bottom: var(--space-3); }
+  /* The screens list is navigation, not content: a small caption, not a heading the size of the sections'. */
+  .screens h2 { font-size: 16px; font-family: inherit; font-weight: 400; color: var(--color-mist-400); margin-bottom: var(--space-2); }
   .screens ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .screens a { display: block; padding: 8px 16px; border-radius: var(--radius-pill); border: var(--border-chip-width) solid var(--color-line-soft); color: var(--color-plaster-100); text-decoration: none; font-size: 16px; }
   .screens a:hover { border-color: var(--color-gold-400); }
-  .screens a[aria-current] { background: var(--color-gold-400); color: var(--color-lapis-900); border-color: var(--color-gold-400); }
-  .about { max-width: 760px; margin: var(--space-6) 0; font-size: 18px; }
-  .about .lede { font-size: 21px; color: var(--color-plaster-100); }
-  .about p, .about li { color: var(--color-mist-400); }
-  .about section h2 { color: var(--color-plaster-100); margin-top: var(--space-5); }
-  .about ul { padding-inline-start: 1.2em; }
-  .about li { margin-bottom: var(--space-2); }
+  /* The page you're on: plaster, as "now" on the TV; gold stays for focus and the one action. */
+  .screens a[aria-current] { background: var(--color-plaster-100); color: var(--color-lapis-900); border-color: var(--color-plaster-100); }
+  .screens a { min-height: 44px; display: flex; align-items: center; }
+  @media (max-width: 700px) {
+    .screens ul { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; }
+    .screens li { flex: none; }
+  }
   .opening { text-align: center; padding: var(--space-4) var(--gutter) 0; }
   .opening img { max-width: 100%; height: auto; }
-  .foot { border-top: 1px solid var(--color-line-soft); padding: var(--space-5) var(--gutter); text-align: center; color: var(--color-mist-400); font-size: 15px; }
+  .foot { border-top: 1px solid var(--color-line-soft); padding: var(--space-5) var(--gutter); text-align: center; color: var(--color-mist-400); font-size: 16px; }
+  .foot p a { display: inline-block; padding: 12px 4px; }
   .foot .sacred { font-size: 24px; }
 </style>

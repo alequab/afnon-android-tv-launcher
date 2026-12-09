@@ -240,7 +240,7 @@ const { t, lang } = ctx;
       const k = e.key;
       const a = document.activeElement as HTMLElement;
       const ok = k === 'Enter' || k === ' ';
-      const back = k === 'Escape' || k === 'Backspace';
+      const back = k === 'Escape';
       const vert = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0;
       const horiz = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0;
       const toEnd = rtl ? -horiz : horiz; // +1 toward the end of the line, mirrored in RTL
@@ -256,7 +256,7 @@ const { t, lang } = ctx;
         return;
       }
       if (a?.dataset.nav != null) {
-        if (back) return; // tv.ts takes Back to [data-home]
+        if (back) return; // Back at the sections stays on this page (tv.ts no longer leaves it)
         handled();
         const i = +a.dataset.nav;
         if (vert) navs[Math.max(0, Math.min(navs.length - 1, i + vert))].focus({ preventScroll: true });

@@ -90,7 +90,12 @@ export function makeText(lang: Lang, eastern = lang === 'ar') {
     days: (n: number) => {
       const sign = n > 0 ? '+' : '';
       if (!ar) return d(`${sign}${n} ${Math.abs(n) === 1 ? 'day' : 'days'}`);
-      return d(`${sign}${n} ${Math.abs(n) === 2 ? 'يومان' : 'يوم'}`);
+      // Zero, one and two in words; digits from three (the owner's Arabic rules).
+      const a = Math.abs(n);
+      if (a === 0) return 'دون تعديل';
+      if (a === 1) return sign + 'يوم واحد';
+      if (a === 2) return sign + 'يومان';
+      return d(`${sign}${n} ${a <= 10 ? 'أيام' : 'يومًا'}`);
     },
     bell: (on: boolean) => (ar ? (on ? 'الأذان مفعّل' : 'الأذان متوقف') : on ? 'Adhan on' : 'Adhan off'),
     passed: (sunrise: boolean) => (ar ? (sunrise ? 'مضى' : 'مضت') : 'passed'),

@@ -142,7 +142,7 @@ const dial = (needle: string, north: string, a: Record<string, Record<string, st
       e.stopPropagation(); // the picker has the keys: no spatial navigation, no Back to Home
       const k = e.key;
       if (k === 'Enter' || k === ' ') return close(true);
-      if (k === 'Escape' || k === 'Backspace') return close(false);
+      if (k === 'Escape') return close(false);
       let v = facing;
       // Clockwise is always Right, as on a compass, in either language.
       if (k === 'ArrowRight') v += 5;
