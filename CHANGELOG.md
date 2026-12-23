@@ -104,6 +104,15 @@ Released from this fork as 0.9.0.1 (`afnon.apk` and `afnon-live.apk`).
   - Night mode: small gold text and the reminder card's words are a little lighter (at least 4.5:1, were 2.9 to 3.8);
     emerald's secondary text too, on raised cards.
   - With the Quran's verses as screensaver, a coming fast shows under the time, as it does under the next prayer.
+- From a code review:
+  - The screen-size setup no longer crashes Afnon the first time it opens after an install or update.
+  - While the TV's clock is not set, the TV no longer wakes for an adhan, the screensaver says so instead of showing
+    prayer times, and Home's message stays after the screen is rebuilt.
+  - Day in detail: on short summer nights (Zurich in June), when Isha comes after the middle of the night, it shows
+    only its necessity time, and the day band's evening labels keep apart.
+  - The phone installer installs the other build (with or without live) over the same version.
+  - Changing the update channel during a check drops that check's answer.
+  - The Hijri date is always worked out in the TV's own time zone.
 - `SetupProvider.API` 4: this fork's 2 (`wifi_name`) and 3 (`update_channel`) together with egyjs's 2 (six favourites,
   `locale=id`).
 

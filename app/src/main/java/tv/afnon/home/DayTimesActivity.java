@@ -186,6 +186,9 @@ public class DayTimesActivity extends Screen {
         yellow = maghrib - YELLOW_MIN;
         double night = fajrNext - maghrib;
         half = Math.round(maghrib + night / 2);
+        // On short summer nights (Zurich in June) Isha comes in after the middle of the night: it then has no chosen
+        // time, only its necessity time from the start, and the middle of the night is not one of its marks.
+        boolean chosen = half > isha;
         lastThird = Math.round(maghrib + night * 2 / 3);
 
         names = t.prayerNames();
@@ -197,11 +200,11 @@ public class DayTimesActivity extends Screen {
             wZen = new W("zenith", zenith, dhuhr, STRICT, false), wDhuhr = new W("dhuhr", dhuhr, asr, PRAYER, false),
             wAsr = new W("asr", asr, yellow, PRAYER, false), wAfterAsr = new W("afterAsr", asr, maghrib, SOFT, false),
             wYellow = new W("yellow", yellow, maghrib, NEED, true), wMaghrib = new W("maghrib", maghrib, isha, PRAYER, false),
-            wIsha = new W("isha", isha, half, PRAYER, false), wNeed = new W("ishaNeed", half, fajrNext, NEED, false);
+            wIsha = new W("isha", isha, half, PRAYER, false), wNeed = new W("ishaNeed", chosen ? half : isha, fajrNext, NEED, false);
         W[] all = {wFajr, wAfterFajr, wSun, wDuha, wZen, wDhuhr, wAsr, wAfterAsr, wYellow, wMaghrib, wIsha, wNeed};
-        for (W w : all) wins.add(w);
+        for (W w : all) if (w != wIsha || chosen) wins.add(w);
         main.clear();
-        for (W w : all) if (w.kind != SOFT) main.add(w);
+        for (W w : wins) if (w.kind != SOFT) main.add(w);
 
         nextStart = fajrNext;
         for (double s : new double[] {fajr, dhuhr, asr, maghrib, isha}) if (s > now) { nextStart = s; break; }
@@ -228,9 +231,10 @@ public class DayTimesActivity extends Screen {
         p.segs.add(wMaghrib);
         pages.add(p);
         p = new Page(names[5], names[5], names[0], isha, fajrNext);
-        p.marks.add(new double[] {half}); p.markNames.add(t.day("half"));
+        if (chosen) { p.marks.add(new double[] {half}); p.markNames.add(t.day("half")); }
         p.marks.add(new double[] {lastThird}); p.markNames.add(t.day("lastThird"));
-        p.segs.add(wIsha); p.segs.add(wNeed);
+        if (chosen) p.segs.add(wIsha);
+        p.segs.add(wNeed);
         p.extra = new String[] {t.day("lastThird.row"), t.day("lastThird.why"), t.day("from", tm(lastThird))};
         pages.add(p);
         nowPage = 0;
@@ -780,6 +784,20 @@ public class DayTimesActivity extends Screen {
                 {names[4], maghrib, 0, 0}, {names[5], isha, 1, 0}, {names[0], fajrNext, 0, 2},
                 {t.day("half"), half, 0, 1}, {t.day("lastThird"), lastThird, 1, 1},
             };
+            // On short summer nights the evening crowds the band's end: the last Fajr and Isha take their places first,
+            // and Maghrib, which has the free afternoon beside it, goes round them.
+            // There a tick may pass close by a label, through the space kept around it but not its words.
+            final float slack = half <= isha ? 10 : 0;
+            if (half <= isha) {
+                Object[] lastFajr = marks[6], mIsha = marks[5];
+                marks[6] = marks[4];
+                marks[5] = marks[3];
+                marks[4] = marks[2];
+                marks[3] = marks[1];
+                marks[2] = marks[0];
+                marks[1] = mIsha;
+                marks[0] = lastFajr;
+            }
             // Below the band (night marks only, their dashed ticks reach its lower edge), after the now pill and the
             // callouts have taken their places.
             final float[] rowTop = {212, 268, 156, Y + H + 52};
@@ -807,6 +825,7 @@ public class DayTimesActivity extends Screen {
                 int row = (Integer) mk[2], cls = (Integer) mk[3];
                 float px = (float) x.applyAsDouble(tt);
                 boolean night = cls == 1, next = tt == nextStart;
+                if (night && tt <= isha) continue;   // short nights: not one of Isha's marks (compute)
                 String time = tm(tt);
                 float nw = night ? tw(n, 24, ui400) : tw(n, 36, displayBold), tmw = tw(time, 24, ui400), tot = nw + 12 + tmw;
                 int[] rows = night ? new int[] {row, 1 - row, 3, 2} : new int[] {row, 1 - row, 2};
@@ -821,7 +840,7 @@ public class DayTimesActivity extends Screen {
                     RectF k = r == 3 ? new RectF(px - 5, Y + H, px + 5, tp) : new RectF(px - 5, tp + 46, px + 5, bandTop);
                     boolean clear = fits(b);
                     for (RectF q : ticks) if (RectF.intersects(q, b)) clear = false;
-                    for (RectF q : placed) if (RectF.intersects(q, k)) clear = false;
+                    for (RectF q : placed) if (RectF.intersects(q, k) && (k.right > q.left + slack && k.left < q.right - slack)) clear = false;
                     if (clear) { top = tp; right = rt; box = b; tick = k; below = r == 3; break search; }
                 }
                 // Last resort below the band: step past whatever holds the place, joined to the tick by an elbow.
@@ -954,6 +973,7 @@ public class DayTimesActivity extends Screen {
                 String n = (String) mk[0];
                 double tt = (Double) mk[1];
                 boolean night = (Boolean) mk[2], next = tt == nextStart;
+                if (night && tt <= isha) continue;   // short nights: not one of Isha's marks (compute)
                 int col = next ? Tokens.GOLD_400 : Tokens.PLASTER_100;
                 float[] t1 = cv.at(tt, edge + 18), t2 = cv.at(tt, edge + 30);
                 // The two Fajrs sit at the ring's ends, which mark them already; a tick there lies on the baseline.

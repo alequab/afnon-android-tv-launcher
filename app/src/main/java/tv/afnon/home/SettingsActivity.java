@@ -127,12 +127,12 @@ public class SettingsActivity extends Screen {
         sizeViews.clear();
         sizePanel = null;
         // First run (MainActivity.sizeSetupOnce): open on the screen-size row, the first of the size rows.
-        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_SIZE_SETUP, false)) {
+        boolean sizeSetup = getIntent() != null && getIntent().getBooleanExtra(EXTRA_SIZE_SETUP, false);
+        if (sizeSetup) {
             getIntent().removeExtra(EXTRA_SIZE_SETUP);
             section = DISPLAY;
             onNav = false;
             rowIndex = 0;
-            root.post(this::showSizePanel);
         }
         newRoot();
         root.setBackgroundColor(Tokens.LAPIS_900);
@@ -190,6 +190,8 @@ public class SettingsActivity extends Screen {
         showSection();
         if (onNav || rows.isEmpty()) focusNav();
         else focusRow(Math.min(rowIndex, rows.size() - 1));
+        // On this root (on the first build there is none before newRoot), once its rows are up.
+        if (sizeSetup) root.post(this::showSizePanel);
     }
 
     @Override

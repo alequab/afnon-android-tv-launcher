@@ -34,11 +34,14 @@ final class Wake {
     /** PendingIntent request codes: the real alarm, and the test hook's, which never replaces it. */
     private static final int REAL = 0, TEST = 1;
 
-    /** Arms the alarm for the next picked prayer, or cancels it when there is none (the default). */
+    /**
+     * Arms the alarm for the next picked prayer, or cancels it when there is none (the default) or the TV's clock
+     * can't be right (Clock): setting the clock brings TIME_SET, which arms it again.
+     */
     static void schedule(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am == null) return;
-        long[] next = Prefs.wakeAny(c) ? next(c, new Date()) : null;
+        long[] next = Prefs.wakeAny(c) && !Clock.wrong(c) ? next(c, new Date()) : null;
         if (next == null) {
             PendingIntent old = alarm(c, REAL, -1, 0, false, PendingIntent.FLAG_NO_CREATE);
             if (old != null) {
@@ -142,6 +145,10 @@ final class Wake {
             // The coming prayer's call, as `--es test call` shows it, without marking it called.
             if (Prefs.adhan(c) && Prefs.bell(c, prayer)) watch.openCall(prayer, new Date(time), true);
             else Log.i(TAG, "the adhan is off for this prayer: nothing to do");
+            return;
+        }
+        if (Clock.wrong(c)) {
+            Log.i(TAG, "the TV's clock is not set: no call");
             return;
         }
         Date now = new Date();

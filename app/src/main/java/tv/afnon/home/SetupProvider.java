@@ -43,6 +43,7 @@ import java.util.List;
  *     announce (on|off) · wifi_name (API 2: the Wi-Fi network's name as `cmd wifi status` gives it, kept for the
  *     network the TV is on now, for Home's pill where Location is off; the insert returns null off Wi-Fi) ·
  *     update_channel (API 3: stable|dev, Afnon's updates; info gives it as "channel")
+ * info's "asset" (API 4): this build's file in a release, afnon.apk or afnon-live.apk, which share a version.
  * </pre>
  * Each query is one row with one column, "json". Bump {@link #API} when the contract changes; never break it.
  */
@@ -89,6 +90,7 @@ public final class SetupProvider extends ContentProvider {
             .put("version", version)
             .put("api", API)
             .put("channel", Updates.dev(c) ? "dev" : "stable")
+            .put("asset", Updates.ASSET)
             .put("city", Prefs.city(c).id)
             .put("locale", Prefs.of(c).getString("locale", "system"))
             .put("adhan", Prefs.adhan(c))

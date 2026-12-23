@@ -321,6 +321,8 @@ public class MainActivity extends Screen {
     void build() {
         newRoot();
         card = null;   // a reminder card went with the old root
+        clockCard.clear();   // and the wrong clock's card, which render puts back on this one while it is needed
+        clockButton = null;
         radioCard = null;
         nodes[PANEL] = null;   // and the live panel, put back at the end while it plays
         nodes[FULL] = null;

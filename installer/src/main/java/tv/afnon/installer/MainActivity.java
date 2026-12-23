@@ -589,8 +589,11 @@ public final class MainActivity extends Activity {
                 version = tag == null ? "" : tag.replaceFirst("^v", "");
                 steps = Setup.steps(tag);
                 String onTv = tv.afnonVersion();
-                // Already the latest: nothing to download, but the setup runs again (it is safe to repeat).
-                boolean current = onTv != null && onTv.equals(version);
+                // Already the latest: nothing to download, but the setup runs again (it is safe to repeat). The builds
+                // with and without live share a version, so it must be the one picked too; an Afnon that doesn't say
+                // which it is (before SetupProvider API 4) is installed over.
+                org.json.JSONObject info = onTv != null && onTv.equals(version) ? tv.info() : null;
+                boolean current = info != null && asset.equals(info.optString("asset"));
                 post(g, () -> {
                     if (!version.isEmpty()) leadView.setText(getString(R.string.install_lead_version, version));
                     timeline = timeline();

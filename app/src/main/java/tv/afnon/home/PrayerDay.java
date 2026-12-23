@@ -96,7 +96,7 @@ final class PrayerDay {
         friday = dow == Calendar.FRIDAY && eve == 0;
         kahf = weekday == Calendar.FRIDAY;
 
-        IslamicCalendar h = new IslamicCalendar();
+        IslamicCalendar h = hijriCalendar();
         h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
         h.setTime(now);
         if (hijriOffset + eve != 0) h.add(IslamicCalendar.DAY_OF_MONTH, hijriOffset + eve);
@@ -116,13 +116,18 @@ final class PrayerDay {
         qibla = new Qibla(where).direction;
     }
 
+    /** A Hijri calendar in the TV's own time zone, as the prayer times are: ICU keeps a default of its own. */
+    private static IslamicCalendar hijriCalendar() {
+        return new IslamicCalendar(android.icu.util.TimeZone.getTimeZone(java.util.TimeZone.getDefault().getID()));
+    }
+
     /** The Umm al-Qura month (IslamicCalendar.MUHARRAM…) of the calendar day days after now's, at noon. */
     private static int hijriMonthOf(Date now, int days) {
         Calendar c = Calendar.getInstance();
         c.setTime(now);
         c.add(Calendar.DAY_OF_MONTH, days);
         c.set(Calendar.HOUR_OF_DAY, 12);
-        IslamicCalendar h = new IslamicCalendar();
+        IslamicCalendar h = hijriCalendar();
         h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
         h.setTime(c.getTime());
         return h.get(IslamicCalendar.MONTH);

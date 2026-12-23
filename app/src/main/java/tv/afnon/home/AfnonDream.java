@@ -57,6 +57,8 @@ public class AfnonDream extends DreamService {
     private Typeface marker;
     private PrayerDay day;
     private long lastDrift, lastMinute = -1;
+    /** The TV's clock can't be right (Clock): what is wrong shows in place of the time and the prayers. */
+    private boolean wrongClock;
     /** The radio line under the countdown, and the screen-off step while it plays (Settings → Radio). */
     private LinearLayout radioRow;
     private RadioBars radioBars;
@@ -429,6 +431,17 @@ public class AfnonDream extends DreamService {
 
     private void render() {
         Date now = new Date(System.currentTimeMillis() + testShift);
+        // As on Home and in PrayerWatch: no prayer times, and no waking for a call, from a clock that can't be right.
+        boolean wrong = testShift == 0 && Clock.wrong(this);
+        if (wrong || wrongClock) {
+            wrongClock = wrong;
+            day = null;
+            showWrongClock(wrong);
+            if (wrong) {
+                renderRadio(now.getTime());
+                return;
+            }
+        }
         // The call to prayer: wake the TV out of the screensaver so the call screen can open over what was on.
         if (day != null && Reminders.dueCall(this, day, now) >= 0) {
             running = false;
@@ -474,6 +487,23 @@ public class AfnonDream extends DreamService {
             left.setText(t.inMinutes((secs + 59) / 60, Screen.duration(secs, false)));
         }
         renderRadio(now.getTime());
+    }
+
+    /** The clock's message in place of the time, the date, the next prayer and the fast; or their places back. */
+    private void showWrongClock(boolean wrong) {
+        if (verses) {
+            if (!wrong) return;
+            footer.setText(t.clockWrongTitle());
+            verseFast.setVisibility(View.GONE);
+            return;
+        }
+        clock.setVisibility(wrong ? View.GONE : View.VISIBLE);
+        date.setVisibility(wrong ? View.GONE : View.VISIBLE);
+        if (!wrong) return;
+        fastRow.setVisibility(View.GONE);
+        fastSuhoor.setVisibility(View.GONE);
+        next.setText(t.clockWrongTitle());
+        left.setText(t.clockWrongBody());
     }
 
     /** On air: a quiet line with the bars; after the chosen minutes the screen goes dark and the radio plays on. */

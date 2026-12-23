@@ -53,6 +53,8 @@ final class Updates {
     /** The latest release's version ("0.9"), once a check found it. */
     private static String latest;
     private static Runnable listener;
+    /** Counts channel changes: a check begun on the other channel sees that its answer no longer counts. */
+    private static volatile int channel;
 
     static int state() { return state; }
     static int failure() { return failure; }
@@ -69,6 +71,7 @@ final class Updates {
     static void setDev(Context c, boolean on) {
         Prefs.of(c).edit().putString("update_channel", on ? "dev" : "stable").putLong("update_checked", 0)
             .remove("update_offer").apply();
+        channel++;
         if (state != DOWNLOADING && state != INSTALLING) state = IDLE;
         latest = null;
     }
@@ -99,19 +102,35 @@ final class Updates {
 
     private static void check(Context c) {
         state = CHECKING;
+        int asked = channel;
         new Thread(() -> {
-            String[] dev = dev(c) ? newestRelease() : null;
-            String tag = dev(c) ? (dev == null ? null : dev[0]) : latestTag();
-            if (tag == null) {
-                failure = OFFLINE;
-                set(FAILED);
-                return;
+            String[] r = null;
+            if (dev(c)) r = newestRelease();
+            else {
+                String tag = latestTag();
+                if (tag != null) r = new String[] {tag, null};
             }
-            latest = tag.startsWith("v") ? tag.substring(1) : tag;
-            boolean available = newer(latest, current(c));
-            if (available) offer(c, latest, dev == null ? null : dev[1]);
-            set(available ? AVAILABLE : LATEST);
+            String[] found = r;
+            main.post(() -> checked(c, asked, found));
         }, "afnon-update-check").start();
+    }
+
+    static int channel() { return channel; }
+
+    /** A check's answer, on the main thread: {tag, notes or null}, or null if GitHub couldn't be reached. */
+    static void checked(Context c, int asked, String[] r) {
+        // The channel changed meanwhile: setDev has cleared the row, and this answer is from the other list.
+        if (asked != channel) return;
+        if (r == null) {
+            failure = OFFLINE;
+            state = FAILED;
+        } else {
+            latest = r[0].startsWith("v") ? r[0].substring(1) : r[0];
+            boolean available = newer(latest, current(c));
+            if (available) offer(c, latest, r[1]);
+            state = available ? AVAILABLE : LATEST;
+        }
+        if (listener != null) listener.run();
     }
 
     /**
@@ -247,11 +266,14 @@ final class Updates {
         long now = System.currentTimeMillis(), last = Prefs.of(app).getLong("update_checked", 0);
         if (now - last < DAY_MS && now >= last) return;
         Prefs.of(app).edit().putLong("update_checked", now).apply();
+        int asked = channel;
         new Thread(() -> {
             String[] r = dev(app) ? newestRelease() : latestRelease();
             if (r == null) return;
             String v = r[0].startsWith("v") ? r[0].substring(1) : r[0];
-            if (newer(v, current(app))) main.post(() -> offer(app, v, r[1]));
+            if (newer(v, current(app))) main.post(() -> {
+                if (asked == channel) offer(app, v, r[1]);
+            });
         }, "afnon-update-daily").start();
     }
 
