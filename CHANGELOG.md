@@ -10,6 +10,9 @@ Released from this fork as the test build 0.10.0.1-dev.1 on 2026-12-23. The fast
 were in 0.9.0.1.
 
 ### Fixed
+- Home's update card, from the first real update on the TV: a test build's title stays on one line, and the card shows only
+  as many of the release's notes as fit it whole (four lines), with room between them.
+- Settings → Device: after a check finds a version, the hint says what OK does next («تحديث إلى …»), not «تحقّق».
 - «أوشك وقت صلاة … على الانتهاء» for Dhuhr, Asr, Maghrib and Isha is heard: such a prayer ends as the next begins, so the
   next one's spoken reminder came in the same check and cut it off. Now the reminder follows it. (Fajr, which ends at
   sunrise, was heard.)

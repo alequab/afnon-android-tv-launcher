@@ -757,6 +757,7 @@ public class SettingsActivity extends Screen {
     private void refresh() {
         day = new PrayerDay(this, new Date());
         for (Row r : rows) render(r, r.tile.isFocused());
+        if (!onNav && editing == null && chooser == null && sizePanel == null && rowIndex < rows.size()) rowHints();
         previewValue.setText(displayTime(day.times[PrayerDay.ASR], 0.6f));
     }
 
@@ -875,12 +876,17 @@ public class SettingsActivity extends Screen {
         rowIndex = i;
         Row r = rows.get(i);
         r.tile.requestFocus();
+        rowHints();
+        styleNav(section);
+    }
+
+    /** The focused row's hints. What OK does there can change while it is focused: Check, then Update to…. */
+    private void rowHints() {
         List<String> h = new ArrayList<>();
         h.add(t.hintMove());
-        h.add(r.hint());
+        h.add(rows.get(rowIndex).hint());
         h.add(t.hintBackMenu());
         setHints(hints, h);
-        styleNav(section);
     }
 
     /** OK on a SEG or STEP row: ◀▶ now move an unsaved choice, OK saves it, Back cancels. */

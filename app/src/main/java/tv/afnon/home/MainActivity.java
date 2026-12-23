@@ -1059,6 +1059,20 @@ public class MainActivity extends Screen {
         return nodes[n] != null && nodes[n].getVisibility() == View.VISIBLE;
     }
 
+    private static final int NOTE_LINES = 4;
+
+    /** As many of the release's notes, from the first, as fit the card whole; a first one too long is cut at its end. */
+    private static String wholeNotes(String notes, android.text.TextPaint paint, int width) {
+        String fits = null;
+        for (String note : notes.split("\n")) {
+            String more = fits == null ? note : fits + "\n" + note;
+            int lines = android.text.StaticLayout.Builder.obtain(more, 0, more.length(), paint, width).build().getLineCount();
+            if (fits != null && lines > NOTE_LINES) break;
+            fits = more;
+        }
+        return fits;
+    }
+
     /** The update's card at the bottom end, like the reminder's: what's new, Update now (focused) and Later. */
     private void showUpdateCard() {
         String v = Updates.offered(this);
@@ -1085,9 +1099,16 @@ public class MainActivity extends Screen {
         label.setText(t.updateRow());
         TextView title = text(displayBold, 48, Tokens.CARD_TEXT);
         title.setText(t.updateOffer(v));
+        // A test build's longer version («0.10.0.1 تجريبي 2») shrinks to stay on one line.
+        float room = Ui.px(680 - 2 * 36);
+        fit(title, 48, 32, room);
         String notes = Updates.notes(this, t.ar);
         TextView sub = text(ui400, 22, Tokens.ON_PLASTER_SECONDARY);
-        sub.setText(notes != null ? notes : t.updateWhere());
+        // Room between the lines: Arabic tails and marks touch at the font's own spacing.
+        sub.setLineSpacing(0, 1.2f);
+        sub.setText(notes != null ? wholeNotes(notes, sub.getPaint(), Math.round(room)) : t.updateWhere());
+        sub.setMaxLines(NOTE_LINES);
+        sub.setEllipsize(TextUtils.TruncateAt.END);
         card.addView(label);
         card.addView(title);
         card.addView(sub);
