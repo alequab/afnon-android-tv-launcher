@@ -63,9 +63,10 @@ final class Announce {
             .build();
         MediaPlayer mp = null;
         // The recorded lines are .mp3 (tools/fetch-announce.sh); a recording of someone's own voice may be .wav,
-        // kept uncompressed in the APK (build.gradle) so it can be opened here.
+        // or .flac, the same samples in less room (tools/pack-sounds.py); both stored as they are in the APK
+        // (build.gradle) so they can be opened here.
         for (String name : names) {
-            for (String ext : new String[] {".mp3", ".wav"}) {
+            for (String ext : new String[] {".mp3", ".flac", ".wav"}) {
                 if (mp != null) break;
                 MediaPlayer p = new MediaPlayer();
                 try (AssetFileDescriptor fd = app.getAssets().openFd("announce/" + kind + name + ext)) {

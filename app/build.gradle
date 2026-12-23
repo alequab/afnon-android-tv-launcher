@@ -22,14 +22,26 @@ android {
         versionName "${egyjsVersion}.${ours}" + (dev < 0 ? '' : "-dev.${dev}")
     }
 
+    buildTypes {
+        // What TVs get. Not debuggable: Android never compiles a debuggable app, it interprets it, and Home took 2.5
+        // times as long to start. Shrunk by R8, names kept, so a crash log reads as the source. Signed with the same
+        // debug key as every release before it, or installed TVs couldn't update.
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // Spoken lines recorded as .wav (assets/announce) are opened with openFd, which needs them stored, not deflated.
+    // Spoken lines (assets/announce, .flac or .wav) are opened with openFd, which needs them stored, not deflated.
     androidResources {
-        noCompress 'wav'
+        noCompress 'wav', 'flac'
     }
 }
 

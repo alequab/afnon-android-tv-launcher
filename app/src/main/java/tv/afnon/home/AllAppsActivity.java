@@ -236,7 +236,7 @@ public class AllAppsActivity extends Screen {
             if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
             chipLabel.setText(t.chip(names[day.nextIndex]));
         }
-        chipTime.setText(t.d(durationUp(secondsUntil(day.nextTime, now))));
+        show(chipTime, t.d(durationUp(secondsUntil(day.nextTime, now))));
     }
 
     // ---------------------------------------------------------------- focus and paging

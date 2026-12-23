@@ -14,7 +14,8 @@ import android.content.Intent;
  * themselves. There Afnon leaves the keys alone.
  *
  * The "key_filter" preference overrides the guess: "on" or "off"; anything else (the default "auto") guesses.
- * Set it on a TV with: adb shell run-as tv.afnon.home (edit shared_prefs/afnon.xml), then restart the service.
+ * Set it on a TV with: adb shell content insert --uri content://tv.afnon.home.setup/settings --bind name:s:key_filter
+ * --bind value:s:on (SetupProvider).
  */
 final class FirmwareKeys {
     private FirmwareKeys() {}

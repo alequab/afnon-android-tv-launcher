@@ -13,7 +13,8 @@ import android.view.accessibility.AccessibilityEvent;
  * needs no key filtering and no timer.
  *
  * The "redirects" preference is a comma-separated list of from=to package pairs; empty (the default) does nothing.
- * Set it on a TV with: adb shell run-as tv.afnon.home (edit shared_prefs/afnon.xml), then restart the service.
+ * Set it on a TV with: adb shell content insert --uri content://tv.afnon.home.setup/settings --bind name:s:redirects
+ * --bind value:s:from=to (SetupProvider).
  */
 final class Redirects {
     private Redirects() {}

@@ -137,7 +137,8 @@ final class Apps {
         List<String> all = installed(c);
         List<String> out = new ArrayList<>();
         for (String p : MORE_FIRST) if (out.size() < count && all.contains(p) && !favs.contains(p)) out.add(p);
-        for (String p : sorted(c, t)) if (out.size() < count && !favs.contains(p) && !out.contains(p)) out.add(p);
+        if (out.size() < count && all.size() > favs.size() + out.size())
+            for (String p : sorted(c, t)) if (out.size() < count && !favs.contains(p) && !out.contains(p)) out.add(p);
         return out;
     }
 
@@ -165,7 +166,8 @@ final class Apps {
         List<String> installed = installed(c);
         List<String> out = new ArrayList<>();
         for (String p : favourites(c)) if (installed.contains(p) && out.size() < FAVOURITES_MAX) out.add(p);
-        for (String p : sorted(c, t)) if (out.size() < FAVOURITE_SLOTS && !out.contains(p)) out.add(p);
+        // Sorting asks every app's name, and Android opens each app's own file for it: only when places are left.
+        if (out.size() < FAVOURITE_SLOTS) for (String p : sorted(c, t)) if (out.size() < FAVOURITE_SLOTS && !out.contains(p)) out.add(p);
         return out;
     }
 
