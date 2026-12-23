@@ -18,7 +18,7 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 <div dir="rtl">
 
-هذا فرع [alequab](https://github.com/alequab/afnon-android-tv-launcher) من أفنون، مبنيّ على أفنون ‏0.10 من egyjs وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. ما عليه علامة (تجريبية) موجود الآن في [النسخة التجريبية](https://github.com/alequab/afnon-android-tv-launcher/releases/tag/v0.10.0.1-dev.1)، ويصل إلى الجميع مع الإصدار الثابت التالي:
+هذا فرع [alequab](https://github.com/alequab/afnon-android-tv-launcher) من أفنون، مبنيّ على أفنون ‏0.10 من egyjs وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. ما عليه علامة (تجريبية) موجود الآن في [النسخة التجريبية](https://github.com/alequab/afnon-android-tv-launcher/releases/tag/v0.10.0.1-dev.3)، ويصل إلى الجميع مع الإصدار الثابت التالي:
 
 - **تذكير الصيام بعد كل صلاة** من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه. يذكر التذكير أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة) واسم يومه من الأسبوع، ووقت انتهاء السحور. الاثنين والخميس تذكير هادئ واحد بعد المغرب، ومعه حديثه.
 - **إذا وافق الصيامُ يومَ الاثنين أو الخميس** ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير» (فتاوى نور على الدرب ١٦/٤٣٤).
@@ -35,10 +35,10 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 ### التثبيت من الهاتف، والقناة التجريبية
 
-مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/download/v0.10.0.1-dev.1/afnon-installer.apk)، وهو الآن مع النسخة التجريبية، ثم مع كل إصدار بعدها. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
+مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/download/v0.10.0.1-dev.3/afnon-installer.apk)، وهو الآن مع النسخة التجريبية، ثم مع كل إصدار بعدها. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
 
 - **مع البث المباشر أو بدونه**: يثبّت `afnon-live.apk` أو `afnon.apk`.
-- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.1-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
+- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.1-dev.3`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
 
 وعلى التلفاز تُغيَّر القناة من الإعدادات ← الجهاز ← قناة التحديث:
 
@@ -51,7 +51,7 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 </div>
 
 **This fork** ([alequab](https://github.com/alequab/afnon-android-tv-launcher)) is Afnon 0.10 and later from egyjs with
-these additions, tried on a TCL TV. Those marked (dev) are in the [dev build](https://github.com/alequab/afnon-android-tv-launcher/releases/tag/v0.10.0.1-dev.1)
+these additions, tried on a TCL TV. Those marked (dev) are in the [dev build](https://github.com/alequab/afnon-android-tv-launcher/releases/tag/v0.10.0.1-dev.3)
 now, and reach everyone with the next stable release:
 
 - **Fasting reminders after each prayer** of the five before a fast's suhoor: Fajr, Dhuhr and Asr of the day before,
@@ -79,13 +79,13 @@ never from egyjs's releases.
 ### From your phone, and the dev channel
 
 This fork's phone installer is
-[`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/download/v0.10.0.1-dev.1/afnon-installer.apk),
+[`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/download/v0.10.0.1-dev.3/afnon-installer.apk),
 for now with the dev build, then with every release after it. It follows the same steps as the installer below, and its first screen adds a **Which Afnon** card
 with two choices:
 
 - **With or without live**: it installs `afnon-live.apk` or `afnon.apk`.
 - **Stable or Dev**: Stable installs the latest release. Dev installs the newest test build (a GitHub pre-release such
-  as `v0.10.0.1-dev.1`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
+  as `v0.10.0.1-dev.3`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
 
 On the TV, change the channel in Settings → Device → Update channel:
 

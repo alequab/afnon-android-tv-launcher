@@ -9,7 +9,7 @@ export const RELEASES = `${REPO}/releases`;
 export const APK = `${REPO}/releases/latest/download/afnon-live.apk`;
 export const APK_PLAIN = `${REPO}/releases/latest/download/afnon.apk`;
 // The stable release (0.9.0.1) has no installer yet: until the next one, the dev release's.
-export const DEV_TAG = 'v0.10.0.1-dev.1';
+export const DEV_TAG = 'v0.10.0.1-dev.3';
 export const DEV_RELEASE = `${REPO}/releases/tag/${DEV_TAG}`;
 export const INSTALLER = `${REPO}/releases/download/${DEV_TAG}/afnon-installer.apk`;
 
