@@ -9,7 +9,7 @@
       "mist-400": { "$type": "color", "$value": "#A7C9B2", "$description": "4.5:1 on lapis-700 too, the raised radio card (was #99B8A3, 3.8:1)" },
       "disabled-text": { "$type": "color", "$value": "#688772" },
       "lapis-800-60": { "$type": "color", "$value": "rgba(0,75,40,0.6)" },
-      "bell-off-border": { "$type": "color", "$value": "rgba(153,184,163,0.4)" },
+      "bell-off-border": { "$type": "color", "$value": "rgba(167,201,178,0.4)" },
       "seg-track-focused": { "$type": "color", "$value": "rgba(0,60,31,0.15)" },
       "scrim": { "$type": "color", "$value": "rgba(2,48,24,0.94)" },
       "scrim-menu": { "$type": "color", "$value": "rgba(0,60,31,0.92)" },

@@ -113,6 +113,8 @@ public class MainActivity extends Screen {
     private RadioBars pillBars, cardBars;
     private TextView radioLabel, cardTitle, cardStatus, playLabel;
     private LinearLayout radioCard;
+    /** Dims Home behind the radio card. */
+    private View radioScrim;
     /** The card's buttons from the start side: Play/Stop, Station, Screen off. */
     private FocusTile cardPlay, cardStation, cardDark;
     /** The Inputs side panel (design/Inputs.dc.html) while open, and its rows top to bottom. */
@@ -650,9 +652,8 @@ public class MainActivity extends Screen {
             float size = (Apps.isLatin(name) ? 28 : 30) - 2 * step;
             TextView label = text(ui500, size, Tokens.PLASTER_100);
             label.setText(name);
+            atStart(label);
             fit(label, size, 20, Ui.px(w - 2 * pad));
-            // Under its icon, whichever script the name is in.
-            label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             col.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(60), Ui.ipx(60)));
             col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
@@ -683,9 +684,12 @@ public class MainActivity extends Screen {
         label.setText(name);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
+        // A single long word ("Downloader") shrinks to the floor rather than break in the middle.
+        for (String word : name.split(" ")) while (label.getTextSize() > Ui.px(20) && label.getPaint().measureText(word) > Ui.px(w - 36) - 2)
+            label.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(Ui.px(20), label.getTextSize() - Ui.px(0.5f)));
         label.setPadding(Ui.ipx(18), Ui.ipx(18), Ui.ipx(18), Ui.ipx(18));
         label.setGravity(Gravity.BOTTOM | Gravity.START);
-        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        atStart(label);
         b.addView(label, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         b.setOnClickListener(v -> { if (pkg != null) Apps.launch(this, pkg); });
@@ -708,12 +712,9 @@ public class MainActivity extends Screen {
         count.setText(t.d(String.valueOf(appCount)));
         box.addView(count, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
         TextView label = text(ui400, 20, Tokens.PLASTER_100);
-        label.setText(t.allTitle());
-        // Larger text (Ui.textScale) would cut «كل التطبيقات»: shrink it into the tile instead (never below 20 × 1).
-        float room = Ui.px(w - 28), want = label.getPaint().measureText(t.allTitle());
-        if (want > room) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(Ui.px(20), label.getTextSize() * room / want));
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setText(t.allShort());
+        // Larger text (Ui.textScale) would cut «كل التطبيقات», and "Semua aplikasi" is longer still: shrunk to fit.
+        fit(label, 20, 18, Ui.px(w - 28));
         box.addView(label, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.START));
         b.addView(box, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> {
@@ -828,7 +829,11 @@ public class MainActivity extends Screen {
         // From 1 Rajab: the days to Ramadan, on the arch's second line (Al-Kahf keeps it on Fridays).
         else if (day.daysToRamadan > 0) sub2 = t.ramadanIn(day.daysToRamadan);
         if (day.ramadan) {
-            sub2 = t.suhoorEnds(time(day.suhoorEnd, 1f).toString());
+            // At night, tonight's suhoor; by day Friday keeps Al-Kahf, and the suhoor is tomorrow's: none on the last day.
+            boolean fasting = !now.before(day.times[PrayerDay.FAJR]) && now.before(day.times[PrayerDay.MAGHRIB]);
+            String until = time(day.suhoorEnd, 1f).toString();
+            if (!fasting) sub2 = t.suhoorEnds(until);
+            else if (!day.kahf) sub2 = day.ramadanTomorrow ? t.suhoorTomorrow(until) : "";
             if (day.nextIndex == PrayerDay.MAGHRIB) {
                 label = t.iftarIn();
                 name = t.iftar();
@@ -859,8 +864,10 @@ public class MainActivity extends Screen {
         }
         for (int i = 0; i < 6; i++) {
             String tag = i == day.nowIndex ? t.nowTag() : (i == day.nextIndex ? t.nextTag() : "");
-            if (day.ramadan && i == PrayerDay.FAJR) tag = t.suhoorTag();
-            if (day.ramadan && i == PrayerDay.MAGHRIB) tag = t.iftarTag();
+            // After Isha the Fajr shown is tomorrow's; the Maghrib is always today's.
+            boolean tomorrows = i == PrayerDay.FAJR && day.times[i].after(day.times[PrayerDay.MAGHRIB]);
+            if (i == PrayerDay.FAJR && (tomorrows ? day.ramadanTomorrow : day.ramadanDay)) tag = t.suhoorTag();
+            if (day.ramadanDay && i == PrayerDay.MAGHRIB) tag = t.iftarTag();
             boolean past = i != day.nextIndex && !day.times[i].after(now);
             int bg, fg, ring = 0;
             boolean bold;
@@ -1002,7 +1009,7 @@ public class MainActivity extends Screen {
         chipFast = Fasts.upcoming(this, day, now);
         if (chipFast != null) {
             fastChipIcon.setKind(Fasts.icon(chipFast.kind));
-            fastChipText.setText(t.fastHome(chipFast.kind, chipFast.hijriDay, weekday(t, chipFast.weekday), chipFast.tomorrow));
+            fastChipText.setText(t.fastHome(chipFast.kind, chipFast.hijriDay, fastWeekday(t, day, chipFast), chipFast.tomorrow));
             fastUnread = !chipFast.key.equals(Prefs.of(this).getString("fast_opened", ""));
             styleChip(FAST, fastUnread);
         }
@@ -1144,8 +1151,8 @@ public class MainActivity extends Screen {
 
     private void onNodeFocused(int n) {
         if (n == FAV) { onFavFocused(lastFav); return; }
-        // Under Settings the update chip may stand; the hint line still names it then.
-        boolean named = n == INPUTS || n == NIGHT || (n == SETTINGS && !shown(UPDATE));
+        // The update chip may stand there, under Settings and its neighbours; the hint line still names them then.
+        boolean named = (n == INPUTS || n == NIGHT || n == SETTINGS) && !shown(UPDATE);
         if (iconName != null) {
             if (named) {
                 int step = n == SETTINGS ? 0 : n == NIGHT ? 1 : 2;
@@ -1235,6 +1242,9 @@ public class MainActivity extends Screen {
             cardTitle.setText(t.station(Radio.station(this)));
             cardStatus.setText(t.stationWhere(Radio.station(this)) + t.sep() + t.radioStatus(state));
             cardBars.setLive(playing);
+            // Lit only while it is on (the One Lamp Rule).
+            cardBars.setColor(on ? Tokens.GOLD_400 : Tokens.MIST_400);
+            cardStatus.setTextColor(on ? Tokens.PLASTER_100 : Tokens.MIST_400);
             playLabel.setText(on ? t.radioStop() : t.radioPlay());
             playIcon.setKind(on ? Icon.STOP : Icon.PLAY);
         }
@@ -1251,7 +1261,8 @@ public class MainActivity extends Screen {
         radioCard.setOrientation(LinearLayout.VERTICAL);
         radioCard.setPadding(Ui.ipx(36), Ui.ipx(30), Ui.ipx(36), Ui.ipx(30));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Tokens.LAPIS_700);
+        // One step darker at night, where its small words need the contrast.
+        bg.setColor(Tokens.night ? Tokens.LAPIS_800 : Tokens.LAPIS_700);
         bg.setCornerRadius(Ui.px(24));
         bg.setStroke(Ui.ipx(2), Tokens.GOLD_400_60);
         radioCard.setBackground(bg);
@@ -1261,7 +1272,6 @@ public class MainActivity extends Screen {
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         cardBars = new RadioBars(this, 5);
-        cardBars.setColor(Tokens.GOLD_400);
         top.addView(cardBars, new LinearLayout.LayoutParams(Ui.ipx(72), Ui.ipx(64)));
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -1269,7 +1279,7 @@ public class MainActivity extends Screen {
         label.setText(t.radio());
         cardTitle = text(displayBold, 48, Tokens.PLASTER_100);
         cardTitle.setText(t.station(Radio.station(this)));
-        cardStatus = text(ui400, 24, Tokens.GOLD_400);
+        cardStatus = text(ui400, 24, Tokens.MIST_400);
         words.addView(label);
         words.addView(cardTitle);
         words.addView(cardStatus);
@@ -1292,11 +1302,20 @@ public class MainActivity extends Screen {
             closeRadioCard(true);
             ScreenOffActivity.start(this);
         });
+        // One size for the three words, as large as the card's width allows with the longer of Play and Stop.
+        TextView[] says = {playLabel, (TextView) ((LinearLayout) cardStation.getChildAt(0)).getChildAt(1), (TextView) ((LinearLayout) cardDark.getChildAt(0)).getChildAt(1)};
+        for (float size = 24; size >= 19; size -= 0.5f) {
+            float total = 3 * (24 + 26 + 12 + 26) + 2 * 24;
+            for (TextView w : says) w.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.textPx(size));
+            android.graphics.Paint p = playLabel.getPaint();
+            total = Ui.px(total) + Math.max(p.measureText(t.radioPlay()), p.measureText(t.radioStop())) + p.measureText(t.stationRow()) + p.measureText(t.screenOff());
+            if (total <= Ui.px(720 - 2 * 36) - 6) break;
+        }
         float r = FocusTile.REACH;
         buttons.addView(cardPlay, new LinearLayout.LayoutParams(-2, Ui.ipx(68 + 2 * r)));
         for (FocusTile b : new FocusTile[] {cardStation, cardDark}) {
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, Ui.ipx(68 + 2 * r));
-            blp.setMarginStart(Ui.ipx(16 - 2 * r));
+            blp.setMarginStart(Ui.ipx(24 - 2 * r));
             buttons.addView(b, blp);
         }
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
@@ -1305,7 +1324,10 @@ public class MainActivity extends Screen {
         radioCard.addView(buttons, blp);
 
         TextView note = text(ui400, 20, Tokens.MIST_400);
-        note.setText(t.radioNote());
+        // Too long for one line: broken between its two sentences, not before the last word.
+        String says2 = t.radioNote();
+        if (note.getPaint().measureText(says2) > Ui.px(720 - 2 * 36) - 2) says2 = says2.replace(t.sep(), "\n");
+        note.setText(says2);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
         nlp.topMargin = Ui.ipx(20 - r);
         radioCard.addView(note, nlp);
@@ -1314,7 +1336,11 @@ public class MainActivity extends Screen {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.ipx(720), -2, Gravity.TOP | Gravity.END);
         lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W)));
         lp.topMargin = Ui.ipx(56 + 72 + 24);
+        radioScrim = new View(this);
+        radioScrim.setBackgroundColor(Tokens.SCRIM_PANEL);
+        root.addView(radioScrim, new FrameLayout.LayoutParams(-1, -1));
         root.addView(radioCard, lp);
+        if (hints != null) hints.bringToFront();
         setNodesFocusable(false);
         styleRadio();
         cardPlay.requestFocus();
@@ -1371,7 +1397,9 @@ public class MainActivity extends Screen {
         if (radioCard == null) return;
         if (chooser != null) closeChooser();
         root.removeView(radioCard);
+        root.removeView(radioScrim);
         radioCard = null;
+        radioScrim = null;
         setNodesFocusable(true);
         if (focusPill) nodes[RADIO].requestFocus();
     }
@@ -1515,12 +1543,13 @@ public class MainActivity extends Screen {
         nodes[STOP].setContentDescription(t.radioStop());
         panelButtons = new LinearLayout(this);
         panelButtons.setClipChildren(false);
+        float reach = FocusTile.REACH;   // each pill holds its own ring, so the row is that much larger all round
         for (int n : new int[] {FULL, OTHER, STOP}) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(n == STOP ? Ui.ipx(56) : -2, -1);
-            if (n != FULL) lp.setMarginStart(Ui.ipx(16));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(n == STOP ? Ui.ipx(56 + 2 * reach) : -2, -1);
+            if (n != FULL) lp.setMarginStart(Ui.ipx(16 - 2 * reach));
             panelButtons.addView(nodes[n], lp);
         }
-        placeEnd(panelButtons, 1920 - (Tokens.COURT_X + Tokens.COURT_W), under, ViewGroup.LayoutParams.WRAP_CONTENT, 56);
+        placeEnd(panelButtons, 1920 - (Tokens.COURT_X + Tokens.COURT_W) - reach, under - reach, ViewGroup.LayoutParams.WRAP_CONTENT, 56 + 2 * reach);
 
         rowsShown(false);
     }
@@ -1868,16 +1897,17 @@ public class MainActivity extends Screen {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(Ui.ipx(24), 0, Ui.ipx(24), 0);
 
-        TextView badge = text(ui600, 16, Tokens.PLASTER_100);
+        TextView badge = text(ui600, 20, Tokens.PLASTER_100);
         badge.setText(s.badge);
         badge.setGravity(Gravity.CENTER);
-        badge.setSingleLine(true);
+        // H1, AV…; a longer tag (COMP, DVI) shrinks into its box.
+        fit(badge, 20, 16, Ui.px(72 - 12));
         badge.setTextDirection(View.TEXT_DIRECTION_LTR);
         GradientDrawable badgeBg = new GradientDrawable();
         badgeBg.setColor(Tokens.LAPIS_900);
         badgeBg.setCornerRadius(Ui.px(Tokens.RADIUS_BADGE));
         badge.setBackground(badgeBg);
-        row.addView(badge, new LinearLayout.LayoutParams(Ui.ipx(60), Ui.ipx(44)));
+        row.addView(badge, new LinearLayout.LayoutParams(Ui.ipx(72), Ui.ipx(48)));
 
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -1887,10 +1917,9 @@ public class MainActivity extends Screen {
         name.setText(s.tuner ? t.inputChannels() : s.name);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
-        name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        atStart(name);
         TextView status = text(ui400, 20, rest);
         status.setText(on ? t.inputOn() : t.inputOff());
-        status.setAlpha(0.8f);
         words.addView(name);
         if (known) words.addView(status);
         lineHeight(name, 1.2f);
@@ -1908,17 +1937,17 @@ public class MainActivity extends Screen {
 
         b.addView(row, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> {
-            int fg = f ? Tokens.LAPIS_900 : rest;
+            int fg = f ? Tokens.FOCUS_TEXT : rest;
             name.setTextColor(fg);
             status.setTextColor(fg);
             badge.setTextColor(f ? Tokens.GOLD_400 : Tokens.PLASTER_100);
             badgeBg.setStroke(f ? 0 : Ui.ipx(1), Tokens.LINE_SOFT);
             if (on) {
-                dotBg.setColor(f ? Tokens.LAPIS_900 : Tokens.GOLD_400);
+                dotBg.setColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100);
                 dotBg.setStroke(0, 0);
             } else {
                 dotBg.setColor(0);
-                dotBg.setStroke(Ui.ipx(2), f ? Tokens.LAPIS_900 : Tokens.MIST_400);
+                dotBg.setStroke(Ui.ipx(2), f ? Tokens.FOCUS_TEXT : Tokens.MIST_400);
             }
         });
         b.setOnClickListener(v -> {
@@ -1966,7 +1995,7 @@ public class MainActivity extends Screen {
         TextView label = caps(text(ui400, 20, Tokens.ON_PLASTER_LABEL));
         label.setText(t.apLabel());
         TextView title = text(displayBold, 52, Tokens.CARD_TEXT);
-        title.setText(numbersIn(this, t, t.apTitle(names[day.nextIndex], Reminders.minutesLeft(day, now), duration(secondsUntil(day.nextTime, now), false))));
+        title.setText(numbersIn(this, t, t.apTitle(names[day.nextIndex], Reminders.minutesLeft(day, now), durationUp(secondsUntil(day.nextTime, now)))));
         TextView sub = text(ui400, 24, Tokens.ON_PLASTER_SECONDARY);
         sub.setText(t.apSub(time(day.nextTime, 1f)));
         card.addView(label);

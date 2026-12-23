@@ -589,6 +589,13 @@ public class DayTimesActivity extends Screen {
             stroke.setPathEffect(null);
         }
 
+        /** At night the current window's dim fill is close to its neighbours': a line along both its edges marks it. */
+        void nightEdges(Canvas c, Curve cv, double a, double b, float R, float ring) {
+            if (!Tokens.night) return;
+            strokePath(c, path(cv, a, b, R + ring / 2 - 1.5f), 3, Tokens.PLASTER_100, null, false);
+            strokePath(c, path(cv, a, b, R - ring / 2 + 1.5f), 3, Tokens.PLASTER_100, null, false);
+        }
+
         /** The windows along a curve: fills, the focused one in gold, pins for the sun's times, the soft track. */
         void ring(Canvas c, Curve cv, float R, float ring, W focused) {
             W cur = currentMain() >= 0 ? main.get(currentMain()) : null;
@@ -597,13 +604,14 @@ public class DayTimesActivity extends Screen {
                 double g = Math.max(0.6, (w.b - w.a) * 0.004);
                 Path p = path(cv, w.a + g, w.b - g, R);
                 if (w == focused && !w.isStrict()) {
-                    strokePath(c, path(cv, w.a - 1, w.b + 1, R), ring + 22, Tokens.PLASTER_100, null, false);
+                    strokePath(c, path(cv, w.a - 1, w.b + 1, R), ring + 22, Tokens.FOCUS_RING_COLOR, null, false);
                     strokePath(c, path(cv, w.a, w.b, R), ring + 14, Tokens.LAPIS_900, null, false);
-                    strokePath(c, p, ring, Tokens.GOLD_400, null, false);
+                    strokePath(c, p, ring, Tokens.FOCUS_FILL, null, false);
                     continue;
                 }
                 int col = w == cur ? Tokens.CURRENT_FILL : w.kind == FREE ? Tokens.LAPIS_800_60 : w.kind == NEED ? Tokens.LAPIS_800 : Tokens.LAPIS_700;
                 strokePath(c, p, ring, col, null, false);
+                if (w == cur) nightEdges(c, cv, w.a + g, w.b - g, R, ring);
                 if (w.kind == NEED && w != cur) {
                     strokePath(c, path(cv, w.a + g, w.b - g, R + ring / 2 - 1), 2, Tokens.MIST_400, null, true);
                     strokePath(c, path(cv, w.a + g, w.b - g, R - ring / 2 + 1), 2, Tokens.MIST_400, null, true);
@@ -621,9 +629,9 @@ public class DayTimesActivity extends Screen {
                 if (!w.isStrict()) continue;
                 Path p = path(cv, w.a, w.b, R);
                 if (w == focused) {
-                    strokePath(c, path(cv, w.a - 2, w.b + 2, R), ring + 48, Tokens.PLASTER_100, null, false);
+                    strokePath(c, path(cv, w.a - 2, w.b + 2, R), ring + 48, Tokens.FOCUS_RING_COLOR, null, false);
                     strokePath(c, path(cv, w.a - 1, w.b + 1, R), ring + 40, Tokens.LAPIS_900, null, false);
-                    strokePath(c, p, ring + 32, Tokens.GOLD_400, null, false);
+                    strokePath(c, p, ring + 32, Tokens.FOCUS_FILL, null, false);
                 } else {
                     strokePath(c, p, ring + 34, (Tokens.MIST_400 & 0xFFFFFF) | 0xF0000000, null, false);
                     strokePath(c, p, ring + 30, 0xFFFFFFFF, hatch, false);
@@ -751,20 +759,21 @@ public class DayTimesActivity extends Screen {
                 if (w.kind == STRICT) continue;
                 float x1 = (float) x.applyAsDouble(w.b), x2 = (float) x.applyAsDouble(w.a);
                 boolean foc = w == f && !w.isStrict();
-                int col = foc ? Tokens.GOLD_400 : w == cur ? Tokens.CURRENT_FILL
+                int col = foc ? Tokens.FOCUS_FILL : w == cur ? Tokens.CURRENT_FILL
                     : w.kind == FREE ? Tokens.LAPIS_800_60 : w.kind == NEED ? Tokens.LAPIS_800 : Tokens.LAPIS_700;
                 rect(c, x1 + 1.5f, Y, x2 - 1.5f, Y + H, 8, col);
+                if (Tokens.night && w == cur && !foc) outline(c, x1 + 3, Y + 1.5f, x2 - 3, Y + H - 1.5f, 7, Tokens.PLASTER_100, 3, false);
                 if (w.kind == NEED && !foc && w != cur) outline(c, x1 + 2.5f, Y + 1, x2 - 2.5f, Y + H - 1, 8, Tokens.MIST_400, 2, true);
                 if (w.kind == FREE && !foc && w != cur) outline(c, x1 + 2.5f, Y + 1, x2 - 2.5f, Y + H - 1, 8, Tokens.LINE_SOFT, 2, false);
                 if (w.a == nextStart && !foc) outline(c, x1 + 3, Y + 1.5f, x2 - 3, Y + H - 1.5f, 7, Tokens.GOLD_400, 3, false);
-                if (foc) outline(c, x1 - 8.5f, Y - 10, x2 + 8.5f, Y + H + 10, 14, Tokens.PLASTER_100, 4, false);
+                if (foc) outline(c, x1 - 8.5f, Y - 10, x2 + 8.5f, Y + H + 10, 14, Tokens.FOCUS_RING_COLOR, 4, false);
             }
             for (W w : main) {
                 if (!w.isStrict()) continue;
                 float x1 = (float) x.applyAsDouble(w.b), x2 = Math.max((float) x.applyAsDouble(w.a), x1 + 12);
                 if (w == f) {
-                    rect(c, x1, Y - 14, x2, Y + H + 14, 4, Tokens.GOLD_400);
-                    outline(c, x1 - 8, Y - 22, x2 + 8, Y + H + 22, 8, Tokens.PLASTER_100, 4, false);
+                    rect(c, x1, Y - 14, x2, Y + H + 14, 4, Tokens.FOCUS_FILL);
+                    outline(c, x1 - 8, Y - 22, x2 + 8, Y + H + 22, 8, Tokens.FOCUS_RING_COLOR, 4, false);
                 } else {
                     hatchRect(c, x1, Y - 14, x2, Y + H + 14, 4, false);
                     outline(c, x1, Y - 14, x2, Y + H + 14, 4, (Tokens.MIST_400 & 0xFFFFFF) | 0xE6000000, 2, false);
@@ -892,14 +901,14 @@ public class DayTimesActivity extends Screen {
                 boolean foc = w == f && !w.isStrict();
                 float cx = (x1 + x2) / 2, sw = tw(s, 24, foc || w == cur ? ui600 : ui400);
                 if (showNow && Math.abs(nx - cx) < sw / 2 + 12) {
-                    int ground = foc ? Tokens.GOLD_400 : w == cur ? Tokens.CURRENT_FILL : w.kind == NEED ? Tokens.LAPIS_800 : Tokens.LAPIS_700;
+                    int ground = foc ? Tokens.FOCUS_FILL : w == cur ? Tokens.CURRENT_FILL : w.kind == NEED ? Tokens.LAPIS_800 : Tokens.LAPIS_700;
                     if (w.kind == FREE && !foc && w != cur) {
                         rect(c, cx - sw / 2 - 10, Y + H / 2 - 20, cx + sw / 2 + 10, Y + H / 2 + 20, 8, Tokens.LAPIS_950);
                         ground = Tokens.LAPIS_800_60;
                     }
                     rect(c, cx - sw / 2 - 10, Y + H / 2 - 20, cx + sw / 2 + 10, Y + H / 2 + 20, 8, ground);
                 }
-                int ink = foc ? Tokens.LAPIS_900 : w == cur ? Tokens.CURRENT_TEXT : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
+                int ink = foc ? Tokens.FOCUS_TEXT : w == cur ? Tokens.CURRENT_TEXT : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
                 txt(c, s, cx, Y + H / 2 + 9, 24, foc || w == cur ? ui600 : ui400, ink, 'C');
             }
             // Callouts for the three short windows
@@ -912,8 +921,8 @@ public class DayTimesActivity extends Screen {
                 txt(c, range(w.a, w.b), end ? 1824 : cx, 650, 22, ui400, Tokens.MIST_400, end ? 'R' : 'C');
             }
             if (showNow) {
-                rect(c, pc - nowW / 2, 500, pc + nowW / 2, 544, 22, Tokens.PLASTER_100);
-                txt(c, nowS, pc, 530, 22, ui500, Tokens.LAPIS_900, 'C');
+                rect(c, pc - nowW / 2, 500, pc + nowW / 2, 544, 22, Tokens.CURRENT_FILL);
+                txt(c, nowS, pc, 530, 22, ui500, Tokens.CURRENT_TEXT, 'C');
             }
             // The window now (or the one picked) and, at the panel's end, the forbidden time now or next. The band labels
             // its windows and its callouts name the forbidden times, so no legend is needed.
@@ -949,7 +958,7 @@ public class DayTimesActivity extends Screen {
             // The windows that need a word say it on the ring itself, so no legend is needed.
             for (W w : main) {
                 if (w.kind != NEED && w.kind != FREE) continue;
-                int ink = w == f ? Tokens.LAPIS_900 : w == cur ? Tokens.CURRENT_TEXT : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
+                int ink = w == f ? Tokens.FOCUS_TEXT : w == cur ? Tokens.CURRENT_TEXT : w.kind == NEED ? Tokens.MIST_400 : Tokens.PLASTER_100;
                 // The now dot keeps its place: the word takes the longer stretch of its window on either side of it.
                 W at = w;
                 if (w.has(now)) {
@@ -1085,6 +1094,7 @@ public class DayTimesActivity extends Screen {
                 }
                 int col = cur ? Tokens.CURRENT_FILL : w.kind == FREE ? Tokens.LAPIS_800_60 : w.kind == NEED ? Tokens.LAPIS_800 : Tokens.LAPIS_700;
                 strokePath(c, path(cv, a + gap, b - gap, R), RING, col, null, false);
+                if (cur) nightEdges(c, cv, a + gap, b - gap, R, RING);
                 if (w.kind == NEED && !cur) {
                     strokePath(c, path(cv, a + gap, b - gap, R + RING / 2 - 1), 2, Tokens.MIST_400, null, true);
                     strokePath(c, path(cv, a + gap, b - gap, R - RING / 2 + 1), 2, Tokens.MIST_400, null, true);
@@ -1201,6 +1211,11 @@ public class DayTimesActivity extends Screen {
             for (Object[] r : rows) {
                 int rowLayer = rise(c, wordA, ms, ++row);
                 swatch(c, (Integer) r[0], 1660, yy + 31, 44, 26);
+                // The window it is now, as its arc is drawn.
+                if ((Boolean) r[4] && (Integer) r[0] == PRAYER) {
+                    rect(c, 1616, yy + 18, 1660, yy + 44, 6, Tokens.CURRENT_FILL);
+                    if (Tokens.night) outline(c, 1616, yy + 18, 1660, yy + 44, 6, Tokens.PLASTER_100, 2, false);
+                }
                 txt(c, (String) r[1], 1600, yy + 41, 28, ui500, Tokens.PLASTER_100, 'R');
                 // The reason keeps clear of the times: smaller (to the 20px floor), then on two lines.
                 String why = (String) r[2];
@@ -1209,7 +1224,7 @@ public class DayTimesActivity extends Screen {
                 if (tw(why, sz, ui400) <= whyRoom) txt(c, why, 1200, yy + 40, sz, ui400, Tokens.MIST_400, 'R');
                 else para(c, why, 1200, yy + 6, whyRoom, 20, ui400, Tokens.MIST_400);
                 txt(c, (String) r[3], 260, yy + 40, 26, ui400, (Boolean) r[4] ? Tokens.PLASTER_100 : Tokens.MIST_400, 'L');
-                line(c, 260, yy + 62, 1660, yy + 62, (Tokens.PLASTER_100 & 0xFFFFFF) | 0x14000000, 2, false);
+                line(c, 260, yy + 62, 1660, yy + 62, Tokens.night ? Tokens.LINE_SOFT : (Tokens.PLASTER_100 & 0xFFFFFF) | 0x14000000, 2, false);
                 c.restoreToCount(rowLayer);
                 yy += 62;
             }
@@ -1243,18 +1258,18 @@ public class DayTimesActivity extends Screen {
                 float l = right - w[i];
                 boolean sel = i == page;
                 if (sel) {
-                    rect(c, l, 916, right, 968, 26, Tokens.GOLD_400);
-                    outline(c, l - 7, 909, right + 7, 975, 33, Tokens.PLASTER_100, 4, false);
+                    rect(c, l, 916, right, 968, 26, Tokens.FOCUS_FILL);
+                    outline(c, l - 7, 909, right + 7, 975, 33, Tokens.FOCUS_RING_COLOR, 4, false);
                 }
                 float tx = right - 24;
                 if (i == nowPage) {
                     mirror(c);
-                    fill.setColor(sel ? Tokens.LAPIS_900 : Tokens.PLASTER_100);
+                    fill.setColor(sel ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100);
                     c.drawCircle(tx - 5, 942, 5, fill);
                     c.restore();
                     tx -= 20;
                 }
-                txt(c, pages.get(i).tab, tx, 950, 24, sel ? ui500 : ui400, sel ? Tokens.LAPIS_900 : Tokens.MIST_400, 'R');
+                txt(c, pages.get(i).tab, tx, 950, 24, sel ? ui500 : ui400, sel ? Tokens.FOCUS_TEXT : Tokens.MIST_400, 'R');
                 right = l - 12;
             }
         }

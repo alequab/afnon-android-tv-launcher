@@ -464,7 +464,7 @@ public class AfnonDream extends DreamService {
                 // A coming fast, as under the prayer: which one, and when its suhoor ends.
                 Fasts.Due fast = Prefs.saverTime(this) ? Fasts.upcoming(this, day, now) : null;
                 verseFast.setVisibility(fast == null ? View.GONE : View.VISIBLE);
-                if (fast != null) verseFast.setText(t.fastHome(fast.kind, fast.hijriDay, Screen.weekday(t, fast.weekday), fast.tomorrow)
+                if (fast != null) verseFast.setText(t.fastHome(fast.kind, fast.hijriDay, Screen.fastWeekday(t, day, fast), fast.tomorrow)
                     + t.sep() + t.suhoorEnds(Screen.clock(t, fast.suhoor, h24, 1f).toString()));
             } else {
                 clock.setText(Screen.clock(t, now, h24, 0.35f, marker));
@@ -475,7 +475,7 @@ public class AfnonDream extends DreamService {
                 fastSuhoor.setVisibility(fast == null ? View.GONE : View.VISIBLE);
                 if (fast != null) {
                     fastIcon.setKind(Fasts.icon(fast.kind));
-                    fastText.setText(t.fastHome(fast.kind, fast.hijriDay, Screen.weekday(t, fast.weekday), fast.tomorrow));
+                    fastText.setText(t.fastHome(fast.kind, fast.hijriDay, Screen.fastWeekday(t, day, fast), fast.tomorrow));
                     // Inside the arch's sides, beside its icon, on one line.
                     Screen.fit(fastText, 22, 17, Ui.px(W - 2 * 20 - 34));
                     fastSuhoor.setText(t.suhoorEnds(Screen.clock(t, fast.suhoor, h24, 1f).toString()));
@@ -484,7 +484,7 @@ public class AfnonDream extends DreamService {
         }
         if (!verses) {
             long secs = Screen.secondsUntil(day.nextTime, now);
-            left.setText(t.inMinutes((secs + 59) / 60, Screen.duration(secs, false)));
+            left.setText(t.inMinutes((secs + 59) / 60, Screen.durationUp(secs)));
         }
         renderRadio(now.getTime());
     }

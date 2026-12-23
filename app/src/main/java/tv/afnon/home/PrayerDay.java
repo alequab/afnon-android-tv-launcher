@@ -34,6 +34,8 @@ final class PrayerDay {
     /** The Hijri day's weekday (Calendar.SUNDAY…SATURDAY), which turns at Maghrib with its date. */
     final int weekday;
     final boolean ramadan;
+    /** The calendar day itself is fasted (30 Sha'ban's Maghrib is no iftar), and so is the next one. */
+    final boolean ramadanDay, ramadanTomorrow;
     final int hijriDay, hijriMonth, hijriYear;
     /** Hijri days until 1 Ramadan in Rajab and Sha'ban (1 on its eve's day); -1 otherwise. */
     final int daysToRamadan;
@@ -104,6 +106,8 @@ final class PrayerDay {
         hijriMonth = h.get(IslamicCalendar.MONTH);
         hijriYear = h.get(IslamicCalendar.YEAR);
         ramadan = hijriMonth == IslamicCalendar.RAMADAN;
+        ramadanDay = hijriMonthOf(now, hijriOffset) == IslamicCalendar.RAMADAN;
+        ramadanTomorrow = hijriMonthOf(now, 1 + hijriOffset) == IslamicCalendar.RAMADAN;
         // Home's countdown from 1 Rajab: Hijri days to 1 Ramadan on the same calendar (Umm al-Qura with the offset),
         // so it agrees with the date line above it; -1 outside Rajab and Sha'ban.
         int left = -1;

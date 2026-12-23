@@ -8,6 +8,22 @@ Only in this fork's TCL build (`tcl-features`, and `tcl-live` with the live play
 egyjs's main after it (last part).
 Released from this fork as 0.9.0.1 (`afnon.apk` and `afnon-live.apk`).
 
+### Fixed (design review of every screen, state, language and colour scheme)
+- Settings → Calculation method names only the prayers a method changes: most add a minute to Dhuhr alone, but the line
+  said Dhuhr, Asr and Maghrib. The times themselves were right.
+- Afnon updates' help says it checks once a day; it said it contacts GitHub only on OK.
+- Ramadan: by day the arch says tomorrow's suhoor (none on the last day), Friday keeps Al-Kahf until Maghrib, and the
+  evening before Ramadan no longer calls that Maghrib an iftar.
+- After Maghrib the fast's chip and screensaver line drop the weekday that the date beside them already shows.
+- With the room direction set, the Qibla's number is how far to turn from the TV, as its needle and words.
+- Time left without seconds rounds up everywhere, as on Home.
+- Night mode: the focused row in Inputs is readable, switches no longer outshine the focused row, the current window on
+  the day screens has an edge, and the screensaver's small text is a little brighter.
+- An "off" switch has an outline. Arabic hints put OK first, and ° and + stay on their own side of the number.
+- Lists longer than eight rows show the position, and their hints sit above the dimmed background.
+- The live panel's buttons are full height; the radio card dims Home behind it; menu rings no longer touch.
+- Text cut or touching: the countdown's last digit, marks above Arabic letters, long names, help lines, banner titles.
+
 ### Added
 - Settings → Reminders → Fasting reminders, for the White Days (13, 14, 15), 1 to 8 Dhul-Hijjah, Arafah, Tasu'a,
   Ashura, the start of Six of Shawwal, and Mondays and Thursdays (off by default). Never for Eid, the Days of Tashriq,

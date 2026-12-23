@@ -88,6 +88,7 @@ final class TextId extends Text {
     @Override String iftar() { return "Berbuka"; }
     @Override String iftarTag() { return "BERBUKA"; }
     @Override String suhoorTag() { return "IMSAK"; }
+    @Override String suhoorTomorrow(String time) { return d("Sahur besok hingga " + time); }
     @Override String suhoorEnds(String time) { return d("Sahur hingga " + time); }
     @Override String comingSoon() { return "Layar ini hadir di pembaruan berikutnya"; }
 
@@ -160,9 +161,9 @@ final class TextId extends Text {
     @Override String[] afterAdhanChoices() { return new String[] {"Lanjut", "Tetap mati"}; }
     @Override String radioDarkRow() { return "Matikan layar saat mendengarkan"; }
     @Override String radioDarkHelp() {
-        return d("Radio tetap diputar · tombol apa saja menyalakan layar");
+        return d("Radio tetap diputar");
     }
-    @Override String[] radioDarkChoices() { return new String[] {"Bersama screensaver", "15 mnt kemudian", "Tidak pernah"}; }
+    @Override String[] radioDarkChoices() { return new String[] {"Screensaver", "+15 mnt", "Tidak"}; }
 
     @Override String nowHint(int minutes) {
         if (minutes == 0) return d("Kembali untuk menutup · tertutup sendiri setelah azan");
@@ -177,6 +178,7 @@ final class TextId extends Text {
     @Override String fajrVoiceHelp() { return "Sebaiknya yang memuat “salat lebih baik daripada tidur”"; }
 
     // All apps
+    @Override String allShort() { return "Aplikasi"; }
     @Override String allTitle() { return "Semua aplikasi"; }
     @Override String back() { return "Kembali"; }
     @Override String chip(String prayer) { return prayer + " dalam"; }
@@ -217,14 +219,14 @@ final class TextId extends Text {
 
     @Override String methodAngles(Method m) {
         CalculationParameters p = m.parameters();
-        String fajr = "Sudut Subuh " + trim(p.fajrAngle) + "°";
+        String fajr = "Subuh " + trim(p.fajrAngle) + "°";
         String isha = p.ishaInterval > 0
             ? "Isya " + p.ishaInterval + " mnt setelah Magrib" + (m == Method.UMM_AL_QURA ? " (120 saat Ramadan)" : "")
             : "Isya " + trim(p.ishaAngle) + "°";
-        int plus = m.dayAdjustment();
-        String extra = m == Method.MOROCCO_HABOUS
-            ? " · Zuhur +5 mnt · ufuk tiap kota"
-            : plus == 0 ? "" : " · Zuhur, Asar dan Magrib +" + plus + " mnt";
+        int[] add = m.dayAdjustments();
+        String extra = "";
+        if (add[0] != 0 && add[0] == add[1] && add[0] == add[2]) extra = " · Zuhur, Asar, Magrib +" + add[0] + " mnt";
+        else for (int i = 0; i < 3; i++) if (add[i] != 0) extra += " · " + prayerNames()[PrayerDay.DHUHR + i] + " +" + add[i] + " mnt";
         return d(fajr + " · " + isha + extra);
     }
 

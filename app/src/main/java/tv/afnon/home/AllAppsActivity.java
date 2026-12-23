@@ -36,6 +36,8 @@ public class AllAppsActivity extends Screen {
     private List<String> favs = new ArrayList<>();
     private FocusTile backButton, chip;
     private TextView chipLabel, chipTime, infoName, infoNote, count;
+    /** The info bar's key hints. */
+    private LinearLayout keys;
     private int topRow;
     private PrayerDay day;
     private long lastMinute = -1;
@@ -68,7 +70,7 @@ public class AllAppsActivity extends Screen {
         backButton.setLook(f -> back.setColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         backButton.setContentDescription(t.back());
         backButton.setOnClickListener(v -> finish());
-        backButton.setOnFocusChangeListener((v, has) -> { if (has) info(t.back(), t.hintBackHome()); });
+        backButton.setOnFocusChangeListener((v, has) -> { if (has) { info(t.back(), ""); keysFor(false); } });
         placeTile(backButton, 96, 56, 72, 72);
 
         LinearLayout head = new LinearLayout(this);
@@ -111,7 +113,7 @@ public class AllAppsActivity extends Screen {
             mihrab.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
         });
         chip.setOnClickListener(v -> startActivity(new Intent(this, PrayerDayActivity.class)));
-        chip.setOnFocusChangeListener((v, has) -> { if (has) info(t.today(), t.hintOk(t.today())); });
+        chip.setOnFocusChangeListener((v, has) -> { if (has) { info(t.today(), ""); keysFor(false); } });
         placeEnd(chip, 96, 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
 
         float w = (1728 - (COLS - 1) * GAP) / COLS;
@@ -136,19 +138,14 @@ public class AllAppsActivity extends Screen {
         who.addView(infoNote);
         ((LinearLayout.LayoutParams) infoNote.getLayoutParams()).topMargin = Ui.ipx(6);
         bar.addView(who, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        LinearLayout keys = new LinearLayout(this);
-        List<String> h = new ArrayList<>();
-        h.add(t.hintOpen());
-        h.add(t.hintHold());
-        h.add(t.hintBackHome());
-        for (int i = 0; i < h.size(); i++) {
-            TextView k = text(ui400, 22, Tokens.MIST_400);
-            k.setText(h.get(i));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            if (i > 0) lp.setMarginStart(Ui.ipx(36));
-            keys.addView(k, lp);
-        }
+        keys = new LinearLayout(this);
+        keysFor(true);
         bar.addView(keys, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL));
+        // As tall with a name alone (Back) as with a note under it.
+        infoName.setText(t.back());
+        infoNote.setText(t.back());
+        bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        bar.setMinimumHeight(bar.getMeasuredHeight());
         place(bar, 96, 830, 1728, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         setContentView(root);
@@ -183,8 +180,8 @@ public class AllAppsActivity extends Screen {
         String name = Apps.name(this, t, pkg);
         TextView label = text(ui500, 26, Tokens.PLASTER_100);
         label.setText(name);
+        atStart(label);
         fit(label, 26, 22, Ui.px((1728 - (COLS - 1) * GAP) / COLS - 48));
-        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(68)));
         col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         col.addView(label, new LinearLayout.LayoutParams(-1, -2));
@@ -202,15 +199,27 @@ public class AllAppsActivity extends Screen {
         });
         b.setOnClickListener(v -> Apps.launch(this, pkg));
         b.setOnFocusChangeListener((v, has) -> {
-            if (has) info(name, favAt >= 0 ? t.favNote(favAt + 1) : t.notFav());
+            if (!has) return;
+            info(name, favAt >= 0 ? t.favNote(favAt + 1) : t.notFav());
+            keysFor(true);
         });
         return b;
+    }
+
+    /** The bar's keys: an app opens, and is arranged by holding OK; Back and the chip only open. */
+    private void keysFor(boolean app) {
+        List<String> h = new ArrayList<>();
+        h.add(t.hintOpen());
+        if (app) h.add(t.hintHold());
+        h.add(t.hintBackHome());
+        setHints(keys, h);
     }
 
     private void info(String name, String note) {
         infoName.setText(name);
         infoName.setTextDirection(Apps.isLatin(name) ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
         infoNote.setText(note);
+        infoNote.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     // ---------------------------------------------------------------- live chip
@@ -227,7 +236,7 @@ public class AllAppsActivity extends Screen {
             if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
             chipLabel.setText(t.chip(names[day.nextIndex]));
         }
-        chipTime.setText(t.d(duration(secondsUntil(day.nextTime, now), false)));
+        chipTime.setText(t.d(durationUp(secondsUntil(day.nextTime, now))));
     }
 
     // ---------------------------------------------------------------- focus and paging
@@ -356,11 +365,13 @@ public class AllAppsActivity extends Screen {
         bg.setCornerRadius(Ui.px(24));
         bg.setStroke(Ui.ipx(2), Tokens.GOLD_400_60);
         card.setBackground(bg);
-        TextView title = text(displayBold, 48, Tokens.GOLD_400);
         String name = Apps.name(this, t, pkg);
+        // An Arabic name in Amiri in every language, a Latin one in the screen's own face.
+        TextView title = text(Apps.isLatin(name) ? displayBold : getResources().getFont(R.font.amiri_bold), 48, Tokens.GOLD_400);
         title.setText(name);
         title.setTextDirection(Apps.isLatin(name) ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
-        card.addView(title);
+        atStart(title);
+        card.addView(title, new LinearLayout.LayoutParams(-1, -2));
         lineHeight(title, 1.2f);
         for (int i = 0; i < labels.size(); i++) {
             FocusTile item = new FocusTile(this, 36);
@@ -370,11 +381,12 @@ public class AllAppsActivity extends Screen {
             l.setText(labels.get(i));
             l.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             l.setPadding(Ui.ipx(32), 0, Ui.ipx(32), 0);
+            fit(l, 26, 20, Ui.px(820 - 2 * 48 - 2 * 32));
             item.addView(l, new FrameLayout.LayoutParams(-1, -1));
             item.setLook(f -> l.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
             float r = FocusTile.REACH;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.ipx(72 + 2 * r));
-            lp.topMargin = Ui.ipx(i == 0 ? 24 - r : 12 - 2 * r);
+            lp.topMargin = Ui.ipx(i == 0 ? 24 - r : 20 - 2 * r);
             card.addView(item, lp);
             menuItems.add(item);
         }

@@ -245,7 +245,7 @@ final class PrayerWatch {
         Typeface ui = service.getResources().getFont(R.font.alexandria_regular);
         View last = lastRow(ui, t.city(), t.adhanPill(Screen.clock(t, day.nextTime, h24, 1f)), 16);
         showCard(t, Icon.MIHRAB, 56, 72, 44, t.apLabel(),
-            t.apTitle(names[day.nextIndex], minutes, Screen.duration(Screen.secondsUntil(day.nextTime, now), false)),
+            t.apTitle(names[day.nextIndex], minutes, Screen.durationUp(Screen.secondsUntil(day.nextTime, now))),
             null, last, Tokens.GOLD_400, 2, BANNER_SECONDS * 1000L, true);
     }
 
@@ -253,7 +253,10 @@ final class PrayerWatch {
     private LinearLayout lastRow(Typeface ui, CharSequence start, CharSequence pillText, int top) {
         LinearLayout last = new LinearLayout(service);
         last.setGravity(Gravity.CENTER_VERTICAL);
-        last.addView(text(ui, 20, Tokens.MIST_400, start), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView words = text(ui, 20, Tokens.MIST_400, start);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, -2, 1);
+        wlp.setMarginEnd(Ui.ipx(20));
+        last.addView(words, wlp);
         TextView pill = text(ui, 20, Tokens.GOLD_400, pillText);
         GradientDrawable pbg = new GradientDrawable();
         pbg.setColor(Tokens.LAPIS_800);
@@ -321,7 +324,7 @@ final class PrayerWatch {
             // The hadith in Amiri, a hairline above it, its source under it.
             View rule = new View(service);
             rule.setBackgroundColor(Tokens.GOLD_400_60);
-            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, Ui.ipx(1));
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, Ui.ipx(2));
             hlp.topMargin = Ui.ipx(18);
             below.addView(rule, hlp);
             Typeface quote = service.getResources().getFont(t.ar ? R.font.amiri_regular : R.font.alexandria_light);
@@ -346,7 +349,7 @@ final class PrayerWatch {
         showCard(t, Fasts.icon(kind), quiet ? 52 : 64, quiet ? 52 : 64, titleSize, t.fastLabel(),
             // One wording with the chip; English keeps its short title while the fast is tomorrow (the weekday
             // would wrap it onto a second line, and the last row names it anyway).
-            quiet || (!t.ar && due.tomorrow) ? t.fastTitle(kind, hijriDay) : t.fastHome(kind, hijriDay, weekday, due.tomorrow),
+            quiet || (!t.ar && due.tomorrow) ? t.fastTitle(kind, hijriDay) : t.fastHome(kind, hijriDay, "", due.tomorrow),
             extra.getChildCount() > 0 ? extra : null, below,
             arafah ? Tokens.GOLD_200 : Tokens.GOLD_400, arafah ? 3 : 2,
             // Monday and Thursday come once, after Maghrib: that banner carries their hadith, so it stays as long.
@@ -396,9 +399,14 @@ final class PrayerWatch {
         TextView title = text(display, titleSize, Tokens.PLASTER_100, Screen.numbersIn(service, t, titleText));
         words.addView(label);
         words.addView(title);
+        // A little smaller if that keeps it to one line, rather than one word alone on a second.
+        float room = Ui.px(640 - 2 * 28 - iconW - 20) - 2, size = Ui.textPx(titleSize);
+        android.text.TextPaint tp = new android.text.TextPaint(title.getPaint());
+        while (size > Ui.px(34) && android.text.Layout.getDesiredWidth(title.getText(), tp) > room) tp.setTextSize(size -= Ui.px(0.5f));
+        if (android.text.Layout.getDesiredWidth(title.getText(), tp) <= room) title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
         Screen.lineHeight(title, 1.1f);
         // Room for Amiri's marks above the letters (غدًا, تبدأ), which otherwise touch the label.
-        ((LinearLayout.LayoutParams) title.getLayoutParams()).topMargin = Ui.ipx(t.ar ? 8 : 0);
+        ((LinearLayout.LayoutParams) title.getLayoutParams()).topMargin = Ui.ipx(t.ar ? 8 : 0) - Screen.tailRoom(title);
         if (sub != null) {
             View s = sub instanceof View ? (View) sub : text(ui, 22, Tokens.MIST_400, (CharSequence) sub);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
@@ -407,6 +415,9 @@ final class PrayerWatch {
         }
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, -2, 1);
         wlp.setMarginStart(Ui.ipx(20));
+        // The title's tails reach just under the words' box, and the row's.
+        row.setClipChildren(false);
+        card.setClipChildren(false);
         row.addView(words, wlp);
         card.addView(row);
         if (below != null) {

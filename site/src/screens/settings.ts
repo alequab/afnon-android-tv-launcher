@@ -4,7 +4,7 @@ import voicesJson from '../data/adhans.json';
 import newsJson from '../data/news.json';
 import type { Ctx } from '../lib/ctx';
 import { CITIES, METHODS, REGIONS, STATIONS, adjustOf, cityOf, methodOf, stationOf, themeOf, saverOf, type Prefs, type Station } from '../lib/data';
-import { ASR, clock, dayAdjustment, hijri, methodParams } from '../lib/prayer';
+import { ASR, clock, dayAdjustments, hijri, methodParams } from '../lib/prayer';
 import type { Text } from '../lib/text';
 import { loadFacing } from './prayer-day';
 
@@ -33,27 +33,29 @@ export const sectionName = (t: Text, i: number) =>
 function updateHelp(t: Text) {
   const v = (newsJson as Record<string, string[][]>)[t.lang][0][0];
   const now = t.eastern ? t.d(v).replace('.', '٫') : v;
-  return t.ar ? `الإصدار ${now}${t.d(' · ')}يتصل بـ GitHub فقط عند الضغط على OK`
-    : `Version ${now} · contacts GitHub only when you press OK`;
+  return t.ar ? `الإصدار ${now}${t.d(' · ')}يتحقق مرة يوميًا، ولا يُثبَّت شيء دون OK`
+    : `Version ${now} · checks once a day, installs only on OK`;
 }
 
 function locationHelp(t: Text, lat: number, lng: number) {
   const ns = lat >= 0 ? (t.ar ? 'ش' : 'N') : t.ar ? 'ج' : 'S';
   const ew = lng >= 0 ? (t.ar ? 'ق' : 'E') : t.ar ? 'غ' : 'W';
-  return t.d(`${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lng).toFixed(2)}° ${ew}` + (t.ar ? ' · يُختار من القائمة' : ' · chosen from the list'));
+  return t.d(`\u2066${Math.abs(lat).toFixed(2)}°\u2069 ${ns} · \u2066${Math.abs(lng).toFixed(2)}°\u2069 ${ew}` + (t.ar ? ' · يُختار من القائمة' : ' · chosen from the list'));
 }
+
+const deg = (v: number) => `\u2066${trim(v)}°\u2069`;
 
 function methodAngles(t: Text, m: string) {
   const p = methodParams(m);
-  const fajr = (t.ar ? 'زاوية الفجر ' : 'Fajr angle ') + trim(p.fajrAngle) + '°';
+  const fajr = (t.ar ? 'زاوية الفجر ' : 'Fajr angle ') + deg(p.fajrAngle);
   const isha = p.ishaInterval > 0
     ? (t.ar ? `العشاء بعد المغرب بـ ${p.ishaInterval} دقيقة` : `Isha ${p.ishaInterval} min after Maghrib`) +
       (m === 'UMM_AL_QURA' ? (t.ar ? ' (120 في رمضان)' : ' (120 in Ramadan)') : '')
-    : (t.ar ? 'العشاء ' : 'Isha ') + trim(p.ishaAngle) + '°';
-  const plus = dayAdjustment(m);
-  const extra = m === 'MOROCCO_HABOUS'
-    ? t.ar ? ' · الظهر +5 دقائق · أفق كل مدينة' : " · Dhuhr +5 min · each city's horizon"
-    : plus === 0 ? '' : t.ar ? ` · +${minutesAr(plus)} للظهر والعصر والمغرب` : ` · Dhuhr, Asr and Maghrib +${plus} min`;
+    : (t.ar ? 'العشاء ' : 'Isha ') + deg(p.ishaAngle);
+  const add = dayAdjustments(m), plus = add[0];
+  const extra = plus === 0 || plus !== add[1] || plus !== add[2]
+    ? add.map((n, i) => (n ? ` · ${t.list('prayerNames')[2 + i]} \u2066+${n}\u2069 ${t.ar ? 'د' : 'min'}` : '')).join('')
+    : t.ar ? ` · +${minutesAr(plus)} للظهر والعصر والمغرب` : ` · Dhuhr, Asr and Maghrib +${plus} min`;
   return t.d(fajr + ' · ' + isha + extra);
 }
 

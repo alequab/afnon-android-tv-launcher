@@ -67,6 +67,9 @@ public class SettingsActivity extends Screen {
         /** VALUE rows. */
         String value() { return ""; }
 
+        /** What OK does: a VALUE row that opens another screen says so. */
+        String hint() { return kind == VALUE ? t.hintChoose() : kind == TOGGLE ? t.hintSwitch() : t.hintEdit(); }
+
         /** SEG rows: the choices (already in the screen's digits) and the chosen one. */
         String[] segs() { return new String[0]; }
 
@@ -268,7 +271,10 @@ public class SettingsActivity extends Screen {
             list.addView(head, hlp);
             for (int i = 1; i < group.length; i++) {
                 TextView line = text(ui400, 24, Tokens.PLASTER_100);
-                line.setText("•  " + t.d(t.us(group[i])));
+                // Wrapped lines start under the words, not under the bullet.
+                android.text.SpannableString said = new android.text.SpannableString("•  " + t.d(t.us(group[i])));
+                said.setSpan(new android.text.style.LeadingMarginSpan.Standard(0, Math.round(line.getPaint().measureText("•  "))), 0, said.length(), 0);
+                line.setText(said);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
                 lp.topMargin = Ui.ipx(10);
                 list.addView(line, lp);
@@ -353,6 +359,7 @@ public class SettingsActivity extends Screen {
                     String label() { return t.roomRow(); }
                     String help() { return t.roomHelp(); }
                     String value() { int f = facing(); return f < 0 ? t.notSet() : t.bearingLabel(f); }
+                    String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(c, PrayerDayActivity.class).putExtra("room", true)); }
                 });
             case REMINDERS: return Arrays.asList(
@@ -478,6 +485,7 @@ public class SettingsActivity extends Screen {
                             + t.meters(prefs().getInt("size_distance", 3), false) + t.sep()
                             + t.textSizes()[indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0]))];
                     }
+                    String hint() { return t.hintOpen(); }
                     void open() { showSizePanel(); }
                 },
                 new Row(SEG) {
@@ -571,12 +579,14 @@ public class SettingsActivity extends Screen {
                     String label() { return t.networkRow(); }
                     String help() { return t.networkHelp(); }
                     String value() { String s = ssid(); return s == null ? "" : s; }
+                    String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(Settings.ACTION_WIFI_SETTINGS)); }
                 });
             default: return Arrays.asList(
                 new Row(VALUE) {
                     String label() { return t.deviceRow(); }
                     String help() { return t.deviceHelp(); }
+                    String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(Settings.ACTION_SETTINGS)); }
                 },
                 // Updates from this fork's releases (Updates.REPO), never egyjs's: his would replace this build.
@@ -584,6 +594,11 @@ public class SettingsActivity extends Screen {
                     String label() { return t.updateRow(); }
                     String help() { return t.updateHelp(Updates.state(), Updates.failure(), Updates.current(c), Updates.latest()); }
                     String value() { return t.updateValue(Updates.state(), Updates.percent(), Updates.latest()); }
+                    String hint() {
+                        int s = Updates.state();
+                        boolean offer = s == Updates.AVAILABLE || s == Updates.FAILED || s == Updates.NOT_ALLOWED;
+                        return t.hintOk(t.updateValue(offer ? s : -1, 0, Updates.latest()));
+                    }
                     void open() { Updates.press(c); refresh(); }
                 },
                 // Stable: releases only. Dev: this fork's test builds (pre-releases) too, to try them before a release.
@@ -712,7 +727,9 @@ public class SettingsActivity extends Screen {
         line.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        r.label = text(ui500, 26, Tokens.PLASTER_100);
+        // Ten rows (Display with verses on the screensaver) leave each less height: a smaller label keeps off its help.
+        float labelSize = rowStep - ROW_GAP < 78 ? 24 : 26;
+        r.label = text(ui500, labelSize, Tokens.PLASTER_100);
         r.help = text(ui400, 20, Tokens.PLASTER_100);
         r.help.setSingleLine(true);
         r.help.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -720,6 +737,10 @@ public class SettingsActivity extends Screen {
         words.addView(r.help);
         lineHeight(r.label, 1.25f);
         lineHeight(r.help, 1.35f);
+        // Whatever height the row has to spare goes partly between the two lines: the label's dots and the help's marks
+        // (الليلي over أهدأ وأخفت) otherwise touch.
+        float spare = rowStep - ROW_GAP - Ui.textScale * (labelSize * 1.25f + 20 * 1.35f);
+        ((LinearLayout.LayoutParams) r.help.getLayoutParams()).topMargin += Ui.ipx(Math.max(0, Math.min(6, spare / 2)));
         line.setClipChildren(false);   // the help's Arabic tails reach just under the words' box
         line.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         r.control = new LinearLayout(this);
@@ -747,8 +768,8 @@ public class SettingsActivity extends Screen {
         String help = r.help();
         r.help.setText(help);
         r.help.setVisibility(help.isEmpty() ? View.GONE : View.VISIBLE);
-        r.help.setTextColor(ink);
-        r.help.setAlpha(0.75f);
+        r.help.setTextColor(focused ? ink : Tokens.MIST_400);
+        r.help.setAlpha(focused ? 0.85f : 1f);
         r.control.removeAllViews();
         boolean edit = r == editing;
         if (edit) {
@@ -814,6 +835,9 @@ public class SettingsActivity extends Screen {
             default:
                 r.control.addView(new Switch(this, r.on(), focused), new LinearLayout.LayoutParams(Ui.ipx(88), Ui.ipx(48)));
         }
+        // The help beside whatever the control takes: its text-size step gives way before it is cut.
+        r.control.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        fit(r.help, 20, 20, Ui.px(Tokens.LAYOUT_SETTINGS_ROW_WIDTH - 2 * 28 - 24) - r.control.getMeasuredWidth());
     }
 
     private TextView stepButton(String sign) {
@@ -821,7 +845,9 @@ public class SettingsActivity extends Screen {
         b.setText(sign);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
-        b.setBackground(round(Tokens.LAPIS_700, 24));
+        GradientDrawable disc = round(Tokens.LAPIS_700, 24);
+        if (Tokens.night) disc.setStroke(Ui.ipx(2), Tokens.MIST_400);   // nearly the row's own colour at night
+        b.setBackground(disc);
         return b;
     }
 
@@ -851,7 +877,7 @@ public class SettingsActivity extends Screen {
         r.tile.requestFocus();
         List<String> h = new ArrayList<>();
         h.add(t.hintMove());
-        h.add(r.kind == VALUE ? t.hintChoose() : r.kind == TOGGLE ? t.hintSwitch() : t.hintEdit());
+        h.add(r.hint());
         h.add(t.hintBackMenu());
         setHints(hints, h);
         styleNav(section);
@@ -922,7 +948,7 @@ public class SettingsActivity extends Screen {
         sizeLine(1, t.distanceRow(), t.distanceHelp(), dists, dDist);
         sizeLine(2, t.textSizeRow(), t.textSizeHelp(t.textSizes()[indexOf(Ui.TEXT_STEPS, suggested)]), t.textSizes(), dText);
 
-        sizeView(previewCard(Ui.TEXT_STEPS[dText]), 1000, 200, 824, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sizeView(previewCard(Ui.TEXT_STEPS[dText]), 1000, 196, 824, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         TextView keys = text(ui400, 22, Tokens.MIST_400);
         keys.setText(t.hintMove() + "    " + t.hintChange() + "    " + t.hintSave() + "    " + t.hintBackCancel());
@@ -951,8 +977,11 @@ public class SettingsActivity extends Screen {
             c.setText(choices[i]);
             c.setPadding(Ui.ipx(22), Ui.ipx(8), Ui.ipx(22), Ui.ipx(8));
             if (i == chosen) {
-                c.setBackground(round(focused ? Tokens.FOCUS_FILL : Tokens.LAPIS_700, 24));
-                c.setTextColor(focused ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100);
+                // The focused line's choice in the focus fill and ring; the others' in the current choice's plaster.
+                GradientDrawable pick = round(focused ? Tokens.FOCUS_FILL : Tokens.CURRENT_FILL, 24);
+                if (focused) pick.setStroke(Ui.ipx(4), Tokens.FOCUS_RING_COLOR);
+                c.setBackground(pick);
+                c.setTextColor(focused ? Tokens.FOCUS_TEXT : Tokens.CURRENT_TEXT);
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             if (i > 0) lp.setMarginStart(Ui.ipx(10));

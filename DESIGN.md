@@ -200,7 +200,8 @@ minutes before a prayer, when the arch turns Dawn Gold and the countdown shows i
 second thing on the screen glows gold without being one of these, it is wrong.
 
 **The Plaster Is Now Rule.** A plaster fill means "current": the prayer whose time it is, the chosen segment, the
-reminder card. It is never used for decoration.
+reminder card. It is never used for decoration. At night the fill is dim (current.fill), so a thin plaster line marks the current
+window on the day screens, and a mist outline a switch's track.
 
 ## Typography
 
@@ -352,6 +353,14 @@ Mistakes made once on this launcher, each now a check before any UI change ships
   its largest countdown: render it (`shiftTo("ramadan")`) in both languages after any Home change.
 - **One format per thing.** Time left is h:mm everywhere; large Western digits are Marcellus everywhere; an estimate
   carries ≈ and says whose estimate it is.
+- **Two places, one number.** A time left without seconds rounds up everywhere (`Screen.durationUp`), and a fast's
+  weekday is left out once the Hijri date beside it has turned to that day (`Screen.fastWeekday`).
+- **Signs beside Arabic.** A °, + or − in an Arabic line changes sides unless its number is isolated (`Text.ltr`); a
+  hint that starts with "OK" needs its direction set (`Screen.setHints` does).
+- **A longer list says so.** More than eight rows show where the focus is («3 / 12»), and a list's hints sit over its
+  scrim.
+- **A pill in a row brings its ring.** A `FocusTile` holds 10px for its ring on every side: size the row and its gaps
+  for it, with 20px or more between buttons.
 - **Icons say one thing.** A circle with one slash read as "not allowed"; draw the object (a compass needle).
 - **Nothing religious from memory.** Every hadith or verse is matched word for word in Shamela (with its diacritics)
   before it ships, with its source under it.

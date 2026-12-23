@@ -155,19 +155,20 @@ public class PrayerDayActivity extends Screen {
         r.setPaddingRelative(Ui.ipx(28), 0, Ui.ipx(20), 0);
         rowName[i] = text(ui400, 32, Tokens.PLASTER_100);
         rowStatus[i] = text(ui400, 22, Tokens.PLASTER_100);
-        rowStatus[i].setAlpha(0.85f);
         rowTime[i] = text(numbers, 40, Tokens.PLASTER_100);
         rowTime[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
         rowTime[i].setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         rowTime[i].setMinWidth(Ui.ipx(120));
         rowTime[i].setSingleLine(true);
+        rowTime[i].setGravity(Gravity.CENTER_VERTICAL);
+        if (t.ar && t.eastern) centreDigits(rowTime[i], "٠١٢٣٤٥٦٧٨٩");
         bell[i] = new FrameLayout(this);
         bellIcon[i] = new Icon(this, Icon.BELL, 2f);
         bell[i].addView(bellIcon[i], new FrameLayout.LayoutParams(Ui.ipx(26), Ui.ipx(26), Gravity.CENTER));
 
         r.addView(rowName[i], new LinearLayout.LayoutParams(0, -2, 1));
         r.addView(rowStatus[i], gap(new LinearLayout.LayoutParams(-2, -2)));
-        r.addView(rowTime[i], gap(new LinearLayout.LayoutParams(-2, -2)));
+        r.addView(rowTime[i], gap(new LinearLayout.LayoutParams(-2, -1)));   // the row's height: Amiri's م needs it
         r.addView(bell[i], gap(new LinearLayout.LayoutParams(Ui.ipx(56), Ui.ipx(56))));
         b.addView(r, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> paintRow(i));
@@ -386,13 +387,18 @@ public class PrayerDayActivity extends Screen {
             paintRow(i);
         }
 
-        degrees.setText(t.d(Math.round(day.qibla) + "°"));
+        // One column for the times, so the words beside them line up.
+        float widest = Ui.px(120);
+        for (TextView v : rowTime) widest = Math.max(widest, android.text.Layout.getDesiredWidth(v.getText(), v.getPaint()));
+        for (TextView v : rowTime) v.setMinWidth((int) Math.ceil(widest));
+
         int facing = facing();
         roomLabel.setText(t.roomButton(facing >= 0));
         if (facing < 0) {
             // Room direction unknown: north-up, as in the design.
             dial.setNorth(Double.NaN);
             dial.setBearing(day.qibla);
+            degrees.setText(t.d(Math.round(day.qibla) + "°"));
             northLabel.setText(t.north());
             direction.setText(t.qiblaDirection(day.qibla));
             qiblaHint.setText(t.qiblaHint());
@@ -401,10 +407,15 @@ public class PrayerDayActivity extends Screen {
             double relative = ((day.qibla - facing) % 360 + 360) % 360;
             dial.setNorth((360 - facing) % 360);
             dial.setBearing(relative);
+            // How far to turn from the TV, as the needle and the words say; not the compass bearing.
+            degrees.setText(t.d(Math.round(Math.min(relative, 360 - relative)) + "°"));
             northLabel.setText(t.tvMarker());
             direction.setText(t.qiblaRelative(relative));
             qiblaHint.setText(t.facingLine(facing));
         }
+        // One line, or it pushes the hint onto the button.
+        fit(direction, 24, 20, Ui.px(400 - 2 * 32));
+        lineHeight(direction, 1.3f);
     }
 
     private boolean bellOn(int i) {
