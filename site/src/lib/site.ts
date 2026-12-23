@@ -8,7 +8,10 @@ export const UPSTREAM = 'https://github.com/egyjs/afnon-android-tv-launcher';
 export const RELEASES = `${REPO}/releases`;
 export const APK = `${REPO}/releases/latest/download/afnon-live.apk`;
 export const APK_PLAIN = `${REPO}/releases/latest/download/afnon.apk`;
-export const INSTALLER = `${REPO}/releases/latest/download/afnon-installer.apk`;
+// The stable release (0.9.0.1) has no installer yet: until the next one, the dev release's.
+export const DEV_TAG = 'v0.10.0.1-dev.1';
+export const DEV_RELEASE = `${REPO}/releases/tag/${DEV_TAG}`;
+export const INSTALLER = `${REPO}/releases/download/${DEV_TAG}/afnon-installer.apk`;
 
 type L = Record<Lang, string>;
 /** A titled part of a page's text: paragraphs and an optional list. */
@@ -62,12 +65,14 @@ export const PAGES: Page[] = [
     nav: { ar: 'زيادات هذا الاشتقاق', en: "This fork's additions" },
     title: { ar: 'زيادات هذا الاشتقاق · أفنون', en: "This fork's additions · Afnon" },
     description: {
-      ar: 'هذا اشتقاق من أفنون: نسخة منه في حساب alequab على GitHub، مبنية على أفنون \u20660.9\u2069 من egyjs، ومزيدة. فيه تذكير الصيام بعد كل صلاة، وتفاصيل اليوم بأحاديثها، والتحديث من إصداراته، وقناة تجريبية لنسخ الاختبار.',
-      en: "This is a fork of Afnon: a copy in alequab's GitHub account, built on egyjs's 0.9 with additions. It has fasting reminders after each prayer, the day in detail with its hadiths, updates from its own releases, and a dev channel for test builds.",
+      ar: 'هذا اشتقاق من أفنون: نسخة منه في حساب alequab على GitHub، مبنية على أفنون \u20660.10\u2069 من egyjs، ومزيدة. فيه تذكير الصيام بعد كل صلاة، وتفاصيل اليوم بأحاديثها، والتحديث من إصداراته، وقناة تجريبية لنسخ الاختبار.',
+      en: "This is a fork of Afnon: a copy in alequab's GitHub account, built on egyjs's 0.10 with additions. It has fasting reminders after each prayer, the day in detail with its hadiths, updates from its own releases, and a dev channel for test builds.",
     },
     body: {
-      ar: ['الاشتقاق نسخة من مشروع في حساب آخر على GitHub، تُبنى عليها زيادات. وهذه الزيادات في هذا الاشتقاق وحده، وجُرّبت على تلفاز TCL. والمعاينة تحتها هي الرئيسية نفسها.'],
-      en: ['A fork is a copy of a project in another GitHub account, with additions built on it. These additions are in this fork only, tried on a TCL TV. The preview below is Home itself.'],
+      ar: ['الاشتقاق نسخة من مشروع في حساب آخر على GitHub، تُبنى عليها زيادات. وهذه الزيادات في هذا الاشتقاق وحده، وجُرّبت على تلفاز TCL. والمعاينة تحتها هي الرئيسية نفسها.',
+        'تفاصيل اليوم، والعدّ إلى رمضان، وحجم الخط المناسب، وقناتا التحديث: في النسخة التجريبية \u20660.10.0.1\u2069 الآن، وتصل إلى القناة الثابتة مع إصدارها التالي.'],
+      en: ['A fork is a copy of a project in another GitHub account, with additions built on it. These additions are in this fork only, tried on a TCL TV. The preview below is Home itself.',
+        'The day in detail, the Ramadan countdown, the suggested text size and the two update channels are in the 0.10.0.1 dev build now, and reach the Stable channel with its next release.'],
     },
     sections: {
       ar: [
@@ -139,8 +144,8 @@ export const PAGES: Page[] = [
     nav: { ar: 'التثبيت', en: 'Install' },
     title: { ar: 'التثبيت: من الهاتف أو بالملف، ثابتًا أو تجريبيًا · أفنون', en: 'Install: from a phone or the APK, stable or dev · Afnon' },
     description: {
-      ar: 'في كل إصدار من إصدارات هذا الاشتقاق ثلاثة ملفات: \u2066afnon-installer.apk\u2069 للتثبيت من الهاتف، والملف \u2066afnon-live.apk\u2069 مع البث المباشر، والملف \u2066afnon.apk\u2069 من دونه.',
-      en: "Each of this fork's releases has three files: afnon-installer.apk to install from a phone, afnon-live.apk with the live player, and afnon.apk without it.",
+      ar: 'في إصدارات هذا الاشتقاق، من \u20660.10.0.1\u2069 فما بعده، ثلاثة ملفات: \u2066afnon-installer.apk\u2069 للتثبيت من الهاتف، والملف \u2066afnon-live.apk\u2069 مع البث المباشر، والملف \u2066afnon.apk\u2069 من دونه.',
+      en: "From 0.10.0.1 on, each of this fork's releases has three files: afnon-installer.apk to install from a phone, afnon-live.apk with the live player, and afnon.apk without it.",
     },
     body: {
       ar: ['المعاينة تحت الخطوات هي الإعدادات. وفي التلفاز تُغيَّر القناة من الإعدادات ← الجهاز ← قناة التحديث.'],
@@ -153,7 +158,7 @@ export const PAGES: Page[] = [
           'اختيار النسخة: مع البث المباشر أو بدونه، والقناة الثابتة أو التجريبية.',
           'الاتصال: يظهر التلفاز وحده، ثم الموافقة على «السماح بتصحيح USB» فيه.',
           'التثبيت والإعداد: الملف وخطوات الإعداد، ثم المدينة والمفضلة وتنظيف التطبيقات المثبتة مسبقًا.',
-        ], links: [{ label: 'تنزيل مثبّت الهاتف', href: INSTALLER, primary: true }] },
+        ], links: [{ label: 'تنزيل مثبّت الهاتف', href: INSTALLER, primary: true }, { label: 'النسخة التجريبية على GitHub', href: DEV_RELEASE }] },
         { h: 'إذا لم يظهر التلفاز', items: [
           'التأكد من أن الهاتف والتلفاز على شبكة الواي فاي نفسها.',
           'كتابة عنوان التلفاز يدويًا: يظهر في إعدادات الشبكة فيه.',
@@ -164,9 +169,9 @@ export const PAGES: Page[] = [
           links: [{ label: 'مع البث المباشر', href: APK }, { label: 'دون البث المباشر', href: APK_PLAIN }, { label: 'الملف التمهيدي', href: REPO + '#readme' }] },
         { h: 'القناة التجريبية', items: [
           'الثابتة: الإصدارات المكتملة وحدها، ورابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.',
-          'التجريبية: نسخ الاختبار أيضًا، مثل \u20660.9.0.2-dev.3\u2069، ويظهر رقمها في زر التحديث: «تحديث \u20660.9.0.2\u2069 تجريبي 3».',
+          'التجريبية: نسخ الاختبار أيضًا، مثل \u20660.10.0.1-dev.3\u2069، ويظهر رقمها في زر التحديث: «تحديث \u20660.10.0.1\u2069 تجريبي 3».',
           'تُغيَّر القناة في التلفاز من الإعدادات ← الجهاز ← قناة التحديث، أو من بطاقة «أيّ أفنون» في مثبّت الهاتف.',
-          'العودة إلى الثابتة: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيُثبَّت فوقها وحده.',
+          'العودة إلى الثابتة: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيعرضه أفنون عليك ليحل محلها.',
         ] },
       ],
       en: [
@@ -175,7 +180,7 @@ export const PAGES: Page[] = [
           'Which Afnon: with or without the live player, the Stable or Dev channel.',
           'Connect: the TV shows up by itself; accept “Allow USB debugging?” on it.',
           'Install and set up: the APK and the setup steps, then the city, favourites and a cleanup of preloaded apps.',
-        ], links: [{ label: 'Download the phone installer', href: INSTALLER, primary: true }] },
+        ], links: [{ label: 'Download the phone installer', href: INSTALLER, primary: true }, { label: 'The dev build on GitHub', href: DEV_RELEASE }] },
         { h: 'If the TV doesn’t show up', items: [
           'Check that the phone and the TV are on the same Wi-Fi.',
           'Type the TV’s address by hand: it is in the TV’s network settings.',
@@ -186,9 +191,9 @@ export const PAGES: Page[] = [
           links: [{ label: 'With live', href: APK }, { label: 'Without live', href: APK_PLAIN }, { label: 'README', href: REPO + '#readme' }] },
         { h: 'The dev channel', items: [
           'Stable: finished releases only. GitHub’s “latest release” link never sees a test build.',
-          'Dev: test builds too, such as 0.9.0.2-dev.3; the update chip shows it as “Update 0.9.0.2 dev 3”.',
+          'Dev: test builds too, such as 0.10.0.1-dev.3; the update chip shows it as “Update 0.10.0.1 dev 3”.',
           'Change it on the TV in Settings → Device → Update channel, or on the phone installer’s Which Afnon card.',
-          'Back to Stable: Android won’t go back to a lower version, so a test build stays until the next stable release, which then installs over it by itself.',
+          'Back to Stable: Android won’t go back to a lower version, so a test build stays until the next stable release, which Afnon then offers in its place.',
         ] },
       ],
     },
