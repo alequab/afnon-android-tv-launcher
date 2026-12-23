@@ -14,18 +14,82 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Everything the installer takes from GitHub at run time, so a new Afnon never needs a new installer: the latest
- * release's APK, the setup steps that go with it (tools/setup-steps.txt at that release's tag, the same file
- * tools/install.sh runs), and the clean catalogue (tools/clean-catalog.tsv on main, refreshed from cleanyourtv).
+ * Everything the installer takes from GitHub at run time, so a new Afnon never needs a new installer: the release's
+ * APK, the setup steps that go with it (tools/setup-steps.txt at that release's tag, the same file tools/install.sh
+ * runs), and the clean catalogue (tools/clean-catalog.tsv on egyjs's main, refreshed from cleanyourtv).
+ *
+ * <p>This fork's installer: Afnon from the fork's releases (alequab), as afnon-live.apk (with the live Makkah and
+ * Madinah player) or afnon.apk, from the stable channel (releases/latest) or the dev channel (the newest release or
+ * pre-release, "v0.9.0.2-dev.3"), the same two channels as Afnon's own updates.
  */
 final class Setup {
     private Setup() {}
 
     static final String PACKAGE = "tv.afnon.home";
-    private static final String REPO = "egyjs/afnon-android-tv-launcher";
+    private static final String REPO = "alequab/afnon-android-tv-launcher";
     private static final String LATEST = "https://github.com/" + REPO + "/releases/latest";
-    private static final String APK = LATEST + "/download/afnon.apk";
     private static final String RAW = "https://raw.githubusercontent.com/" + REPO + "/";
+    /** The clean catalogue isn't the fork's: egyjs's main keeps it fresh from cleanyourtv. */
+    private static final String CATALOG = "https://raw.githubusercontent.com/egyjs/afnon-android-tv-launcher/main/tools/clean-catalog.tsv";
+
+    /** The release file for the build picked on the first screen. */
+    static String asset(boolean live) { return live ? "afnon-live.apk" : "afnon.apk"; }
+
+    /** The tag to install: the latest release, or on the dev channel the newest release or pre-release with the file. */
+    static String tag(boolean dev, String asset) {
+        if (!dev) return latestTag();
+        String list = fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=20");
+        return list == null ? null : newestTag(list, asset);
+    }
+
+    /** The newest tag in GitHub's release list that carries {@code asset}; drafts skipped; null if none. */
+    static String newestTag(String json, String asset) {
+        try {
+            org.json.JSONArray list = new org.json.JSONArray(json);
+            String best = null;
+            for (int i = 0; i < list.length(); i++) {
+                org.json.JSONObject o = list.getJSONObject(i);
+                if (o.optBoolean("draft")) continue;
+                org.json.JSONArray files = o.optJSONArray("assets");
+                boolean has = false;
+                for (int k = 0; files != null && k < files.length(); k++) has |= asset.equals(files.getJSONObject(k).optString("name"));
+                String tag = o.getString("tag_name");
+                if (has && (best == null || newer(tag, best))) best = tag;
+            }
+            return best;
+        } catch (org.json.JSONException e) {
+            return null;
+        }
+    }
+
+    /** Afnon's order: numbers first, then a dev build ("-dev.N") before the release it leads to. */
+    static boolean newer(String a, String b) {
+        String[] x = core(a).split("\\."), y = core(b).split("\\.");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int p = i < x.length ? number(x[i]) : 0, q = i < y.length ? number(y[i]) : 0;
+            if (p != q) return p > q;
+        }
+        return devNumber(a) > devNumber(b);
+    }
+
+    private static String core(String v) {
+        if (v.startsWith("v")) v = v.substring(1);
+        int i = v.indexOf('-');
+        return i < 0 ? v : v.substring(0, i);
+    }
+
+    private static int devNumber(String v) {
+        int i = v.indexOf("-dev.");
+        return i < 0 ? Integer.MAX_VALUE : number(v.substring(i + 5));
+    }
+
+    private static int number(String s) {
+        try {
+            return Integer.parseInt(s.replaceAll("\\D.*", ""));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
 
     /** One setup command (a line of tools/setup-steps.txt) and its check ("?|" line after it), if any. */
     static final class Step {
@@ -101,7 +165,7 @@ final class Setup {
     /** The clean catalogue; empty when GitHub can't be reached. */
     static List<Bloat> catalogue() {
         List<Bloat> out = new ArrayList<>();
-        String text = fetch(RAW + "main/tools/clean-catalog.tsv");
+        String text = fetch(CATALOG);
         if (text == null) return out;
         for (String line : text.split("\n")) {
             if (line.startsWith("#") || line.trim().isEmpty()) continue;
@@ -135,11 +199,11 @@ final class Setup {
         }
     }
 
-    /** Downloads the latest afnon.apk into {@code dir} and checks it is a whole APK (a zip). */
-    static File download(File dir, Progress progress) throws IOException {
+    /** Downloads that release's file into {@code dir} and checks it is a whole APK (a zip). */
+    static File download(File dir, String tag, String asset, Progress progress) throws IOException {
         File part = new File(dir, "afnon.apk.part");
         File apk = new File(dir, "afnon.apk");
-        HttpURLConnection c = (HttpURLConnection) new URL(APK).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL("https://github.com/" + REPO + "/releases/download/" + tag + "/" + asset).openConnection();
         c.setConnectTimeout(20_000);
         c.setReadTimeout(30_000);
         try {

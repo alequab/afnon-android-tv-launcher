@@ -4,15 +4,58 @@ import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.CalculationParameters;
 import com.batoulapps.adhan.Madhab;
 
-/** Interface strings for both locales, taken from the `t` tables in design/Home.dc.html. */
-final class Text {
+/**
+ * Interface strings for both locales, taken from the `t` tables in design/Home.dc.html. Indonesian is
+ * {@link TextId}, which overrides each string here and is otherwise English (left to right, Latin fonts).
+ */
+class Text {
     final boolean ar;
     /** Eastern Arabic digits (٠١٢٣). Its own setting; defaults to on in Arabic. */
     final boolean eastern;
+    /** American spelling in English (favorites, colors), when the city chosen in Location is in the United States. */
+    final boolean us;
+
+    /** The language code: "ar", "en" or "id". */
+    final String lang;
 
     Text(boolean ar, boolean eastern) {
+        this(ar, eastern, false);
+    }
+
+    Text(boolean ar, boolean eastern, boolean us) {
+        this(ar, eastern, us, ar ? "ar" : "en");
+    }
+
+    Text(boolean ar, boolean eastern, boolean us, String lang) {
         this.ar = ar;
         this.eastern = eastern;
+        this.us = us;
+        this.lang = lang;
+    }
+
+    /**
+     * English as written here (British), or in American spelling. Only the words the interface uses differ, so
+     * a new string with one of them goes through this too.
+     */
+    String us(String s) {
+        if (!us) return s;
+        return s.replace("avourite", "avorite").replace("AVOURITE", "AVORITE")
+            .replace("olour", "olor").replace("OLOUR", "OLOR");
+    }
+
+    /** Dates (month and weekday names) and A-to-Z order follow this. */
+    java.util.Locale locale() {
+        return ar ? java.util.Locale.forLanguageTag("ar-EG-u-nu-latn") : java.util.Locale.UK;
+    }
+
+    /** A city's name in this language. */
+    String cityOf(Prefs.City c) {
+        return ar ? c.ar : c.en;
+    }
+
+    /** A city's country in this language. */
+    String countryOf(Prefs.City c) {
+        return ar ? c.countryAr : c.countryEn;
     }
 
     String d(String s) {
@@ -38,28 +81,44 @@ final class Text {
     /** The saved city in this language; set by {@link Screen#loadText}. */
     String cityName = "";
     String city() { return cityName; }
-    String fav() { return ar ? "المفضلة" : "FAVOURITES"; }
+    String fav() { return ar ? "المفضلة" : us("FAVOURITES"); }
     String more() { return ar ? "المزيد" : "MORE"; }
     /** Home's tile: the label over the count. */
-    String all(int n) { return d((ar ? "كل التطبيقات" : "All apps") + "\n" + n); }
     String ampm(boolean am) { return ar ? (am ? "ص" : "م") : (am ? "AM" : "PM"); }
     String adhanAt() { return ar ? "الأذان" : "Adhan at"; }
     String nowTag() { return ar ? "الآن" : "NOW"; }
     String nextTag() { return ar ? "التالية" : "NEXT"; }
     String jumuahLabel() { return ar ? "صلاة الجمعة" : "JUMU'AH"; }
     String jumuah() { return ar ? "الجمعة" : "Jumu'ah"; }
+    // Home while the TV's clock can't be right (Clock).
+    String clockWrongTitle() { return ar ? "ساعة التلفاز غير مضبوطة" : "The TV's clock isn't set"; }
+    String clockWrongBody() {
+        return ar ? "لذلك توقفت مواقيت الصلاة والأذان حتى تُضبط. يضبطها التلفاز وحده حين يتصل بالإنترنت، أو تُضبط يدويًا من إعدادات التاريخ والوقت."
+            : "So prayer times and the adhan are paused until it is. The TV sets it by itself once it is online, or set it by hand in Date & time.";
+    }
+    String clockSet() { return ar ? "ضبط التاريخ والوقت" : "Set date & time"; }
     String kahf() { return ar ? "سورة الكهف اليوم" : "Surat Al-Kahf today"; }
+    /** Home's countdown to Ramadan, from 1 Rajab: one and two in words, 3-10 أيام, 11 and up يومًا. */
+    String ramadanIn(int days) {
+        if (!ar) return days == 1 ? "Ramadan tomorrow" : d("Ramadan in " + days + " days");
+        if (days == 1) return "رمضان غدًا";
+        if (days == 2) return "رمضان بعد يومين";
+        return d("رمضان بعد " + days + (days <= 10 ? " أيام" : " يومًا"));
+    }
     String iftarIn() { return ar ? "الإفطار بعد" : "IFTAR IN"; }
     String iftar() { return ar ? "الإفطار" : "Iftar"; }
     String iftarTag() { return ar ? "الإفطار" : "IFTAR"; }
     String suhoorTag() { return ar ? "الإمساك" : "SUHOOR"; }
+    /** A Ramadan day, after its Fajr: the suhoor meant is tomorrow's. */
+    String suhoorTomorrow(String time) { return d(ar ? "سحور الغد حتى " + time : "Tomorrow's suhoor ends " + time); }
     String suhoorEnds(String time) { return d(ar ? "السحور حتى " + time : "Suhoor ends " + time); }
     String comingSoon() { return ar ? "هذه الشاشة قادمة في التحديث التالي" : "This screen comes in the next update"; }
 
     String hintOk(String what) { return "OK  " + what; }
     String hintApps() { return ar ? "◀  التطبيقات" : "▶  Apps"; }
     String hintMore() { return ar ? "▼  المزيد" : "▼  More"; }
-    String hintFavs() { return ar ? "▲  المفضلة" : "▲  Favourites"; }
+    String hintAllApps() { return ar ? "▼  كل التطبيقات" : "▼  All apps"; }
+    String hintFavs() { return ar ? "▲  المفضلة" : us("▲  Favourites"); }
     String open(String app) { return ar ? "فتح " + app : "Open " + app; }
     String network() { return ar ? "إعدادات الشبكة" : "Network settings"; }
 
@@ -128,7 +187,7 @@ final class Text {
     }
     /**
      * The hadith on the fast's virtue, checked word for word in the Shamela library (Humaidi's al-Jam' bayna
-     * al-Sahihayn, Sunan al-Tirmidhi), and its source; English gives the meaning. Null for Monday and Thursday.
+     * al-Sahihayn, Sahih Muslim, Sunan al-Tirmidhi), and its source; English gives the meaning.
      */
     String fastVirtue(int kind) {
         switch (kind) {
@@ -144,12 +203,17 @@ final class Text {
                 : "“Fasting the day of Ashura, I hope from Allah, expiates the year before it.”";
             case Fasts.SHAWWAL: return ar ? "«من صام رمضان ثم أتبعه ستا من شوال، كان كصيام الدهر»"
                 : "“Whoever fasts Ramadan and follows it with six of Shawwal, it is as fasting the whole year.”";
+            case Fasts.MONDAY: return ar ? "«ذاك يوم ولدت فيه، ويوم بعثت، أو أنزل علي فيه»"
+                : "“That is a day on which I was born, and a day on which I was sent, or revelation came to me.”";
+            case Fasts.THURSDAY: return ar ? "«تعرض الأعمال يوم الاثنين والخميس، فأحب أن يعرض عملي وأنا صائم»"
+                : "“Deeds are presented on Monday and Thursday, and I love that my deeds be presented while I am fasting.”";
             default: return null;
         }
     }
     String fastSource(int kind) {
         switch (kind) {
-            case Fasts.WHITE_DAYS: return ar ? "رواه الترمذي" : "al-Tirmidhi";
+            case Fasts.WHITE_DAYS:
+            case Fasts.THURSDAY: return ar ? "رواه الترمذي" : "al-Tirmidhi";
             case Fasts.DHUL_HIJJAH: return ar ? "رواه البخاري" : "al-Bukhari";
             default: return ar ? "رواه مسلم" : "Muslim";
         }
@@ -160,7 +224,9 @@ final class Text {
     }
     /**
      * Home's chip and the screensaver's line: which fast, and which day of it, with its weekday while it is
-     * tomorrow ("غدًا الاثنين: ثاني الأيام البيض"), or "today" from midnight until its Fajr.
+     * tomorrow ("غدًا الاثنين: ثاني الأيام البيض"), or "today" from midnight until its Fajr. An empty weekday leaves
+     * it out: after Maghrib the date beside it already carries that weekday, and "Thursday … tomorrow, Thu" reads as
+     * a contradiction.
      */
     String fastHome(int kind, int hijriDay, String weekday, boolean tomorrow) {
         String name;
@@ -170,7 +236,7 @@ final class Text {
                     : hijriDay == 14 ? (ar ? "ثاني الأيام البيض" : "Second White Day")
                     : (ar ? "آخر الأيام البيض" : "Last White Day");
                 break;
-            case Fasts.DHUL_HIJJAH: name = d(ar ? "صيام " + hijriDay + " ذي الحجة" : hijriDay + " Dhul-Hijjah"); break;
+            case Fasts.DHUL_HIJJAH: name = d(ar ? "صيام " + hijriDay + " ذي الحجة" : hijriDay + " Dhul-Hijjah fast"); break;
             case Fasts.ARAFAH: name = ar ? "يوم عرفة" : "Arafah fast"; break;
             case Fasts.TASUA: name = ar ? "يوم تاسوعاء" : "Tasu'a fast"; break;
             case Fasts.ASHURA: name = ar ? "يوم عاشوراء" : "Ashura fast"; break;
@@ -179,7 +245,7 @@ final class Text {
             default: name = ar ? "صيام الخميس" : "Thursday's fast";
         }
         // Monday's and Thursday's own fast: the weekday is already its name.
-        boolean weekly = kind == Fasts.MONDAY || kind == Fasts.THURSDAY;
+        boolean weekly = kind == Fasts.MONDAY || kind == Fasts.THURSDAY || weekday.isEmpty();
         if (ar) return (tomorrow ? (weekly ? "غدًا: " : "غدًا " + weekday + ": ") : "اليوم: ") + name;
         // English abbreviates the weekday, so the banner's title fits one line.
         String wd = weekday.length() > 3 ? weekday.substring(0, 3) : weekday;
@@ -253,8 +319,8 @@ final class Text {
     String[] afterAdhanChoices() { return ar ? new String[] {"تُستأنف", "تبقى متوقفة"} : new String[] {"Resumes", "Stays off"}; }
     String radioDarkRow() { return ar ? "إطفاء الشاشة أثناء الاستماع" : "Screen off while listening"; }
     String radioDarkHelp() {
-        return d(ar ? "توفير الكهرباء: تنطفئ الشاشة وتستمر الإذاعة · أي زر يعيدها"
-                    : "Saves power: the screen goes dark, the radio keeps playing · any key brings it back");
+        return d(ar ? "تستمر الإذاعة · أي زر يعيد الشاشة"
+                    : "The radio plays on · any key wakes it");
     }
     String[] radioDarkChoices() {
         return ar ? new String[] {"مع شاشة التوقف", "بعدها بـ 15 د", "أبدًا"} : new String[] {"With screensaver", "15 min later", "Never"};
@@ -291,22 +357,27 @@ final class Text {
     String fajrVoiceHelp() { return ar ? "يُفضَّل أذان فيه «الصلاة خير من النوم»" : "Best with “prayer is better than sleep”"; }
 
     // All apps (design/AllApps.dc.html)
+    /** The same on Home's tile, which is narrow. */
+    String allShort() { return allTitle(); }
     String allTitle() { return ar ? "كل التطبيقات" : "All apps"; }
     String back() { return ar ? "رجوع" : "Back"; }
     /** "Asr in", followed by the countdown. */
     String chip(String prayer) { return ar ? prayer + " بعد" : prayer + " in"; }
     String favNote(int position) {
-        String[] ord = {"الأول", "الثاني", "الثالث", "الرابع"};
-        return ar ? "في المفضلة · " + ord[position - 1] : d("In favourites · position " + position);
+        String[] ord = {"الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"};
+        return ar ? "في المفضلة · " + ord[position - 1] : d(us("In favourites · position " + position));
     }
-    String notFav() { return ar ? "اضغط مطولًا على OK لوضعه في المفضلة" : "Hold OK to put it in favourites"; }
+    String notFav() { return ar ? "اضغط مطولًا على OK لوضعه في المفضلة" : us("Hold OK to put it in favourites"); }
     String hintOpen() { return ar ? "OK  فتح" : "OK  Open"; }
-    String hintHold() { return ar ? "اضغط مطولًا  ترتيب المفضلة" : "Hold OK  Arrange favourites"; }
-    String moveEarlier() { return ar ? "تقديمه في المفضلة" : "Move earlier in favourites"; }
-    String moveLater() { return ar ? "تأخيره في المفضلة" : "Move later in favourites"; }
-    String putInPlaceOf(String app) { return ar ? "ضعه في المفضلة مكان " + app : "Put in favourites instead of " + app; }
+    String hintHold() { return ar ? "اضغط OK مطولًا  ترتيب المفضلة أو الحذف" : "Hold OK  Arrange or uninstall"; }
+    String moveEarlier() { return ar ? "تقديمه في المفضلة" : us("Move earlier in favourites"); }
+    String moveLater() { return ar ? "تأخيره في المفضلة" : us("Move later in favourites"); }
+    String putInPlaceOf(String app) { return ar ? "ضعه في المفضلة مكان " + app : us("Put in favourites instead of " + app); }
+    String addFav() { return ar ? "أضفه إلى المفضلة" : us("Add to favourites"); }
+    String removeFav() { return ar ? "أزله من المفضلة" : us("Remove from favourites"); }
+    String uninstall() { return ar ? "إلغاء تثبيت التطبيق" : "Uninstall"; }
     String cancel() { return ar ? "إلغاء" : "Cancel"; }
-    String favourite() { return ar ? "مفضل" : "Favourite"; }
+    String favourite() { return ar ? "مفضل" : us("Favourite"); }
 
     // Prayer day (design/PrayerDay.dc.html)
     String dayTitle() { return ar ? "مواقيت اليوم" : "Today's prayers"; }
@@ -335,24 +406,30 @@ final class Text {
 
     /**
      * "Fajr angle 19.5° · Isha 17.5°", or Isha as minutes after Maghrib where the method fixes it that way, and
-     * the minutes a method adds to Dhuhr, Asr and Maghrib where it does.
+     * the minutes a method adds to Dhuhr, Asr and Maghrib, naming only the ones it changes.
      */
     String methodAngles(Method m) {
         CalculationParameters p = m.parameters();
-        String fajr = (ar ? "زاوية الفجر " : "Fajr angle ") + trim(p.fajrAngle) + "°";
+        String fajr = (ar ? "زاوية الفجر " : "Fajr angle ") + deg(p.fajrAngle);
         String isha = p.ishaInterval > 0
             ? (ar ? "العشاء بعد المغرب بـ " + p.ishaInterval + " دقيقة" : "Isha " + p.ishaInterval + " min after Maghrib")
                 // PrayerDay makes Umm al-Qura's 120 in Ramadan.
                 + (m == Method.UMM_AL_QURA ? (ar ? " (120 في رمضان)" : " (120 in Ramadan)") : "")
-            : (ar ? "العشاء " : "Isha ") + trim(p.ishaAngle) + "°";
-        int plus = m.dayAdjustment();
-        String extra = m == Method.MOROCCO_HABOUS
-            ? ar ? " · الظهر +5 دقائق · أفق كل مدينة" : " · Dhuhr +5 min · each city's horizon"
-            : plus == 0 ? ""
-            : ar ? " · +" + plus + (plus == 1 ? " دقيقة" : plus == 2 ? " دقيقتان" : plus <= 10 ? " دقائق" : " دقيقة") + " للظهر والعصر والمغرب"
+            : (ar ? "العشاء " : "Isha ") + deg(p.ishaAngle);
+        int[] add = m.dayAdjustments();
+        int plus = add[0];
+        String extra = "";
+        if (plus == 0 || plus != add[1] || plus != add[2]) {
+            String[] names = prayerNames();
+            for (int i = 0; i < 3; i++) if (add[i] != 0) extra += " · " + names[PrayerDay.DHUHR + i] + " " + ltr("+" + add[i]) + (ar ? " د" : " min");
+        } else extra = ar ? " · " + ltr("+" + plus) + (plus == 1 ? " دقيقة" : plus == 2 ? " دقيقتان" : plus <= 10 ? " دقائق" : " دقيقة") + " للظهر والعصر والمغرب"
                  : " · Dhuhr, Asr and Maghrib +" + plus + " min";
         return d(fajr + " · " + isha + extra);
     }
+
+    /** Kept left to right inside an Arabic line, where a sign or a ° would otherwise change sides ("°135", "5+"). */
+    static String ltr(String s) { return "\u2066" + s + "\u2069"; }
+    static String deg(double v) { return ltr(trim(v) + "°"); }
 
     private static String trim(double v) {
         return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(v);
@@ -381,7 +458,12 @@ final class Text {
         return (ar ? "أفنون " : "Afnon ") + version(version);
     }
     /** A version number in the chosen digits, with the Arabic decimal mark beside Eastern digits. */
-    String version(String v) { return eastern ? d(v).replace('.', '٫') : v; }
+    /** A version as shown: "0.9.0.2", and a dev build "0.9.0.2 تجريبي 3" / "0.9.0.2 dev 3". */
+    String version(String v) {
+        int i = v == null ? -1 : v.indexOf("-dev.");
+        String core = i < 0 ? v : v.substring(0, i), out = eastern ? d(core).replace('.', '٫') : core;
+        return i < 0 ? out : out + (ar ? " تجريبي " : " dev ") + d(v.substring(i + 5));
+    }
     /**
      * Settings → What's new, newest release first: each group is a version (its heading, newsVersion), then a few
      * short lines, the same lines in the same order in both languages. Each line goes through d(), so its numbers
@@ -389,6 +471,8 @@ final class Text {
      */
     String[][] news() {
         if (ar) return new String[][] {
+            {"0.10",
+                "كل التطبيقات: اضغط مطولًا على تطبيق ثبّته واختر إلغاء التثبيت"},
             {"0.8.2",
                 "قائمة مصادر الإدخال تبدأ بقنوات التلفاز (الريسيفر المدمج)، ولم يعد فيها مصدر AV"},
             {"0.8.1",
@@ -429,6 +513,8 @@ final class Text {
                 "مرجع الآية «النساء 103» بالأرقام المختارة"},
         };
         return new String[][] {
+            {"0.10",
+                "All apps: hold OK on an app you installed and choose Uninstall"},
             {"0.8.2",
                 "The Inputs list starts with TV channels (the built-in receiver), and AV is no longer in it"},
             {"0.8.1",
@@ -481,7 +567,7 @@ final class Text {
     String locationHelp(double lat, double lng) {
         String ns = lat >= 0 ? (ar ? "ش" : "N") : (ar ? "ج" : "S");
         String ew = lng >= 0 ? (ar ? "ق" : "E") : (ar ? "غ" : "W");
-        return d(String.format(java.util.Locale.US, "%.2f° %s · %.2f° %s", Math.abs(lat), ns, Math.abs(lng), ew)
+        return d(ltr(String.format(java.util.Locale.US, "%.2f°", Math.abs(lat))) + " " + ns + " · " + ltr(String.format(java.util.Locale.US, "%.2f°", Math.abs(lng))) + " " + ew
             + (ar ? " · يُختار من القائمة" : " · chosen from the list"));
     }
     String place(String city, String country) { return city + (ar ? "، " : ", ") + country; }
@@ -514,28 +600,93 @@ final class Text {
     }
     String adhanRow() { return ar ? "الأذان" : "Adhan"; }
     String adhanHelp() { return ar ? "يُشغَّل عند دخول الوقت · يمكن إيقافه لكل صلاة" : "Plays when the time begins · can be muted per prayer"; }
+    // Settings → Display & language: the text size for where the viewer sits (Ui.suggestedText).
+    String screenSizeRow() { return ar ? "حجم الشاشة" : "Screen size"; }
+    String screenSizeHelp() { return ar ? "قطرها بالبوصة، كما على علبة التلفاز" : "Its diagonal in inches, as on the TV's box"; }
+    /** What the TV reports (Ui.detectedInches): in words in Arabic, where a ″ after the number would jump sides. */
+    String screenSizeDetected(int inches) {
+        return ar ? d("يقول التلفاز إن قطره " + inches + " بوصة، ويمكن تغييره") : "The TV says it is " + inches + "″; change it if not";
+    }
+    /** A screen size choice: 43″; the last one means that size and larger. */
+    String inches(int n, boolean andUp) { return "⁦" + d(n + "″" + (andUp ? "+" : "")) + "⁩"; }
+    String distanceRow() { return ar ? "بُعد مكان الجلوس" : "Seat distance"; }
+    String distanceHelp() { return ar ? "من الشاشة، تقريبًا" : "From the screen, roughly"; }
+    /** A distance choice: 3 م / 3 m; the last one means that far and farther. */
+    String meters(int n, boolean andUp) {
+        if (ar) return d(n + " م") + (andUp ? " فأكثر" : "");
+        return n + (andUp ? "+" : "") + " m";
+    }
+    String textSizeRow() { return ar ? "حجم الخط" : "Text size"; }
+    String sizeRow() { return ar ? "حجم الشاشة والخط" : "Screen and text size"; }
+    String sizeHelp() { return ar ? "حجم الخط يُقترح من حجم الشاشة وبُعد مكان الجلوس" : "Text size is suggested from the screen and how far you sit"; }
+    String homePreview() { return ar ? "معاينة الرئيسية" : "Home preview"; }
+    String[] textSizes() { return ar ? new String[] {"عادي", "كبير", "الأكبر"} : new String[] {"Normal", "Large", "Largest"}; }
+    String textSizeHelp(String suggested) {
+        return ar ? "المقترح لهذه الشاشة والمسافة: " + suggested : "Suggested for this screen and distance: " + suggested;
+    }
     String language() { return ar ? "اللغة" : "Language"; }
     String languageHelp() { return ar ? "«التلفاز» يتبع لغة التلفاز" : "“TV” follows the TV's language"; }
-    String[] languages() { return new String[] {ar ? "التلفاز" : "TV", "العربية", "English"}; }
+    String[] languages() { return new String[] {ar ? "التلفاز" : "TV", "العربية", "English", "Indonesia"}; }
     String digits() { return ar ? "الأرقام" : "Digits"; }
     String clockRow() { return ar ? "الساعة" : "Clock"; }
     String clockHelp() { return ar ? "«التلفاز» يتبع إعداد الوقت في التلفاز" : "“TV” follows the TV's time setting"; }
     String[] clocks() { return ar ? new String[] {"التلفاز", "12 س", "24 س"} : new String[] {"TV", "12 h", "24 h"}; }
+    // Colour schemes: Settings → Display → Colours. themes() names Tokens.THEMES, in the same order.
+    String themeRow() { return ar ? "الألوان" : us("Colours"); }
+    String themeHelp() { return ar ? "للوضع الليلي ألوانه الخاصة" : us("Night mode keeps its own colours"); }
+    String[] themes() {
+        return ar ? new String[] {"لازوردي", "زمردي", "زمردي داكن", "فيروزي", "عنابي", "برقوقي", "أسود الكسوة"}
+            : new String[] {"Lapis", "Emerald", "Deep emerald", "Turquoise", "Burgundy", "Plum", "Kiswa black"};
+    }
     // Night mode: Settings → Display, and the moon button beside Home's Settings.
     String nightRow() { return ar ? "الوضع الليلي" : "Night mode"; }
-    String nightHelp() { return ar ? "ألوان أهدأ وأخفت للمشاهدة ليلًا" : "Calmer, dimmer colours for watching at night"; }
+    String nightHelp() { return ar ? "ألوان أهدأ وأخفت للمشاهدة ليلًا" : us("Calmer, dimmer colours for watching at night"); }
     String homeOnWakeRow() { return ar ? "افتح أفنون عند تشغيل التلفاز" : "Open Afnon when the TV turns on"; }
     String homeOnWakeHelp() {
         return ar ? "بدل آخر تطبيق كان مفتوحًا، تظهر الصلاة القادمة أولًا" : "Instead of the last app, the next prayer comes first";
     }
-    String nightOn() { return ar ? "تشغيل الوضع الليلي" : "Night mode on"; }
-    String nightOff() { return ar ? "إيقاف الوضع الليلي" : "Night mode off"; }
+    String nightOn() { return ar ? "تشغيل الوضع الليلي" : "Turn on night mode"; }
+    String nightOff() { return ar ? "إيقاف الوضع الليلي" : "Turn off night mode"; }
+    // Settings → Display → Screensaver, and its verses (Mushaf).
+    String saverRow() { return ar ? "شاشة التوقف" : "Screensaver"; }
+    /** In Prefs.SAVER_* order. */
+    String[] savers() {
+        return ar ? new String[] {"الصلاة القادمة", "آيات القرآن بترتيب المصحف", "آيات القرآن بترتيب النزول",
+            "آية اليوم"}
+            : new String[] {"Next prayer", "Quran, first surah to last", "Quran, in order of revelation",
+                "Verse of the day"};
+    }
+    String saverPrayerHelp() { return ar ? "الوقت والتاريخ والصلاة القادمة" : "The time, the date and the next prayer"; }
+    /** Where the verses carry on from. */
+    String saverVerseHelp(int surah, int ayah) { return ar ? "يتابع من " + verseRef(surah, ayah) : "Carries on from " + verseRef(surah, ayah); }
+    String saverDayHelp() { return ar ? "آية واحدة طوال اليوم، والتي تليها غدًا" : "The same verse all day, the next one tomorrow"; }
+    /** The verses' second list: carry on, or start from a surah. */
+    String saverStart() { return ar ? "البدء من" : "Start from"; }
+    String saverResume(int surah, int ayah) { return ar ? "المتابعة من " + verseRef(surah, ayah) : "Carry on from " + verseRef(surah, ayah); }
+    String surahChoice(int surah) { return d(surah + ". " + (ar ? Mushaf.SURAH_AR : Mushaf.SURAH_EN)[surah - 1]); }
+    String saverTimeRow() { return ar ? "الوقت والصلاة القادمة تحت الآية" : "Time and next prayer under the verse"; }
+    String saverTimeHelp() { return ar ? "عند الإيقاف تظهر الآية وحدها" : "Off: the verse alone"; }
+    /** A verse's reference, as the arch's (ref): "Al-Baqarah 2:255", «البقرة ٢٥٥». */
+    String verseRef(int surah, int ayah) {
+        return d(ar ? Mushaf.SURAH_AR[surah - 1] + " " + ayah : Mushaf.SURAH_EN[surah - 1] + " " + surah + ":" + ayah);
+    }
+    String favIconsRow() { return ar ? "المفضلة أيقونات فقط" : us("Favourites as icons only"); }
+    String favIconsHelp() { return ar ? "اسم التطبيق في التلميح أسفل الشاشة" : "The app's name shows in the hints below"; }
     String networkRow() { return ar ? "إعدادات الشبكة في التلفاز" : "TV network settings"; }
     String networkHelp() { return ar ? "واي فاي وإيثرنت" : "Wi-Fi and Ethernet"; }
     String deviceRow() { return ar ? "إعدادات التلفاز" : "TV settings"; }
     String deviceHelp() { return ar ? "الصورة والصوت والتطبيقات والنظام" : "Picture, sound, apps and system"; }
-    // Settings → Device → Afnon updates (Updates): Afnon contacts GitHub only when OK is pressed there.
+    // Settings → Device → Afnon updates (Updates): one check a day, and OK there; nothing installs without OK.
     String updateRow() { return ar ? "تحديث أفنون" : "Afnon updates"; }
+    String channelRow() { return ar ? "قناة التحديث" : "Update channel"; }
+    String[] channels() { return ar ? new String[] {"ثابتة", "تجريبية"} : new String[] {"Stable", "Dev"}; }
+    String channelHelp(boolean dev, String current) {
+        if (dev) return ar ? "نسخ الاختبار أيضًا، قبل صدورها للجميع" : "Test builds too, before everyone gets them";
+        // Back on stable with a dev build: Android won't go to a lower version, so it waits for the release.
+        if (current != null && current.contains("-dev.")) return ar ? "هذه نسخة تجريبية؛ يحل محلها الإصدار الثابت التالي"
+            : "This is a test build; the next stable release replaces it";
+        return ar ? "الإصدارات المكتملة فقط" : "Finished releases only";
+    }
     /** The daily check's banner and Home's chip and card: a newer release, installed only on OK. */
     String updateOffer(String latest) { return ar ? "الإصدار " + version(latest) + " متاح" : "Version " + version(latest) + " is out"; }
     String updateWhere() { return ar ? "من زر التحديث في الرئيسية أو من الإعدادات" : "From Home's update button, or Settings"; }
@@ -557,8 +708,8 @@ final class Text {
                 if (failure == Updates.OFFLINE) return ar ? "تعذّر الوصول إلى GitHub، تحقّق من الإنترنت" : "Couldn't reach GitHub; check the internet";
                 if (failure == Updates.DOWNLOAD) return ar ? "انقطع التنزيل" : "The download stopped";
                 return ar ? "رفض التلفاز تثبيت التحديث" : "The TV refused the update";
-            default: return ar ? "الإصدار " + now + sep() + "يتصل بـ GitHub فقط عند الضغط على OK"
-                : "Version " + now + sep() + "contacts GitHub only when you press OK";
+            default: return ar ? "الإصدار " + now + sep() + "يتحقق مرة يوميًا، ولا يُثبَّت شيء دون OK"
+                : "Version " + now + sep() + "checks once a day, installs only on OK";
         }
     }
     String updateValue(int state, int percent, String latest) {
@@ -617,7 +768,7 @@ final class Text {
     }
 
     /** "North-west · 320°". */
-    String bearingLabel(int degrees) { return d(octant(degrees) + " · " + degrees + "°"); }
+    String bearingLabel(int degrees) { return d(octant(degrees) + " · " + deg(degrees)); }
 
     String facingLine(int facing) { return (ar ? "تجلس مواجهًا: " : "You face: ") + bearingLabel(facing); }
     String tvMarker() { return ar ? "التلفاز ▲" : "▲ TV"; }
@@ -627,7 +778,7 @@ final class Text {
         return ar ? "قف مواجهًا للتلفاز، وافتح تطبيق البوصلة في هاتفك وأمسكه مستويًا أمامك، ثم اضبط الرقم هنا على ما تقرؤه. يكفي ذلك مرة واحدة ما دام التلفاز في مكانه."
                   : "Stand facing the TV, open the compass app on your phone and hold it flat in front of you, then set the number here to what it reads. Once is enough while the TV stays where it is.";
     }
-    String roomKeys() { return ar ? "◀ ▶  ٥°     ▲ ▼  ٤٥°     OK  حفظ     رجوع  إلغاء" : "◀ ▶  5°     ▲ ▼  45°     OK  Save     Back  Cancel"; }
+    String roomKeys() { return ar ? d("◀ ▶  \u20665°\u2069     ▲ ▼  \u206645°\u2069     OK  حفظ     رجوع  إلغاء") : "◀ ▶  5°     ▲ ▼  45°     OK  Save     Back  Cancel"; }
     String hintQibla() { return ar ? "◀  القبلة" : "▶  Qibla"; }
     String hintTimes() { return ar ? "▶  المواقيت" : "◀  Times"; }
 
@@ -650,4 +801,123 @@ final class Text {
     }
 
     String hijriSuffix() { return ar ? " هـ" : " AH"; }
+
+    // ---------------------------------------------------------------- The day in detail (DayTimesActivity)
+
+    /** Arabic and English for the day-in-detail screen, by key. */
+    private static final java.util.Map<String, String[]> DAY = new java.util.HashMap<>();
+    static {
+        String[][] rows = {
+            {"title", "تفاصيل اليوم", "The day in detail"},
+            {"open", "تفاصيل اليوم", "Day in detail"},
+            // Windows: name, then why
+            {"fajr", "وقت الفجر", "Fajr time"},
+            {"fajr.why", "من طلوع الفجر الصادق حتى الشروق", "From true dawn until sunrise"},
+            {"afterFajr", "نهي بعد صلاة الفجر", "Forbidden after Fajr prayer"},
+            {"afterFajr.why", "لا نافلة بعد أن تصلّي الفجر حتى تطلع الشمس", "No voluntary prayer after Fajr until sunrise"},
+            {"sunrise", "نهي عند الشروق", "Forbidden at sunrise"},
+            {"sunrise.why", "حين تطلع الشمس حتى ترتفع قيد رمح · ≈ ربع ساعة، تقدير ابن عثيمين", "From sunrise until the sun is a spear's length up · ≈ 15 min, Ibn Uthaymeen's estimate"},
+            {"duha", "الضحى", "Duha"},
+            {"duha.why", "لا فريضة، والنافلة جائزة", "No obligatory prayer; voluntary prayer is allowed"},
+            {"zenith", "نهي عند الزوال", "Forbidden at the zenith"},
+            {"zenith.why", "حين يقوم قائم الظهيرة حتى تميل الشمس · ≈ عشر دقائق، تقدير ابن عثيمين", "While the sun stands at its height, until it turns · ≈ 10 min, Ibn Uthaymeen's estimate"},
+            {"dhuhr", "وقت الظهر", "Dhuhr time"},
+            {"dhuhr.why", "من الزوال حتى دخول العصر", "From noon until Asr begins"},
+            {"asr", "العصر · وقت الاختيار", "Asr · chosen time"},
+            {"asr.why", "صلِّها قبل أن تصفرّ الشمس", "Pray it before the sun turns yellow"},
+            {"afterAsr", "نهي بعد صلاة العصر", "Forbidden after Asr prayer"},
+            {"afterAsr.why", "لا نافلة بعد أن تصلّي العصر حتى تغرب الشمس", "No voluntary prayer after Asr until sunset"},
+            {"yellow", "العصر · وقت الاضطرار", "Asr · necessity time"},
+            {"yellow.why", "وقت نهي، ولا تؤخَّر العصر إليه إلا لعذر · يبدأ حين يبقى قدر رمح، ≈ ربع ساعة", "A forbidden time: delay Asr to it only with an excuse · it starts a spear's length before sunset, ≈ 15 min"},
+            {"maghrib", "وقت المغرب", "Maghrib time"},
+            {"maghrib.why", "من الغروب حتى مغيب الشفق", "From sunset until the twilight is gone"},
+            {"isha", "العشاء · وقت الاختيار", "Isha · chosen time"},
+            {"isha.why", "حتى نصف الليل", "Until the middle of the night"},
+            {"ishaNeed", "العشاء · وقت الاضطرار", "Isha · necessity time"},
+            {"ishaNeed.why", "من نصف الليل حتى الفجر، لا تؤخَّر إليه إلا لعذر", "Midnight to Fajr: only with an excuse"},
+            // Evidence: the hadith behind each window, word for word (checked in Shamela), and its source
+            {"q.fajr", "وَوَقْتُ صَلَاةِ الصُّبْحِ مِنْ طُلُوعِ الْفَجْرِ. مَا لَمْ تَطْلُعِ الشَّمْسُ", "وَوَقْتُ صَلَاةِ الصُّبْحِ مِنْ طُلُوعِ الْفَجْرِ. مَا لَمْ تَطْلُعِ الشَّمْسُ"},
+            {"src.fajr", "مسلم 612", "Muslim 612"},
+            {"q.afterFajr", "لَا صَلَاةَ بَعْدَ الصُّبْحِ حَتَّى تَرْتَفِعَ الشَّمْسُ", "لَا صَلَاةَ بَعْدَ الصُّبْحِ حَتَّى تَرْتَفِعَ الشَّمْسُ"},
+            {"src.afterFajr", "البخاري 586", "al-Bukhari 586"},
+            {"q.sunrise", "حِينَ تَطْلُعُ الشَّمْسُ بَازِغَةً حَتَّى تَرْتَفِعَ", "حِينَ تَطْلُعُ الشَّمْسُ بَازِغَةً حَتَّى تَرْتَفِعَ"},
+            {"src.sunrise", "مسلم 831", "Muslim 831"},
+            {"q.duha", "ثُمَّ صَلِّ. فَإِنَّ الصَّلَاةَ مَشْهُودَةٌ مَحْضُورَةٌ. حَتَّى يَسْتَقِلَّ الظِّلُّ بِالرُّمْحِ", "ثُمَّ صَلِّ. فَإِنَّ الصَّلَاةَ مَشْهُودَةٌ مَحْضُورَةٌ. حَتَّى يَسْتَقِلَّ الظِّلُّ بِالرُّمْحِ"},
+            {"src.duha", "مسلم 832", "Muslim 832"},
+            {"q.zenith", "وَحِينَ يَقُومُ قَائِمُ الظَّهِيرَةِ حَتَّى تَمِيلَ الشَّمْسُ", "وَحِينَ يَقُومُ قَائِمُ الظَّهِيرَةِ حَتَّى تَمِيلَ الشَّمْسُ"},
+            {"src.zenith", "مسلم 831", "Muslim 831"},
+            {"q.dhuhr", "وَقْتُ الظُّهْرِ إِذَا زَالَتِ الشَّمْسُ", "وَقْتُ الظُّهْرِ إِذَا زَالَتِ الشَّمْسُ"},
+            {"src.dhuhr", "مسلم 612", "Muslim 612"},
+            {"q.asr", "وَوَقْتُ الْعَصْرِ مَا لَمْ تَصْفَرَّ الشَّمْسُ", "وَوَقْتُ الْعَصْرِ مَا لَمْ تَصْفَرَّ الشَّمْسُ"},
+            {"src.asr", "مسلم 612", "Muslim 612"},
+            {"q.afterAsr", "وَلَا صَلَاةَ بَعْدَ الْعَصْرِ حَتَّى تَغِيبَ الشَّمْسُ", "وَلَا صَلَاةَ بَعْدَ الْعَصْرِ حَتَّى تَغِيبَ الشَّمْسُ"},
+            {"src.afterAsr", "البخاري 586", "al-Bukhari 586"},
+            {"q.yellow", "وَحِينَ تَضَيَّفُ الشَّمْسُ للغروب حتى تغرب", "وَحِينَ تَضَيَّفُ الشَّمْسُ للغروب حتى تغرب"},
+            {"src.yellow", "مسلم 831", "Muslim 831"},
+            {"q.maghrib", "وَوَقْتُ صَلَاةِ الْمَغْرِبِ مَا لَمْ يَغِبْ الشَّفَقُ", "وَوَقْتُ صَلَاةِ الْمَغْرِبِ مَا لَمْ يَغِبْ الشَّفَقُ"},
+            {"src.maghrib", "مسلم 612", "Muslim 612"},
+            {"q.isha", "وَوَقْتُ صَلَاةِ الْعِشَاءِ إِلَى نِصْفِ اللَّيْلِ الأَوْسَطِ", "وَوَقْتُ صَلَاةِ الْعِشَاءِ إِلَى نِصْفِ اللَّيْلِ الأَوْسَطِ"},
+            {"src.isha", "مسلم 612", "Muslim 612"},
+            {"q.ishaNeed", "إِنَّمَا التَّفْرِيطُ عَلَى مَنْ لَمْ يُصَلِّ الصَّلَاةَ حَتَّى يَجِيءَ وَقْتُ الصَّلَاةِ الأُخْرَى", "إِنَّمَا التَّفْرِيطُ عَلَى مَنْ لَمْ يُصَلِّ الصَّلَاةَ حَتَّى يَجِيءَ وَقْتُ الصَّلَاةِ الأُخْرَى"},
+            {"src.ishaNeed", "مسلم 681", "Muslim 681"},
+            {"q.lastThird", "حِينَ يَبْقَى ثُلُثُ اللَّيْلِ الْآخِرُ، يَقُولُ: مَنْ يَدْعُونِي فَأَسْتَجِيبَ لَهُ", "حِينَ يَبْقَى ثُلُثُ اللَّيْلِ الْآخِرُ، يَقُولُ: مَنْ يَدْعُونِي فَأَسْتَجِيبَ لَهُ"},
+            {"src.lastThird", "البخاري 1145", "al-Bukhari 1145"},
+            // Short names inside the band
+            {"s.duha", "الضحى · نافلة", "Duha"},
+            {"s.dhuhr", "الظهر", "Dhuhr"},
+            {"s.asr", "اختيار", "Chosen"},
+            {"s.maghrib", "المغرب", "Maghrib"},
+            {"s.isha", "العشاء · اختيار", "Isha · chosen"},
+            {"s.ishaNeed", "اضطرار", "Necessity"},
+            {"s.fajr", "الفجر", "Fajr"},
+            // Marks and callouts
+            {"half", "نصف الليل", "Midnight"},
+            {"lastThird", "الثلث الآخر", "Last third"},
+            {"lastThird.row", "الثلث الآخر من الليل", "Last third of the night"},
+            {"lastThird.why", "وقت قيام الليل", "The time for night prayer"},
+            {"c.sunrise", "نهي · الشروق", "Sunrise"},
+            {"c.zenith", "نهي · الزوال", "Zenith"},
+            {"c.yellow", "نهي · الاصفرار", "Yellowing"},
+            {"sunUp", "ارتفاع الشمس", "Sun up"},
+            {"yellowing", "الاصفرار", "Yellowing"},
+            {"zenithMark", "الزوال", "Zenith"},
+            {"pageDuha", "الشروق والضحى", "Sunrise & Duha"},
+            {"chosen", "وقت الاختيار", "Chosen time"},
+            {"need", "وقت الاضطرار", "Necessity time"},
+            {"needForbidden", "وقت الاضطرار · نهي", "Necessity · forbidden"},
+            // Status
+            {"left", "باقٍ %s", "%s left"},
+            {"until", "حتى %s", "until %s"},
+            {"from", "من %s", "from %s"},
+            {"passed", "مضى اليوم", "Passed today"},
+            {"nowAt", "الآن %s", "Now %s"},
+            {"leftUntil", "باقٍ، حتى %s", "left, until %s"},
+            // The forbidden time now or next, in one line
+            {"r.now", "نهي الآن %s، حتى %s", "Forbidden now, %s, until %s"},
+            {"r.next", "لا نهي الآن · التالي %s، %s", "Not forbidden now · next %s, %s"},
+            {"r.afterFajr", "بعد صلاة الفجر", "after Fajr prayer"},
+            {"r.sunrise", "عند الشروق", "at sunrise"},
+            {"r.zenith", "عند الزوال", "at the zenith"},
+            {"r.afterAsr", "بعد صلاة العصر", "after Asr prayer"},
+            {"r.yellow", "عند اصفرار الشمس", "as the sun yellows"},
+            // Looks
+            {"look0", "نصف دائرة", "Half circle"},
+            {"look1", "صلاة بصلاة", "One prayer at a time"},
+            {"look2", "شريط اليوم", "Day band"},
+            {"hintLook", "OK  الشكل التالي: %s", "OK  Next look: %s"},
+            {"hintMoveLR", "◀ ▶  التنقّل", "◀ ▶  Move"},
+            {"hintPrayer", "◀ ▶  الصلاة السابقة والتالية", "◀ ▶  Previous and next prayer"},
+            {"hintBack", "رجوع  مواقيت اليوم", "Back  Today's prayers"},
+            {"hintNow", "رجوع  الآن", "Back  Now"},
+            {"hintDetails", "تفاصيل اليوم: أوقات النهي والاختيار", "Day in detail: forbidden and chosen times"},
+        };
+        for (String[] r : rows) DAY.put(r[0], new String[] {r[1], r[2]});
+    }
+
+    /** A day-in-detail string; %s is filled with {@code arg}, in this screen's digits. */
+    String day(String key, String... arg) {
+        String[] v = DAY.get(key);
+        String s = v == null ? key : v[ar ? 0 : 1];
+        return d(arg.length > 0 ? String.format(java.util.Locale.US, s, (Object[]) arg) : s);
+    }
 }

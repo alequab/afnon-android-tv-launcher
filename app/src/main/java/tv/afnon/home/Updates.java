@@ -28,6 +28,11 @@ import java.net.URL;
  *
  * <p>One check or download at a time, on a plain thread; the state is kept here so Settings shows it again when it
  * comes back. Installing replaces the app, which ends this process; the TV then starts the new Home.
+ *
+ * <p>Two channels (Settings → Device → Update channel, pref {@code update_channel}): stable follows releases/latest,
+ * which GitHub keeps for real releases; dev also takes the fork's pre-releases ("v0.9.0.2-dev.3", release-fork.ps1
+ * -Dev), read from the release list, and takes a release over them when it is newer. Back on stable, a dev build
+ * waits for the next release: Android refuses a lower versionCode.
  */
 final class Updates {
     private Updates() {}
@@ -48,6 +53,8 @@ final class Updates {
     /** The latest release's version ("0.9"), once a check found it. */
     private static String latest;
     private static Runnable listener;
+    /** Counts channel changes: a check begun on the other channel sees that its answer no longer counts. */
+    private static volatile int channel;
 
     static int state() { return state; }
     static int failure() { return failure; }
@@ -56,6 +63,18 @@ final class Updates {
 
     /** Settings' redraw while it is in front; null when it isn't. Called on the main thread. */
     static void listen(Runnable r) { listener = r; }
+
+    /** Whether this TV takes dev test builds (pre-releases) too. */
+    static boolean dev(Context c) { return "dev".equals(Prefs.of(c).getString("update_channel", "stable")); }
+
+    /** Changes the channel; the next check, on OK or the next day, reads the other list. */
+    static void setDev(Context c, boolean on) {
+        Prefs.of(c).edit().putString("update_channel", on ? "dev" : "stable").putLong("update_checked", 0)
+            .remove("update_offer").apply();
+        channel++;
+        if (state != DOWNLOADING && state != INSTALLING) state = IDLE;
+        latest = null;
+    }
 
     private static void set(int s) {
         main.post(() -> {
@@ -83,28 +102,59 @@ final class Updates {
 
     private static void check(Context c) {
         state = CHECKING;
+        int asked = channel;
         new Thread(() -> {
-            String tag = latestTag();
-            if (tag == null) {
-                failure = OFFLINE;
-                set(FAILED);
-                return;
+            String[] r = null;
+            if (dev(c)) r = newestRelease();
+            else {
+                String tag = latestTag();
+                if (tag != null) r = new String[] {tag, null};
             }
-            latest = tag.startsWith("v") ? tag.substring(1) : tag;
-            boolean available = newer(latest, current(c));
-            if (available) offer(c, latest, null);
-            set(available ? AVAILABLE : LATEST);
+            String[] found = r;
+            main.post(() -> checked(c, asked, found));
         }, "afnon-update-check").start();
     }
 
-    /** Whether dotted version a ("0.10") is above b ("0.9.1"); unreadable parts count as 0. */
+    static int channel() { return channel; }
+
+    /** A check's answer, on the main thread: {tag, notes or null}, or null if GitHub couldn't be reached. */
+    static void checked(Context c, int asked, String[] r) {
+        // The channel changed meanwhile: setDev has cleared the row, and this answer is from the other list.
+        if (asked != channel) return;
+        if (r == null) {
+            failure = OFFLINE;
+            state = FAILED;
+        } else {
+            latest = r[0].startsWith("v") ? r[0].substring(1) : r[0];
+            boolean available = newer(latest, current(c));
+            if (available) offer(c, latest, r[1]);
+            state = available ? AVAILABLE : LATEST;
+        }
+        if (listener != null) listener.run();
+    }
+
+    /**
+     * Whether version a ("0.10", "0.9.0.2-dev.3") is above b; unreadable parts count as 0. A dev build comes before
+     * the release it leads to: 0.9.0.2-dev.3 is above 0.9.0.2-dev.2 and 0.9.0.1, and below 0.9.0.2.
+     */
     static boolean newer(String a, String b) {
-        String[] x = a.split("\\."), y = b.split("\\.");
+        String[] x = core(a).split("\\."), y = core(b).split("\\.");
         for (int i = 0; i < Math.max(x.length, y.length); i++) {
             int p = i < x.length ? number(x[i]) : 0, q = i < y.length ? number(y[i]) : 0;
             if (p != q) return p > q;
         }
-        return false;
+        return devNumber(a) > devNumber(b);
+    }
+
+    private static String core(String v) {
+        int i = v.indexOf('-');
+        return i < 0 ? v : v.substring(0, i);
+    }
+
+    /** The N of "-dev.N"; a release (no suffix) is above every dev build of it. */
+    static int devNumber(String v) {
+        int i = v.indexOf("-dev.");
+        return i < 0 ? Integer.MAX_VALUE : number(v.substring(i + 5));
     }
 
     private static int number(String s) {
@@ -216,35 +266,80 @@ final class Updates {
         long now = System.currentTimeMillis(), last = Prefs.of(app).getLong("update_checked", 0);
         if (now - last < DAY_MS && now >= last) return;
         Prefs.of(app).edit().putLong("update_checked", now).apply();
+        int asked = channel;
         new Thread(() -> {
-            String[] r = latestRelease();
+            String[] r = dev(app) ? newestRelease() : latestRelease();
             if (r == null) return;
             String v = r[0].startsWith("v") ? r[0].substring(1) : r[0];
-            if (newer(v, current(app))) main.post(() -> offer(app, v, r[1]));
+            if (newer(v, current(app))) main.post(() -> {
+                if (asked == channel) offer(app, v, r[1]);
+            });
         }, "afnon-update-daily").start();
     }
 
     /** {tag, notes} of the latest release, or null if GitHub can't be reached or answers oddly. */
     private static String[] latestRelease() {
+        String body = api("releases/latest");
+        if (body == null) return null;
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection();
+            org.json.JSONObject o = new org.json.JSONObject(body);
+            return new String[] {o.getString("tag_name"), o.optString("body", "")};
+        } catch (org.json.JSONException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The dev channel: {tag, notes} of the newest of the last 20 releases and pre-releases that has this build's
+     * file, or null if GitHub can't be reached. Drafts are skipped.
+     */
+    static String[] newestRelease() {
+        String body = api("releases?per_page=20");
+        return body == null ? null : newestOf(body, ASSET);
+    }
+
+    /** The newest release in GitHub's release list (JSON) that carries {@code asset}; null if none. */
+    static String[] newestOf(String json, String asset) {
+        try {
+            org.json.JSONArray list = new org.json.JSONArray(json);
+            String[] best = null;
+            for (int i = 0; i < list.length(); i++) {
+                org.json.JSONObject o = list.getJSONObject(i);
+                if (o.optBoolean("draft")) continue;
+                org.json.JSONArray files = o.optJSONArray("assets");
+                boolean has = false;
+                for (int k = 0; files != null && k < files.length(); k++) has |= asset.equals(files.getJSONObject(k).optString("name"));
+                if (!has) continue;
+                String tag = o.getString("tag_name"), v = tag.startsWith("v") ? tag.substring(1) : tag;
+                if (best == null || newer(v, best[0].startsWith("v") ? best[0].substring(1) : best[0])) best = new String[] {tag, o.optString("body", "")};
+            }
+            return best;
+        } catch (org.json.JSONException e) {
+            return null;
+        }
+    }
+
+    /** GET api.github.com/repos/REPO/{path}: the body, or null if it can't be reached or doesn't answer 200. */
+    private static String api(String path) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/" + path).openConnection();
             c.setConnectTimeout(15_000);
             c.setReadTimeout(15_000);
             c.setRequestProperty("Accept", "application/vnd.github+json");
             try {
                 if (c.getResponseCode() != 200) return null;
-                StringBuilder b = new StringBuilder();
+                // Bytes first, then UTF-8 once: decoding each chunk would break an Arabic letter cut between two.
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
                 try (InputStream in = c.getInputStream()) {
                     byte[] buf = new byte[16 * 1024];
                     int n;
-                    while ((n = in.read(buf)) > 0 && b.length() < 512 * 1024) b.append(new String(buf, 0, n, java.nio.charset.StandardCharsets.UTF_8));
+                    while ((n = in.read(buf)) > 0 && b.size() < 1024 * 1024) b.write(buf, 0, n);
                 }
-                org.json.JSONObject o = new org.json.JSONObject(b.toString());
-                return new String[] {o.getString("tag_name"), o.optString("body", "")};
+                return new String(b.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
             } finally {
                 c.disconnect();
             }
-        } catch (IOException | org.json.JSONException | RuntimeException e) {
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }
@@ -288,7 +383,10 @@ final class Updates {
         StringBuilder b = new StringBuilder();
         int lines = 0;
         for (String line : part.split("\r?\n")) {
-            String l = line.replaceAll("^[#>*\\-\\s]+", "").replace("**", "").trim();
+            // The Arabic part sits in <div dir="rtl"> (GitHub's rule for release notes): tags and marks aren't words.
+            String l = line.replaceAll("<[^>]*>", "").replaceAll("&(rlm|lrm|nbsp);", "")
+                .replaceAll("[\\u200e\\u200f\\u2066-\\u2069]", "")
+                .replaceAll("^[#>*\\-\\s]+", "").replace("**", "").trim();
             if (l.isEmpty()) continue;
             if (b.length() > 0) b.append('\n');
             b.append(l);

@@ -130,7 +130,7 @@ components:
     padding: "32px 36px"
 ---
 
-<!-- Tokens: afnon-mihrab/tokens.json (night mode: tokens.night.json) is the source; Tokens.java, colors.xml and the
+<!-- Tokens: afnon-mihrab/tokens.json (night mode: tokens.night.json; the colour schemes: tokens.themes.json) is the source; Tokens.java, colors.xml and the
 site's tokens.css are generated from it (cd site && npm run tokens). This file describes them; it never overrides them. -->
 
 # Design System: Afnon
@@ -185,7 +185,12 @@ A narrow night palette: four lapis steps, two golds, plaster and mist; the gold 
 
 Night mode (Settings → Display, or the moon button) swaps the lapis for near-black and halves the gold and text
 (tokens.night.json); colours are read when a view is built, so they are never copied into constants. Night Mist
-(#847E73) still keeps 4.5:1 on the night ground and cells: dim, never unreadable.
+(#847E73) and night gold (#927C46) still keep 4.5:1 on the night ground and cells, and the words on the night card
+(#9A8249, #8A8478) on the card: dim, never unreadable.
+
+Colour schemes (Settings → Display → Colours, tokens.themes.json) swap only the four lapis steps, mist and the inks on
+plaster, by day: lapis, emerald, deep emerald, turquoise, burgundy, plum, kiswa black. Gold and plaster stay, so every
+rule below holds in each. Night mode replaces them all. Mist must keep 4.5:1 on Lapis Raised in every scheme.
 
 ### Named Rules
 **The Still Room Rule.** Home is always on in a living room: nothing on it changes every second until the last 15
@@ -195,7 +200,8 @@ minutes before a prayer, when the arch turns Dawn Gold and the countdown shows i
 second thing on the screen glows gold without being one of these, it is wrong.
 
 **The Plaster Is Now Rule.** A plaster fill means "current": the prayer whose time it is, the chosen segment, the
-reminder card. It is never used for decoration.
+reminder card. It is never used for decoration. At night the fill is dim (current.fill), so a thin plaster line marks the current
+window on the day screens, and a mist outline a switch's track.
 
 ## Typography
 
@@ -208,7 +214,7 @@ that is interface, in both scripts and both digit sets. With Western digits in A
 Marcellus and their ص/م in Amiri.
 
 ### Hierarchy
-- **Display** (Amiri 700 / Marcellus, 150px, 120px with hours, line-height 1): the arch's countdown; the clock is 96px.
+- **Display** (Amiri 700 / Marcellus, 150px, 120px with hours, line-height 1): the arch's countdown; the clock is 88px (it shares its row with the header pills at its widest, 12:58).
   On Home the countdown is h:mm (rounded up) until the last 15 minutes, then m:ss; Prayer day always shows seconds.
 - **Headline** (Amiri 700, 88px, 1): the next prayer's name in the arch.
 - **Title** (Amiri 700 / Marcellus, 52–64px, 1.15): screen titles, the call screen, a banner's title (34–44px).
@@ -231,7 +237,7 @@ source; a paraphrase is never set in the sacred style.
 A fixed 1920×1080 canvas in two parts: the arch (600×900) at the inline start, 96px in, and the courtyard (1064px
 wide, from 760px) beside it. The courtyard reads top to bottom: clock and the two dates; the header pills (Radio,
 Wi-Fi, Inputs, Night, Settings, and Live on the `tcl-live` build) at its end; the six prayer cells (146px high, 12px
-apart); Favourites (up to four 248×150 tiles, 24px apart); More (up to five apps, then All apps right after the last,
+apart); Favourites (four to six 150px-high tiles sharing the width, 24px apart; four are 248px wide); More (up to five apps, then All apps right after the last,
 20px apart); the hint line at the bottom. Tiles exist only for real apps: on a TV with few apps the rows are shorter,
 never padded with empty boxes that take focus. In Arabic the whole layout mirrors, and every Left and Right on the
 remote swaps with it.
@@ -279,6 +285,8 @@ line, its crown kept free for the verse. Outlines are 2px at rest (3px for the n
 ### Tiles
 - **Corner Style:** 18px. **Background:** Lapis Surface; the app's own icon or banner inside.
 - **Focus:** Lamp Gold fill with a plaster ring, scaled 1.06; held OK arranges favourites.
+- **Name:** under the icon, at the tile's start in either script («YouTube» sits right in Arabic, «شاهد» left in
+  English). A long one shrinks to the 20px floor (`Screen.fit`) before it is cut.
 
 ### Prayer cells
 - **Style:** 14px corners, Lapis Surface; past ones at 60%; the next prayer outlined 3px in Lamp Gold; the current one
@@ -292,7 +300,8 @@ line, its crown kept free for the verse. Outlines are 2px at rest (3px for the n
 
 ### Reminder card
 - **Style:** a Plaster card (24px corners, 6px lapis border) at the bottom end of Home, Night Lapis words; it takes
-  focus with two buttons (Got it, Today's prayers) until one is pressed or Back.
+  focus with two buttons (Got it, Today's prayers) until one is pressed or Back. On plaster the focus ring takes the
+  card's ink: a plaster ring would vanish.
 
 ### The Arch (signature)
 The arch is always there: its crown holds Qur'an 4:103 in Amiri, then the next prayer, its countdown and its adhan time.
@@ -316,3 +325,43 @@ button opens Today's prayers and the Qibla. When the next prayer's adhan is off,
 - **Don't** letter-space Arabic.
 - **Don't** animate anything but transform and opacity, or rely on an animation the TV may have turned off.
 - **Don't** cover the arch's crown, or make it focusable.
+
+## TV checks (learned the hard way)
+
+Mistakes made once on this launcher, each now a check before any UI change ships. The screen is read from a sofa, about
+3 m away, on a 720p panel: it is a TV, not a phone.
+
+- **Measure, don't assume.** Size numbers and labels by measuring them into their box (Home's prayer times fit the
+  widest of the six). A font swap changes how big a size looks: Marcellus at 34px read smaller than Alexandria at 34px.
+- **Reserve for the widest content, not today's.** The header was checked against 11:05 but collides at 12:58 م; a
+  long Wi-Fi name or a playing station widens a pill. Guard with the worst case (MainActivity.fitHeader) and give up
+  words in a fixed order, never overlap.
+- **Look on the 720p TCL, not only the 1080p render.** The tag pressing on the prayer name showed only on the panel.
+- **Sweep, don't spot-check.** Arabic, English and Eastern digits; winter and summer; morning, inside each forbidden
+  time and night (pc-tests/render.ps1 in the local tools). One clock time hides most collisions.
+- **Labels never touch.** Anything placed by code (labels on a curve or a band) is checked against the header, the
+  other labels, their ticks and the safe edges; it moves to the next free place, with a leader when it moved.
+- **Long text gets a plan.** A reason beside a column shrinks to the 20px floor, then wraps; a tile name stays on one
+  line (re-check after any icon or padding change: bigger icons cut «كل التطبيقا…» and Arabic dots).
+- **Lists end above the hint line.** A long section steps its rows closer rather than running into the hints.
+- **Gold means focus, always.** Nothing opens already gold (the day screen opened on a gold window), and an "on"
+  switch is plaster. When focus stops being the default, check the ink on current.fill (it was dark on dark).
+- **Amiri needs room.** Its tall line squeezes small boxes; compact cells set Eastern digits in Alexandria.
+- **Arabic tails need a box.** A final ي hangs its dots below the font's descent and the text view clips them;
+  `Screen.lineHeight` and `Screen.tails` leave room. Look at «في», «الليلي», «الهجري».
+- **Ramadan is its own layout.** SUHOOR is the longest tag, the date the longest date, and the arch gains a line under
+  its largest countdown: render it (`shiftTo("ramadan")`) in both languages after any Home change.
+- **One format per thing.** Time left is h:mm everywhere; large Western digits are Marcellus everywhere; an estimate
+  carries ≈ and says whose estimate it is.
+- **Two places, one number.** A time left without seconds rounds up everywhere (`Screen.durationUp`), and a fast's
+  weekday is left out once the Hijri date beside it has turned to that day (`Screen.fastWeekday`).
+- **Signs beside Arabic.** A °, + or − in an Arabic line changes sides unless its number is isolated (`Text.ltr`); a
+  hint that starts with "OK" needs its direction set (`Screen.setHints` does).
+- **A longer list says so.** More than eight rows show where the focus is («3 / 12»), and a list's hints sit over its
+  scrim.
+- **A pill in a row brings its ring.** A `FocusTile` holds 10px for its ring on every side: size the row and its gaps
+  for it, with 20px or more between buttons.
+- **Icons say one thing.** A circle with one slash read as "not allowed"; draw the object (a compass needle).
+- **Nothing religious from memory.** Every hadith or verse is matched word for word in Shamela (with its diacritics)
+  before it ships, with its source under it.
+

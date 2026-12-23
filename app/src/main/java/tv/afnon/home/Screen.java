@@ -9,7 +9,9 @@ import android.content.res.Configuration;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -82,8 +84,8 @@ abstract class Screen extends Activity {
 
     @Override
     protected void onCreate(Bundle state) {
-        // Night mode: the night ground under the window too, before the window is made.
-        Tokens.use(Prefs.night(this));
+        // The colour scheme and night mode, and night mode's ground under the window too, before the window is made.
+        Prefs.usePalette(this);
         if (Tokens.night && nightTheme() != 0) setTheme(nightTheme());
         super.onCreate(state);
         Ui.init(this);
@@ -95,9 +97,9 @@ abstract class Screen extends Activity {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
-        boolean wasAr = t.ar;
+        String was = t.lang;
         loadSettings(null);
-        if (t.ar != wasAr) build();
+        if (!t.lang.equals(was)) build();
     }
 
     @Override
@@ -105,6 +107,7 @@ abstract class Screen extends Activity {
         super.onResume();
         // Back from Afnon Settings with something changed: rebuild in the new language, place or method.
         if (builtSettings != null && !builtSettings.equals(Prefs.key(this))) {
+            Ui.init(this); // the text size may be what changed
             loadSettings(null);
             build();
         }
@@ -131,9 +134,10 @@ abstract class Screen extends Activity {
     // ---------------------------------------------------------------- settings
 
     /**
-     * Language and digits. "locale" is "system" (default: Arabic only when the TV's language is Arabic), "ar" or
-     * "en"; "digits" is empty (Eastern in Arabic, Western in English), "eastern" or "western". Set in Afnon
-     * Settings, or for testing: `adb shell am start -n tv.afnon.home/.MainActivity --es locale ar|en|system`.
+     * Language and digits. "locale" is "system" (default: Arabic when the TV's language is Arabic, Indonesian when
+     * it is Indonesian, else English), "ar", "en" or "id"; "digits" is empty (Eastern in Arabic, Western otherwise),
+     * "eastern" or "western". Set in Afnon Settings, or for testing:
+     * `adb shell am start -n tv.afnon.home/.MainActivity --es locale ar|en|id|system`.
      *
      * @return whether a setting changed since the screen was built: by the intent, or while it was away (Afnon
      *     Settings, or the phone installer through SetupProvider) and Home brought it back through onNewIntent
@@ -152,7 +156,7 @@ abstract class Screen extends Activity {
         }
         t = loadText(this);
         rtl = t.ar;
-        Tokens.use(Prefs.night(this));
+        Prefs.usePalette(this);
         builtSettings = Prefs.key(this);
         return changed || (built != null && !built.equals(builtSettings));
     }
@@ -170,14 +174,19 @@ abstract class Screen extends Activity {
     static Text loadText(Context c) {
         SharedPreferences p = c.getSharedPreferences("afnon", MODE_PRIVATE);
         String locale = p.getString("locale", "system");
-        boolean ar = "system".equals(locale)
-            ? "ar".equals(c.getResources().getConfiguration().getLocales().get(0).getLanguage())
-            : "ar".equals(locale);
+        if ("system".equals(locale)) {
+            // Android reports Indonesian as the legacy code "in"; newer builds may say "id".
+            String tv = c.getResources().getConfiguration().getLocales().get(0).getLanguage();
+            locale = "ar".equals(tv) ? "ar" : "in".equals(tv) || "id".equals(tv) ? "id" : "en";
+        }
+        boolean ar = "ar".equals(locale);
         String digits = p.getString("digits", "");
         boolean eastern = digits.isEmpty() ? ar : "eastern".equals(digits);
-        Text t = new Text(ar, eastern);
         Prefs.City city = Prefs.city(c);
-        t.cityName = ar ? city.ar : city.en;
+        // English is spelled the American way for a city in the US (Location), the British way elsewhere.
+        Text t = "id".equals(locale) ? new TextId(eastern)
+            : new Text(ar, eastern, !ar && "United States".equals(city.countryEn));
+        t.cityName = t.cityOf(city);
         return t;
     }
 
@@ -231,6 +240,8 @@ abstract class Screen extends Activity {
         verse.setText("إِنَّ الصَّلَاةَ كَانَتْ\nعَلَى الْمُؤْمِنِينَ\nكِتَابًا مَّوْقُوتًا");
         verse.setGravity(Gravity.CENTER_HORIZONTAL);
         verse.setTextDirection(View.TEXT_DIRECTION_RTL);
+        // The crown verse keeps its size at any text size: it fills a fixed place above its reference.
+        verse.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(32));
         lineHeightPx(verse, Ui.ipx(32 * 1.55f));
         place(verse, 156, 238, 480, ViewGroup.LayoutParams.WRAP_CONTENT);
 
@@ -274,6 +285,8 @@ abstract class Screen extends Activity {
     /** The arch's info column, and the countdown's text before its last two digits when its start was set. */
     private static final float ARCH_INFO_W = 520;
     private String countHead;
+    /** Home, with a second line under the countdown: its under-an-hour count stays at the smaller size, clear of the button. */
+    boolean tightArch;
 
     /**
      * The arch countdown to day's next prayer: mm:ss under an hour at 150px, h:mm:ss above at 120px, and the
@@ -297,7 +310,7 @@ abstract class Screen extends Activity {
         long h = shown / 3600;
         String count = t.d(seconds ? duration(left, true) : hoursMinutes(shown));
         archCount.setText(count);
-        float countSize = Ui.px(h > 0 ? Tokens.FONT_SIZE_DISPLAY_XL_HOURS : Tokens.FONT_SIZE_DISPLAY_XL);
+        float countSize = Ui.px(h > 0 || tightArch ? Tokens.FONT_SIZE_DISPLAY_XL_HOURS : Tokens.FONT_SIZE_DISPLAY_XL);
         // Marcellus digits are proportional: wide counts (10:00:00) can overflow the column, so it shrinks until it
         // fits. It measures the count with every digit a 0, the widest, so the size changes only with the count's
         // shape (h:mm:ss to hh:mm:ss), never from one second to the next.
@@ -318,12 +331,16 @@ abstract class Screen extends Activity {
         // Marcellus has no tabular digits (its 0 is nearly three 1s wide), so a centred countdown would sway every
         // second. It starts where the text is centred with average-width seconds, set again only when something
         // before the seconds changes: a digit that isn't changing never moves. Amiri's equal digits centre exactly.
-        String head = count.substring(0, count.length() - 2);
+        String head = seconds ? count.substring(0, count.length() - 2) : count;
         if (!head.equals(countHead)) {
             countHead = head;
             android.graphics.Paint p = archCount.getPaint();
-            float w = p.measureText(head) + p.measureText(t.d("0123456789")) / 5;
-            archCount.setPadding(Math.max(0, Math.round((Ui.px(ARCH_INFO_W) - w) / 2)), 0, 0, 0);
+            // Without seconds nothing moves, so its own width centres it (10:00 is much wider than the average).
+            float w = seconds ? p.measureText(head) + p.measureText(t.d("0123456789")) / 5 : p.measureText(count);
+            // Zeros are far wider than the average: 10:00 centred for the average would lose the end of its last one.
+            float most = seconds ? p.measureText(head + t.d("00")) : w;
+            float start = Math.min((Ui.px(ARCH_INFO_W) - w) / 2, Ui.px(ARCH_INFO_W) - most - 1);
+            archCount.setPadding(Math.max(0, Math.round(start)), archCount.getPaddingTop(), 0, archCount.getPaddingBottom());
         }
         boolean approaching = left <= Tokens.APPROACH_MIN * 60L;
         arch.setState(approaching ? ArchView.APPROACHING : (archFocused ? ArchView.FOCUSED : ArchView.REST));
@@ -339,6 +356,16 @@ abstract class Screen extends Activity {
         return String.format(Locale.US, "%d:%02d", seconds / 3600, (seconds % 3600) / 60);
     }
 
+    /** As {@link #duration} without seconds, rounded up to the minute as Home's arch is, so no two places disagree. */
+    static String durationUp(long seconds) {
+        return duration(seconds >= 3600 ? (seconds + 59) / 60 * 60 : seconds, false);
+    }
+
+    /** The fast's weekday for Text.fastHome: empty once the Hijri date shown beside it has turned to that day. */
+    static String fastWeekday(Text t, PrayerDay day, Fasts.Due fast) {
+        return day.weekday == fast.weekday ? "" : weekday(t, fast.weekday);
+    }
+
     /** mm:ss under an hour; above it h:mm:ss, or h:mm without seconds. Western digits; pass through t.d(). */
     static String duration(long seconds, boolean withSeconds) {
         long h = seconds / 3600, m = (seconds % 3600) / 60, s = seconds % 60;
@@ -346,9 +373,12 @@ abstract class Screen extends Activity {
         return withSeconds ? String.format(Locale.US, "%d:%02d:%02d", h, m, s) : String.format(Locale.US, "%d:%02d", h, m);
     }
 
-    /** "21 October 2026" in the screen's language and digits; the weekday goes with the Hijri date. */
+    /**
+     * "21 October 2026" in the screen's language and digits ("October 21, 2026" in American English); the weekday
+     * goes with the Hijri date.
+     */
     String gregorian(Date now) {
-        return t.d(new SimpleDateFormat("d MMMM yyyy", dateLocale(t)).format(now));
+        return t.d(new SimpleDateFormat(t.us ? "MMMM d, yyyy" : "d MMMM yyyy", dateLocale(t)).format(now));
     }
 
     /** "Saturday 10 Jumada al-Ula 1448 AH": the weekday turns at Maghrib with the Hijri date. */
@@ -368,7 +398,7 @@ abstract class Screen extends Activity {
     }
 
     private static Locale dateLocale(Text t) {
-        return t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK;
+        return t.locale();
     }
 
     /**
@@ -402,6 +432,19 @@ abstract class Screen extends Activity {
         return s;
     }
 
+    /**
+     * Text set in Amiri with its numbers ("الفجر بعد 4:23") in Marcellus, as every large number in Arabic with Western
+     * digits; unchanged otherwise (English is Marcellus already, Eastern digits stay Amiri).
+     */
+    static CharSequence numbersIn(Context c, Text t, CharSequence s) {
+        if (s == null || !marcellusDigits(t)) return s;
+        Typeface m = c.getResources().getFont(R.font.marcellus_regular);
+        SpannableString out = new SpannableString(s);
+        java.util.regex.Matcher x = java.util.regex.Pattern.compile("[0-9]+(?::[0-9]+)*").matcher(s);
+        while (x.find()) out.setSpan(new TypefaceSpan(m), x.start(), x.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return out;
+    }
+
     void readClockFormat() {
         h24 = Prefs.clock24(this);
     }
@@ -412,6 +455,8 @@ abstract class Screen extends Activity {
         for (int i = 0; i < h.size(); i++) {
             TextView v = text(ui400, 22, Tokens.MIST_400);
             v.setText(h.get(i));
+            // "OK  فتح" starts with Latin letters: the key still comes first, on the right.
+            v.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             if (i > 0) lp.setMarginStart(Ui.ipx(40));
             hints.addView(v, lp);
@@ -475,7 +520,7 @@ abstract class Screen extends Activity {
     TextView text(Typeface tf, float sizeDesignPx, int color) {
         TextView v = new TextView(this);
         v.setTypeface(tf);
-        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(sizeDesignPx));
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.textPx(sizeDesignPx));
         v.setTextColor(color);
         return v;
     }
@@ -504,16 +549,76 @@ abstract class Screen extends Activity {
         int half = Math.round((v.getTextSize() * lh - (fm.descent - fm.ascent)) / 2);
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
         Object base = v.getTag();
-        int[] b = base instanceof int[] ? (int[]) base : new int[] {lp.topMargin, lp.bottomMargin};
+        int[] b = base instanceof int[] ? (int[]) base : new int[] {lp.topMargin, lp.bottomMargin, v.getPaddingBottom(), v.getPaddingTop()};
         v.setTag(b);
-        lp.topMargin = b[0] + half;
-        lp.bottomMargin = b[1] + half;
+        // A TextView clips at its own box. Arabic tails (the dots of a final ya) hang below the font's descent and marks
+        // (a damma on a shadda) stand above its ascent: room for both inside the box, taken back by the margins, so
+        // nothing moves.
+        int tail = tailRoom(v);
+        v.setPadding(v.getPaddingLeft(), b[3] + tail, v.getPaddingRight(), b[2] + tail);
+        lp.topMargin = b[0] + half - tail;
+        lp.bottomMargin = b[1] + half - tail;
         v.setLayoutParams(lp);
     }
 
-    /** English caps labels get 0.2em tracking; Arabic is never letter-spaced. */
+    /** Only in a column: centred in a row, the negative margin would move the text. */
+    static int tailRoom(TextView v) {
+        boolean column = v.getParent() instanceof LinearLayout && ((LinearLayout) v.getParent()).getOrientation() == LinearLayout.VERTICAL;
+        return column && v.getBackground() == null ? Math.round(v.getTextSize() * 0.3f) : 0;
+    }
+
+    /** The same room under the last line of a text that may wrap (lineHeightPx), already in its parent. */
+    static void tails(TextView v) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        int tail = tailRoom(v);
+        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom() + tail);
+        lp.bottomMargin -= tail;
+        v.setLayoutParams(lp);
+    }
+
+    /**
+     * One line at size (design px, with the text size setting), or as much smaller as room (screen px) asks, down to
+     * floor; only then is it cut. Measured with the view's own typeface and letter-spacing: set those first.
+     */
+    static void fit(TextView v, float size, float floor, float room) {
+        v.setSingleLine(true);
+        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        float px = Ui.textPx(size);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        // Widths don't shrink evenly with the size (hinting), so step down until it fits, a pixel to spare.
+        while (px > Ui.px(floor) && android.text.Layout.getDesiredWidth(v.getText(), v.getPaint()) > room - 1) {
+            px = Math.max(Ui.px(floor), px - Ui.px(0.5f));
+            v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        }
+    }
+
+    /**
+     * Eastern digits are set in Amiri, whose box reaches far higher above them than below, so centred in a row they sit
+     * low: this moves them so the digits themselves are centred. For a view centred in its row, with the font's padding.
+     */
+    static void centreDigits(TextView v, String sample) {
+        android.graphics.Rect ink = new android.graphics.Rect();
+        v.getPaint().getTextBounds(sample, 0, sample.length(), ink);
+        android.graphics.Paint.FontMetricsInt fm = v.getPaint().getFontMetricsInt();
+        v.setTranslationY((fm.top + fm.bottom) / 2f - (ink.top + ink.bottom) / 2f);
+    }
+
+    /**
+     * A name lined up with its icon at the tile's start, whichever script it is in. A Latin name then ends at the
+     * box's right edge in Arabic, where whole-pixel glyph advances cut its last letter on a 720p panel: measured and
+     * drawn at fractions of a pixel, it ends where it was measured.
+     */
+    static void atStart(TextView v) {
+        v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        v.setPaintFlags(v.getPaintFlags() | android.graphics.Paint.SUBPIXEL_TEXT_FLAG | android.graphics.Paint.LINEAR_TEXT_FLAG);
+    }
+
+    /** English caps labels: capitals with 0.2em tracking; Arabic is never letter-spaced. */
     TextView caps(TextView v) {
-        if (!t.ar) v.setLetterSpacing(0.2f);
+        if (!t.ar) {
+            v.setAllCaps(true);
+            v.setLetterSpacing(0.2f);
+        }
         return v;
     }
 
@@ -567,7 +672,7 @@ abstract class Screen extends Activity {
 
     /** onFocus, if given, hears each item as focus reaches it (the adhan list plays that voice). */
     void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus) {
-        openChooser(title, items, selected, pick, onFocus, null);
+        openChooser(title, items, null, selected, pick, onFocus, null);
     }
 
     /**
@@ -576,6 +681,19 @@ abstract class Screen extends Activity {
      */
     void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus,
                      boolean[] checks) {
+        openChooser(title, items, null, selected, pick, onFocus, checks);
+    }
+
+    /**
+     * swatches, if given, puts a sample before each item (Settings → Display → Colours): a disc in the item's first
+     * colour, ringed in gold, with a smaller disc in its second in the middle.
+     */
+    void openChooser(String title, String[] items, int[][] swatches, int selected, IntConsumer pick, IntConsumer onFocus) {
+        openChooser(title, items, swatches, selected, pick, onFocus, null);
+    }
+
+    private void openChooser(String title, String[] items, int[][] swatches, int selected, IntConsumer pick,
+                             IntConsumer onFocus, boolean[] checks) {
         chooser = new FrameLayout(this);
         chooser.setBackgroundColor(Tokens.SCRIM_MENU);
         chooser.setClickable(true);
@@ -588,12 +706,20 @@ abstract class Screen extends Activity {
         bg.setCornerRadius(Ui.px(24));
         bg.setStroke(Ui.ipx(2), Tokens.GOLD_400_60);
         card.setBackground(bg);
-        card.setClipChildren(true);
+        // The title's marks and tails reach past its row; the list clips its own rows.
+        card.setClipChildren(false);
 
         TextView head = text(displayBold, Tokens.FONT_SIZE_DISPLAY_S, Tokens.GOLD_400);
         head.setText(title);
-        card.addView(head);
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setClipChildren(false);
+        top.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
         lineHeight(head, 1.2f);
+        // More rows than show: where the focus is among them, or the list looks complete at its eighth row.
+        TextView count = items.length > 8 ? text(ui400, 22, Tokens.MIST_400) : null;
+        if (count != null) top.addView(count, new LinearLayout.LayoutParams(-2, -2));
+        card.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -641,10 +767,21 @@ abstract class Screen extends Activity {
                 item.addView(box, blp);
             }
             Switch sw = box;
+            if (swatches != null) {
+                int size = 40;
+                View swatch = new View(this);
+                swatch.setBackground(swatch(swatches[i], size));
+                FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Ui.ipx(size), Ui.ipx(size),
+                    Gravity.START | Gravity.CENTER_VERTICAL);
+                sl.setMarginStart(Ui.ipx(24));
+                item.addView(swatch, sl);
+                v.setPaddingRelative(Ui.ipx(24 + size + 20), 0, Ui.ipx(chosen && checks == null ? 72 : 24), 0);
+            }
             item.setLook(f -> {
                 v.setTextColor(f ? Tokens.FOCUS_TEXT : (chosen ? Tokens.GOLD_400 : Tokens.PLASTER_100));
                 if (check != null) check.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
                 if (sw != null) sw.set(checks[index], f);
+                if (f && count != null) count.setText(t.d(Text.ltr((index + 1) + " / " + items.length)));
                 if (f && onFocus != null) onFocus.accept(index);
             });
             item.setOnClickListener(x -> {
@@ -678,6 +815,23 @@ abstract class Screen extends Activity {
         h.add(checks != null ? t.hintSwitch() : t.hintChoose());
         h.add(checks != null ? t.hintClose() : t.hintBackCancel());
         setHints(hints, h);
+        hints.bringToFront();   // over the scrim: these are the list's own keys
+    }
+
+    /** A chooser item's sample: a disc in colours[0] ringed in gold, and colours[1], if given, as a disc inside. */
+    private static Drawable swatch(int[] colours, int size) {
+        GradientDrawable outer = new GradientDrawable();
+        outer.setShape(GradientDrawable.OVAL);
+        outer.setColor(colours[0]);
+        outer.setStroke(Ui.ipx(2), Tokens.GOLD_400);
+        if (colours.length < 2) return outer;
+        GradientDrawable inner = new GradientDrawable();
+        inner.setShape(GradientDrawable.OVAL);
+        inner.setColor(colours[1]);
+        LayerDrawable both = new LayerDrawable(new Drawable[] {outer, inner});
+        int inset = Ui.ipx(size / 4f);
+        both.setLayerInset(1, inset, inset, inset, inset);
+        return both;
     }
 
     void closeChooser() {

@@ -1,0 +1,42 @@
+---
+// A page's own text: lede, paragraphs, then its sections (lists numbered when ordered, links as buttons).
+// Arrows in menu paths are set large enough to read; Arabic quoted inside English text is marked lang="ar".
+import { href, type Page } from '../lib/site';
+import type { Lang } from '../lib/text';
+interface Props { page: Page; lang: Lang }
+const { page, lang } = Astro.props;
+const ar = lang === 'ar';
+const parts = (s: string) =>
+  s.split(/(←|→|«[^»]*»)/).filter(Boolean).map((x) => ({ x, arrow: x === '←' || x === '→', arabic: !ar && /[؀-ۿ]/.test(x) }));
+const link = (h: string) => (h.startsWith('page:') ? href(h.slice(5), lang) : h);
+---
+<article class="about" id="about">
+  <p class="lede">{parts(page.description[lang]).map((q) => q.arrow ? <span class="arrow">{q.x}</span> : q.arabic ? <span lang="ar" dir="rtl">{q.x}</span> : q.x)}</p>
+  {page.body[lang].map((para) => <p>{parts(para).map((q) => q.arrow ? <span class="arrow">{q.x}</span> : q.arabic ? <span lang="ar" dir="rtl">{q.x}</span> : q.x)}</p>)}
+  {page.sections?.[lang].map((s) => (
+    <section>
+      <h2>{s.h}</h2>
+      {s.p?.map((para) => <p>{parts(para).map((q) => q.arrow ? <span class="arrow">{q.x}</span> : q.arabic ? <span lang="ar" dir="rtl">{q.x}</span> : q.x)}</p>)}
+      {s.items && s.ordered && <ol>{s.items.map((i) => <li>{parts(i).map((q) => q.arrow ? <span class="arrow">{q.x}</span> : q.arabic ? <span lang="ar" dir="rtl">{q.x}</span> : q.x)}</li>)}</ol>}
+      {s.items && !s.ordered && <ul>{s.items.map((i) => <li>{parts(i).map((q) => q.arrow ? <span class="arrow">{q.x}</span> : q.arabic ? <span lang="ar" dir="rtl">{q.x}</span> : q.x)}</li>)}</ul>}
+      {s.links && <p class="links">{s.links.map((l) => <a class={l.primary ? 'btn primary' : 'btn'} href={link(l.href)}>{l.label}</a>)}</p>}
+    </section>
+  ))}
+</article>
+
+<style>
+  .about { max-width: 760px; margin: var(--space-6) 0; font-size: 18px; line-height: 1.7; }
+  .about .lede { font-size: 21px; color: var(--color-plaster-100); }
+  .about p, .about li { color: var(--color-mist-400); }
+  .about section h2 { font-size: 30px; color: var(--color-plaster-100); margin: var(--space-6) 0 var(--space-3); }
+  .about ul, .about ol { padding-inline-start: 1.4em; }
+  .about li { margin-bottom: var(--space-2); }
+  .about ol li::marker { color: var(--color-plaster-100); font-weight: 600; }
+  /* The menu-path arrow: Alexandria draws «←» small enough to read as «+». */
+  .arrow { font-family: system-ui, 'Segoe UI', sans-serif; font-size: 1.3em; line-height: 1; color: var(--color-plaster-100); padding: 0 0.15em; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill); border: 2px solid var(--color-line-soft); color: var(--color-plaster-100); text-decoration: none; font-size: 17px; }
+  .btn:hover, .btn:focus-visible { border-color: var(--color-plaster-100); }
+  .btn.primary { background: var(--color-gold-400); border-color: var(--color-gold-400); color: var(--color-lapis-900); font-weight: 600; }
+  .btn.primary:hover, .btn.primary:focus-visible { background: var(--color-gold-200); border-color: var(--color-gold-200); }
+</style>

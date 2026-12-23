@@ -3,8 +3,8 @@
 import voicesJson from '../data/adhans.json';
 import newsJson from '../data/news.json';
 import type { Ctx } from '../lib/ctx';
-import { CITIES, METHODS, REGIONS, STATIONS, adjustOf, cityOf, methodOf, stationOf, type Prefs, type Station } from '../lib/data';
-import { ASR, clock, dayAdjustment, hijri, methodParams } from '../lib/prayer';
+import { CITIES, METHODS, REGIONS, STATIONS, adjustOf, cityOf, methodOf, stationOf, themeOf, saverOf, type Prefs, type Station } from '../lib/data';
+import { ASR, clock, dayAdjustments, hijri, methodParams } from '../lib/prayer';
 import type { Text } from '../lib/text';
 import { loadFacing } from './prayer-day';
 
@@ -33,29 +33,34 @@ export const sectionName = (t: Text, i: number) =>
 function updateHelp(t: Text) {
   const v = (newsJson as Record<string, string[][]>)[t.lang][0][0];
   const now = t.eastern ? t.d(v).replace('.', '٫') : v;
-  return t.ar ? `الإصدار ${now}${t.d(' · ')}يتصل بـ GitHub فقط عند الضغط على OK`
-    : `Version ${now} · contacts GitHub only when you press OK`;
+  return t.ar ? `الإصدار ${now}${t.d(' · ')}يتحقق مرة يوميًا، ولا يُثبَّت شيء دون OK`
+    : `Version ${now} · checks once a day, installs only on OK`;
 }
 
 function locationHelp(t: Text, lat: number, lng: number) {
   const ns = lat >= 0 ? (t.ar ? 'ش' : 'N') : t.ar ? 'ج' : 'S';
   const ew = lng >= 0 ? (t.ar ? 'ق' : 'E') : t.ar ? 'غ' : 'W';
-  return t.d(`${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lng).toFixed(2)}° ${ew}` + (t.ar ? ' · يُختار من القائمة' : ' · chosen from the list'));
+  return t.d(`\u2066${Math.abs(lat).toFixed(2)}°\u2069 ${ns} · \u2066${Math.abs(lng).toFixed(2)}°\u2069 ${ew}` + (t.ar ? ' · يُختار من القائمة' : ' · chosen from the list'));
 }
+
+const deg = (v: number) => `\u2066${trim(v)}°\u2069`;
 
 function methodAngles(t: Text, m: string) {
   const p = methodParams(m);
-  const fajr = (t.ar ? 'زاوية الفجر ' : 'Fajr angle ') + trim(p.fajrAngle) + '°';
+  const fajr = (t.ar ? 'زاوية الفجر ' : 'Fajr angle ') + deg(p.fajrAngle);
   const isha = p.ishaInterval > 0
     ? (t.ar ? `العشاء بعد المغرب بـ ${p.ishaInterval} دقيقة` : `Isha ${p.ishaInterval} min after Maghrib`) +
       (m === 'UMM_AL_QURA' ? (t.ar ? ' (120 في رمضان)' : ' (120 in Ramadan)') : '')
-    : (t.ar ? 'العشاء ' : 'Isha ') + trim(p.ishaAngle) + '°';
-  const plus = dayAdjustment(m);
-  const extra = m === 'MOROCCO_HABOUS'
-    ? t.ar ? ' · الظهر +5 دقائق · أفق كل مدينة' : " · Dhuhr +5 min · each city's horizon"
-    : plus === 0 ? '' : t.ar ? ` · +${plus} دقائق للظهر والعصر والمغرب` : ` · Dhuhr, Asr and Maghrib +${plus} min`;
+    : (t.ar ? 'العشاء ' : 'Isha ') + deg(p.ishaAngle);
+  const add = dayAdjustments(m), plus = add[0];
+  const extra = plus === 0 || plus !== add[1] || plus !== add[2]
+    ? add.map((n, i) => (n ? ` · ${t.list('prayerNames')[2 + i]} \u2066+${n}\u2069 ${t.ar ? 'د' : 'min'}` : '')).join('')
+    : t.ar ? ` · +${minutesAr(plus)} للظهر والعصر والمغرب` : ` · Dhuhr, Asr and Maghrib +${plus} min`;
   return t.d(fajr + ' · ' + isha + extra);
 }
+
+/** Minutes in Arabic: one and two in words, 3-10 دقائق, 11 and up دقيقة. */
+const minutesAr = (n: number) => (n === 1 ? 'دقيقة واحدة' : n === 2 ? 'دقيقتان' : n <= 10 ? `${n} دقائق` : `${n} دقيقة`);
 
 export const stationChoice = (t: Text, s: Station) => (s.reciter ? t.station(s) : t.station(s) + t.sep() + t.stationWhere(s));
 const radioRowHelp = (t: Text, s: Station) => t.stationWhere(s) + (t.ar ? ' · تحتاج إلى الإنترنت' : ' · needs the internet');
@@ -109,10 +114,16 @@ export function rowsFor(c: Ctx, section: number, radioOn = false): Row[] {
       { id: 'dark', kind: 'seg', label: t.s('radioDarkRow'), help: radioDarkHelp(t), segs: t.list('radioDarkChoices').map(t.d), selected: Math.max(0, DARK.indexOf(p.radioDark ?? 0)) },
     ];
     case DISPLAY: return [
-      { id: 'lang', kind: 'seg', label: t.s('language'), help: t.s('languageHelp'), segs: [t.ar ? 'التلفاز' : 'TV', 'العربية', 'English'], selected: t.ar ? 1 : 2 },
+      { id: 'lang', kind: 'seg', label: t.s('language'), help: t.s('languageHelp'), segs: [t.ar ? 'التلفاز' : 'TV', 'العربية', 'English', 'Indonesia'], selected: t.ar ? 1 : 2 },
       { id: 'digits', kind: 'seg', label: t.s('digits'), help: '', segs: ['0123', '٠١٢٣'], selected: t.eastern ? 1 : 0 },
       { id: 'clock', kind: 'seg', label: t.s('clockRow'), help: t.s('clockHelp'), segs: t.list('clocks').map(t.d), selected: Math.max(0, CLOCKS.indexOf(p.clock)) },
+      { id: 'theme', kind: 'value', label: t.s('themeRow'), help: t.s('themeHelp'), value: t.list('themes')[themeOf(p)] },
       { id: 'night', kind: 'toggle', label: t.s('nightRow'), help: t.s('nightHelp'), on: !!p.night },
+      // The TV carries on from the last verse each order showed, or from a surah picked in a second list; the preview
+      // starts at each order's beginning every time.
+      { id: 'saver', kind: 'value', label: t.s('saverRow'), help: [t.s('saverPrayerHelp'), t.saverVerseHelp(1, 1), t.saverVerseHelp(96, 1), t.s('saverDayHelp')][saverOf(p)], value: t.list('savers')[saverOf(p)] },
+      ...(saverOf(p) ? [{ id: 'saverTime', kind: 'toggle' as const, label: t.s('saverTimeRow'), help: t.s('saverTimeHelp'), on: p.saverTime !== false }] : []),
+      { id: 'favIcons', kind: 'toggle', label: t.s('favIconsRow'), help: t.s('favIconsHelp'), on: !!p.favIcons },
     ];
     case NETWORK: return [{ id: 'network', kind: 'value', label: t.s('networkRow'), help: t.s('networkHelp'), value: '' }];
     default: return [
@@ -219,7 +230,8 @@ export const previewHtml = (c: Ctx) => clock(c.t, c.day.times[ASR], c.h24);
 
 // ---------------------------------------------------------------- chooser lists
 
-export type Item = { label: string; chosen: boolean };
+/** swatch: a colour sample before the label (Screen.openChooser's swatches), the outer colour and the middle one. */
+export type Item = { label: string; chosen: boolean; swatch?: string[] };
 
 /** The region a city's country is in (index into REGIONS). */
 export const regionOf = (c: (typeof CITIES)[number]) => REGIONS.findIndex((r) => r.includes(c.countryEn));
@@ -236,6 +248,8 @@ export const stationsOf = (reciters: boolean) => STATIONS.filter((s) => !!s.reci
 export function chooserHtml(t: Text, title: string, items: Item[]) {
   const hint = esc(JSON.stringify([t.s('hintMove'), t.s('hintChoose'), t.s('hintBackCancel')]));
   return `<div class="ch-card"><div class="ch-title display-bold">${esc(title)}</div><div class="ch-list">`
-    + items.map((it, i) => `<button class="ft ch-item${it.chosen ? ' chosen' : ''}" data-item="${i}" data-hints="${hint}">${esc(it.label)}</button>`).join('')
+    + items.map((it, i) => `<button class="ft ch-item${it.chosen ? ' chosen' : ''}" data-item="${i}" data-hints="${hint}">`
+      + (it.swatch ? `<span class="ch-swatch" style="--a:${esc(it.swatch[0])};--b:${esc(it.swatch[1] ?? it.swatch[0])}"></span>` : '')
+      + `${esc(it.label)}</button>`).join('')
     + '</div></div>';
 }

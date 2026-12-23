@@ -83,6 +83,8 @@ public class NowActivity extends Screen {
         ((LinearLayout.LayoutParams) label.getLayoutParams()).topMargin = Ui.ipx(32);
         lineHeight(name, 1.1f);
         lineHeight(when, 1.2f);
+        // Marcellus tails (Fajr, Maghrib) reach the digits otherwise.
+        if (!t.ar) ((LinearLayout.LayoutParams) when.getLayoutParams()).topMargin += Ui.ipx(12);
 
         playButton = pill(Tokens.GOLD_400, 0);
         playLabel = (TextView) playButton.getChildAt(0);
@@ -101,11 +103,12 @@ public class NowActivity extends Screen {
         plp.topMargin = Ui.ipx(36 - r);
         col.addView(playButton, plp);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.ipx(420 + 2 * r), Ui.ipx(76 + 2 * r));
-        dlp.topMargin = Ui.ipx(18 - 2 * r);
+        dlp.topMargin = Ui.ipx(28 - 2 * r);
         col.addView(dismissButton, dlp);
 
         TextView hint = text(ui400, 22, Tokens.MIST_400);
         hint.setText(t.nowHint(Prefs.callCloseMinutes(this)));
+        hint.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-2, -2);
         hlp.topMargin = Ui.ipx(20 - r);
         col.addView(hint, hlp);

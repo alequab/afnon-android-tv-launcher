@@ -15,12 +15,64 @@ final class Ui {
     private Ui() {}
 
     static float scale = 1f;
+    /** The viewer's text size (Settings → Display, or the first-run setup): 1 as designed, up to TEXT_MAX. */
+    static float textScale = 1f;
+    static final int TEXT_MIN = 100, TEXT_MAX = 130;
 
     static void init(Context c) {
         scale = c.getResources().getDisplayMetrics().widthPixels / 1920f;
+        int pct = Prefs.of(c).getInt("text_size", TEXT_MIN);
+        textScale = Math.max(TEXT_MIN, Math.min(TEXT_MAX, pct)) / 100f;
     }
 
     static float px(float designPx) { return designPx * scale; }
+
+    /**
+     * A text size: design px on this screen, times the viewer's text size for reading text. Display text (60 design
+     * px and up: the clock, the countdown, prayer names in the arch) is already read across the room and keeps its
+     * size, so the boxes around it keep their room.
+     */
+    static float textPx(float designPx) { return designPx * scale * (designPx >= 60 ? 1f : textScale); }
+
+    /** The text sizes offered (percent): normal, large, largest. 115 is the most every screen was checked at. */
+    static final int[] TEXT_STEPS = {100, 108, 115};
+    /** Screen sizes offered (inches; the last means that and larger). */
+    static final int[] SCREENS = {32, 43, 50, 55, 65};
+
+    /**
+     * The text size for a screen of {@code inches} (16:9 diagonal) seen from {@code meters}: Afnon is drawn for 3 m
+     * from a 55″ screen (about 4.4 screen heights); text looks smaller in proportion to distance ÷ screen height,
+     * so a smaller screen or a farther seat gets a larger step. Never below normal.
+     */
+    /**
+     * The screen's diagonal in inches as the TV reports it (panel pixels ÷ its dpi), or -1 when that can't be true.
+     * Some TVs give their real panel (the TCL C06 says 46 dpi at 1280×720: 32″); many give a made-up dpi (160, 213,
+     * 320) that would mean a 9–15″ TV, so anything outside 24–110″ is ignored and the viewer picks the size.
+     */
+    static int detectedInches(Context c) {
+        try {
+            android.util.DisplayMetrics m = new android.util.DisplayMetrics();
+            ((android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(m);
+            if (m.xdpi <= 0 || m.ydpi <= 0) return -1;
+            double d = Math.hypot(m.widthPixels / m.xdpi, m.heightPixels / m.ydpi);
+            return d >= 24 && d <= 110 ? (int) Math.round(d) : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /** The nearest of the offered sizes (the last means that and larger). */
+    static int nearest(int[] offered, int v) {
+        int best = offered[0];
+        for (int o : offered) if (Math.abs(o - v) < Math.abs(best - v) || (o == offered[offered.length - 1] && v >= o)) best = o;
+        return best;
+    }
+
+    static int suggestedText(int inches, int meters) {
+        double height = inches * 0.0254 * 9 / Math.sqrt(16 * 16 + 9 * 9);
+        double need = meters / height / 4.38;
+        return need < 1.04 ? TEXT_STEPS[0] : need < 1.12 ? TEXT_STEPS[1] : TEXT_STEPS[2];
+    }
 
     static int ipx(float designPx) { return Math.round(designPx * scale); }
 

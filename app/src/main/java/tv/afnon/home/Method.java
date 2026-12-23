@@ -90,8 +90,10 @@ final class Method {
         return new Date[] {p.fajr, p.sunrise, p.dhuhr, p.asr, p.maghrib, p.isha};
     }
 
-    /** Minutes the method adds to Dhuhr, Asr and Maghrib (the same for all three), or 0. */
-    int dayAdjustment() {
-        return parameters().methodAdjustments.dhuhr;
+    /** Minutes the method adds to Dhuhr, Asr and Maghrib: most add one to Dhuhr alone. */
+    int[] dayAdjustments() {
+        if (this == MOROCCO_HABOUS) return new int[] {5, 0, 0};   // the ministry's own, inside Habous
+        PrayerAdjustments a = parameters().methodAdjustments;
+        return new int[] {a.dhuhr, a.asr, a.maghrib};
     }
 }

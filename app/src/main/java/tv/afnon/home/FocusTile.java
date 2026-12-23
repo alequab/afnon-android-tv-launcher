@@ -51,6 +51,12 @@ class FocusTile extends FrameLayout {
         setRest(Tokens.LAPIS_800, 0, 0);
     }
 
+    /** The focus ring's colour where the default (plaster) would vanish: on a plaster card. */
+    FocusTile setRing(int color) {
+        ring.setColor(color);
+        return this;
+    }
+
     /** Resting fill (0 for none) and border (width 0 for none). */
     FocusTile setRest(int fillColor, int borderColor, float borderWidthDesignPx) {
         restFill = fillColor;

@@ -33,19 +33,23 @@ import java.util.List;
  * content query --uri content://tv.afnon.home.setup/info     {"version","api","city","locale","adhan",...}
  * content query --uri content://tv.afnon.home.setup/cities   [{"id","ar","en","countryAr","countryEn","region"}]
  * content query --uri content://tv.afnon.home.setup/regions  [{"ar","en"}]
- * content query --uri content://tv.afnon.home.setup/apps     [{"p","ar","en","fav"}]   fav: slot 0-3, or -1
+ * content query --uri content://tv.afnon.home.setup/apps     [{"p","ar","en","fav"}]   fav: slot 0-5 (0-3 before API 4), or -1
  * content query --uri content://tv.afnon.home.setup/keys     [{"key","p"}]
  * content read  --uri content://tv.afnon.home.setup/icon/&lt;package&gt;   a 96 px PNG
  * content insert --uri content://tv.afnon.home.setup/settings --bind name:s:&lt;name&gt; --bind value:s:&lt;value&gt;
- *     city (an id from cities) · locale (ar|en|system) · favourites (packages, comma-separated, at most 4) ·
+ *     city (an id from cities) · locale (ar|en|id|system; id since API 4) ·
+ *     favourites (packages, comma-separated, at most 6; at most 4 before API 4) ·
  *     keys (KEY=package pairs, comma-separated; KEY is a keycode name or number) · adhan · remind_voice ·
  *     announce (on|off) · wifi_name (API 2: the Wi-Fi network's name as `cmd wifi status` gives it, kept for the
- *     network the TV is on now, for Home's pill where Location is off; the insert returns null off Wi-Fi)
+ *     network the TV is on now, for Home's pill where Location is off; the insert returns null off Wi-Fi) ·
+ *     update_channel (API 3: stable|dev, Afnon's updates; info gives it as "channel")
+ * info's "asset" (API 4): this build's file in a release, afnon.apk or afnon-live.apk, which share a version.
  * </pre>
  * Each query is one row with one column, "json". Bump {@link #API} when the contract changes; never break it.
  */
 public final class SetupProvider extends ContentProvider {
-    static final int API = 2;
+    /** 4: this fork's 2 and 3 (wifi_name, update_channel) with egyjs's 2 (six favourites, locale id). */
+    static final int API = 4;
     private static final int ICON_PX = 96;
 
     @Override
@@ -85,6 +89,8 @@ public final class SetupProvider extends ContentProvider {
         return new JSONObject()
             .put("version", version)
             .put("api", API)
+            .put("channel", Updates.dev(c) ? "dev" : "stable")
+            .put("asset", Updates.ASSET)
             .put("city", Prefs.city(c).id)
             .put("locale", Prefs.of(c).getString("locale", "system"))
             .put("adhan", Prefs.adhan(c))
@@ -137,11 +143,11 @@ public final class SetupProvider extends ContentProvider {
                 for (int i = 0; i < Prefs.CITIES.length; i++) if (Prefs.CITIES[i].id.equals(value)) Prefs.setCity(c, i);
                 break;
             case "locale":
-                if (Arrays.asList("ar", "en", "system").contains(value)) Prefs.of(c).edit().putString("locale", value).apply();
+                if (Arrays.asList("ar", "en", "id", "system").contains(value)) Prefs.of(c).edit().putString("locale", value).apply();
                 break;
             case "favourites": {
                 List<String> favs = new ArrayList<>();
-                for (String p : value.split(",")) if (!p.trim().isEmpty() && favs.size() < Apps.FAVOURITE_SLOTS) favs.add(p.trim());
+                for (String p : value.split(",")) if (!p.trim().isEmpty() && favs.size() < Apps.FAVOURITES_MAX) favs.add(p.trim());
                 Apps.saveFavourites(c, favs);
                 break;
             }
@@ -152,6 +158,10 @@ public final class SetupProvider extends ContentProvider {
             case "adhan": Prefs.setAdhan(c, on); break;
             case "remind_voice": Prefs.setRemindVoice(c, on); break;
             case "announce": Prefs.setAnnounce(c, on); break;
+            case "update_channel":
+                if (!"dev".equals(value) && !"stable".equals(value)) return null;
+                Updates.setDev(c, "dev".equals(value));
+                break;
             case "wifi_name":
                 if (!WifiName.remember(c, value.trim())) return null;
                 break;

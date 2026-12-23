@@ -133,8 +133,44 @@ public final class MainActivity extends Activity {
                 Ui.small(this, getString(R.string.g3_wireless)),
                 Ui.tvText(this, R.string.tv_wireless_en, R.string.tv_wireless_ar)), 10);
         add(step(4, R.string.g4_title, R.string.g4_body), 10);
+        add(buildCard(), 10);
         foot(Ui.primary(this, getString(R.string.guide_ready), v -> go(this::showFind)));
         back = this::finish;
+    }
+
+    /** Which Afnon goes on the TV: with or without the live player, from the stable or the dev channel. Kept. */
+    private View buildCard() {
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.label(this, getString(R.string.build_title)));
+        card.addView(pick(R.string.build_live, R.string.build_plain, "live", true), Ui.wide(this, 10));
+        card.addView(pick(R.string.channel_stable, R.string.channel_dev, "dev", false), Ui.wide(this, 8));
+        TextView help = Ui.small(this, getString(R.string.channel_help));
+        card.addView(help, Ui.wide(this, 8));
+        return card;
+    }
+
+    /** Two pills for one choice; the picked one in gold. The first pill means {@code key} = first. */
+    private View pick(int first, int second, String key, boolean firstMeans) {
+        LinearLayout row = Ui.row(this);
+        TextView a = Ui.chip(this, getString(first), false), b = Ui.chip(this, getString(second), false);
+        Runnable paint = () -> {
+            boolean on = getPreferences(MODE_PRIVATE).getBoolean(key, key.equals("live")) == firstMeans;
+            for (TextView t : new TextView[] {a, b}) {
+                boolean picked = (t == a) == on;
+                t.setTextColor(picked ? Ui.GOLD_400 : Ui.PLASTER);
+                t.setBackground(Ui.round(picked ? Ui.GOLD_SOFT : Ui.LAPIS_700, 99, this));
+                t.setSelected(picked);
+            }
+        };
+        a.setOnClickListener(v -> { getPreferences(MODE_PRIVATE).edit().putBoolean(key, firstMeans).apply(); paint.run(); });
+        b.setOnClickListener(v -> { getPreferences(MODE_PRIVATE).edit().putBoolean(key, !firstMeans).apply(); paint.run(); });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        row.addView(a, lp);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp2.setMarginStart(dp(8));
+        row.addView(b, lp2);
+        paint.run();
+        return row;
     }
 
     /** A numbered card: its title, then what to find on the TV (in both languages), with the detail after the first. */
@@ -545,12 +581,19 @@ public final class MainActivity extends Activity {
                     fail(g, getString(R.string.tv_too_old));
                     return;
                 }
-                String tag = Setup.latestTag();
+                boolean live = getPreferences(MODE_PRIVATE).getBoolean("live", true);
+                boolean dev = getPreferences(MODE_PRIVATE).getBoolean("dev", false);
+                String asset = Setup.asset(live);
+                String tag = Setup.tag(dev, asset);
+                if (tag == null) throw new IOException(getString(R.string.no_release));
                 version = tag == null ? "" : tag.replaceFirst("^v", "");
                 steps = Setup.steps(tag);
                 String onTv = tv.afnonVersion();
-                // Already the latest: nothing to download, but the setup runs again (it is safe to repeat).
-                boolean current = onTv != null && onTv.equals(version);
+                // Already the latest: nothing to download, but the setup runs again (it is safe to repeat). The builds
+                // with and without live share a version, so it must be the one picked too; an Afnon that doesn't say
+                // which it is (before SetupProvider API 4) is installed over.
+                org.json.JSONObject info = onTv != null && onTv.equals(version) ? tv.info() : null;
+                boolean current = info != null && asset.equals(info.optString("asset"));
                 post(g, () -> {
                     if (!version.isEmpty()) leadView.setText(getString(R.string.install_lead_version, version));
                     timeline = timeline();
@@ -568,7 +611,7 @@ public final class MainActivity extends Activity {
                     runSteps(g, a);
                     return;
                 }
-                File apk = Setup.download(getCacheDir(), (done, total) -> post(g, () -> {
+                File apk = Setup.download(getCacheDir(), tag, asset, (done, total) -> post(g, () -> {
                     if (total <= 0) return;
                     hero.progress(0.45f * done / total);
                     timeline.note(0, getString(R.string.mb_of, mb(done), mb(total)));
@@ -622,6 +665,8 @@ public final class MainActivity extends Activity {
      * as it stands; otherwise its command runs (done) and the check runs again (checked, or failed / not on this TV).
      */
     private void runSteps(int g, Adb a) throws IOException, InterruptedException {
+        // Afnon's own updates follow the channel picked here (SetupProvider API 3; an older Afnon ignores it).
+        if (tv != null) tv.set("update_channel", getPreferences(MODE_PRIVATE).getBoolean("dev", false) ? "dev" : "stable");
         boolean allRequired = true;
         for (int i = 0; i < steps.size(); i++) {
             Setup.Step s = steps.get(i);

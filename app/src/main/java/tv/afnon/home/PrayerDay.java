@@ -34,7 +34,11 @@ final class PrayerDay {
     /** The Hijri day's weekday (Calendar.SUNDAY…SATURDAY), which turns at Maghrib with its date. */
     final int weekday;
     final boolean ramadan;
+    /** The calendar day itself is fasted (30 Sha'ban's Maghrib is no iftar), and so is the next one. */
+    final boolean ramadanDay, ramadanTomorrow;
     final int hijriDay, hijriMonth, hijriYear;
+    /** Hijri days until 1 Ramadan in Rajab and Sha'ban (1 on its eve's day); -1 otherwise. */
+    final int daysToRamadan;
     final double qibla;
 
     /** With the saved location, method, Asr school, adjustments and Hijri adjustment (Afnon Settings). */
@@ -94,7 +98,7 @@ final class PrayerDay {
         friday = dow == Calendar.FRIDAY && eve == 0;
         kahf = weekday == Calendar.FRIDAY;
 
-        IslamicCalendar h = new IslamicCalendar();
+        IslamicCalendar h = hijriCalendar();
         h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
         h.setTime(now);
         if (hijriOffset + eve != 0) h.add(IslamicCalendar.DAY_OF_MONTH, hijriOffset + eve);
@@ -102,8 +106,23 @@ final class PrayerDay {
         hijriMonth = h.get(IslamicCalendar.MONTH);
         hijriYear = h.get(IslamicCalendar.YEAR);
         ramadan = hijriMonth == IslamicCalendar.RAMADAN;
+        ramadanDay = hijriMonthOf(now, hijriOffset) == IslamicCalendar.RAMADAN;
+        ramadanTomorrow = hijriMonthOf(now, 1 + hijriOffset) == IslamicCalendar.RAMADAN;
+        // Home's countdown from 1 Rajab: Hijri days to 1 Ramadan on the same calendar (Umm al-Qura with the offset),
+        // so it agrees with the date line above it; -1 outside Rajab and Sha'ban.
+        int left = -1;
+        if (hijriMonth == IslamicCalendar.RAJAB || hijriMonth == IslamicCalendar.SHABAN) {
+            IslamicCalendar r = (IslamicCalendar) h.clone();
+            for (left = 0; r.get(IslamicCalendar.MONTH) != IslamicCalendar.RAMADAN && left < 70; left++) r.add(IslamicCalendar.DAY_OF_MONTH, 1);
+        }
+        daysToRamadan = left;
 
         qibla = new Qibla(where).direction;
+    }
+
+    /** A Hijri calendar in the TV's own time zone, as the prayer times are: ICU keeps a default of its own. */
+    private static IslamicCalendar hijriCalendar() {
+        return new IslamicCalendar(android.icu.util.TimeZone.getTimeZone(java.util.TimeZone.getDefault().getID()));
     }
 
     /** The Umm al-Qura month (IslamicCalendar.MUHARRAM…) of the calendar day days after now's, at noon. */
@@ -112,7 +131,7 @@ final class PrayerDay {
         c.setTime(now);
         c.add(Calendar.DAY_OF_MONTH, days);
         c.set(Calendar.HOUR_OF_DAY, 12);
-        IslamicCalendar h = new IslamicCalendar();
+        IslamicCalendar h = hijriCalendar();
         h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
         h.setTime(c.getTime());
         return h.get(IslamicCalendar.MONTH);

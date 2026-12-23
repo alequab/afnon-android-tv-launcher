@@ -10,7 +10,7 @@ import android.view.View;
 final class Icon extends View {
     static final int WIFI = 0, GEAR = 1, COMPASS = 2, BELL = 3, BACK = 4, STAR = 5, MIHRAB = 6, RADIO = 7, PLAY = 8, STOP = 9, MOON = 10,
         INPUT = 11, NIGHT = 12, SUN = 13, LIVE = 14, EXPAND = 15, CHECK = 16,
-        FULL_MOON = 17, KAABA = 18, MOUNTAIN = 19, CALENDAR = 20;
+        FULL_MOON = 17, KAABA = 18, MOUNTAIN = 19, CALENDAR = 20, GRID = 21;
 
     private int kind;
     private final float strokeOn24;
@@ -206,6 +206,12 @@ final class Icon extends View {
             c.drawLine(16 * k, 3 * k, 16 * k, 6.5f * k, p);
             p.setStyle(Paint.Style.FILL);
             c.drawCircle(15.5f * k, 15 * k, 1.8f * k, p);
+        } else if (kind == GRID) {
+            // All apps: four rounded squares.
+            for (float[] q : new float[][] {{4, 4}, {13.5f, 4}, {4, 13.5f}, {13.5f, 13.5f}}) {
+                r.set(q[0] * k, q[1] * k, (q[0] + 6.5f) * k, (q[1] + 6.5f) * k);
+                c.drawRoundRect(r, 1.6f * k, 1.6f * k, p);
+            }
         } else if (kind == BACK) {
             // M15 5l-7 7 7 7: points to the start side, so it mirrors in Arabic.
             boolean flip = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
@@ -213,9 +219,23 @@ final class Icon extends View {
             c.drawLine(a * k, 5 * k, b * k, 12 * k, p);
             c.drawLine(b * k, 12 * k, a * k, 19 * k, p);
         } else {
-            c.drawCircle(12 * k, 12 * k, 9 * k, p);
-            c.drawLine(12 * k, 12 * k, 15.5f * k, 5.5f * k, p);
-            c.drawLine(12 * k, 12 * k, 8.5f * k, 18.5f * k, p);
+            // COMPASS: the ring and a needle, its north half filled and its south half drawn, so it reads as a compass
+            // and not as a slashed circle ("not allowed").
+            c.drawCircle(12 * k, 12 * k, 9.5f * k, p);
+            path.reset();
+            path.moveTo(15.6f * k, 5.6f * k);
+            path.lineTo(13.9f * k, 13.1f * k);
+            path.lineTo(10.1f * k, 10.9f * k);
+            path.close();
+            p.setStyle(Paint.Style.FILL);
+            c.drawPath(path, p);
+            p.setStyle(Paint.Style.STROKE);
+            path.reset();
+            path.moveTo(8.4f * k, 18.4f * k);
+            path.lineTo(13.9f * k, 13.1f * k);
+            path.lineTo(10.1f * k, 10.9f * k);
+            path.close();
+            c.drawPath(path, p);
         }
     }
 

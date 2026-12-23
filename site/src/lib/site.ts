@@ -1,10 +1,21 @@
 // Every page of the preview: one per TV screen or mode, in Arabic (default, at the root) and English (/en/).
 import type { Lang } from './text';
 
-export const REPO = 'https://github.com/egyjs/afnon-android-tv-launcher';
-export const APK = `${REPO}/releases/latest/download/afnon.apk`;
+// This fork (alequab): its releases carry afnon-live.apk (with the live Makkah and Madinah player), afnon.apk
+// (without it) and afnon-installer.apk (the phone installer). egyjs's own site links to his releases.
+export const REPO = 'https://github.com/alequab/afnon-android-tv-launcher';
+export const UPSTREAM = 'https://github.com/egyjs/afnon-android-tv-launcher';
+export const RELEASES = `${REPO}/releases`;
+export const APK = `${REPO}/releases/latest/download/afnon-live.apk`;
+export const APK_PLAIN = `${REPO}/releases/latest/download/afnon.apk`;
+export const INSTALLER = `${REPO}/releases/latest/download/afnon-installer.apk`;
 
 type L = Record<Lang, string>;
+/** A titled part of a page's text: paragraphs and an optional list. */
+/** A link under a section; 'page:<slug>' is a page of this site. The primary one is the section's button. */
+export type SectionLink = { label: string; href: string; primary?: boolean };
+/** A titled part of a page's text: paragraphs, a list (numbered when ordered) and links. */
+export type Section = { h: string; p?: string[]; items?: string[]; ordered?: boolean; links?: SectionLink[] };
 export type Page = {
   slug: string; // '' is Home
   screen: 'home' | 'prayer-day' | 'apps' | 'settings' | 'call' | 'screensaver';
@@ -13,6 +24,9 @@ export type Page = {
   title: L;
   description: L;
   body: Record<Lang, string[]>;
+  sections?: Record<Lang, Section[]>;
+  /** Text-led pages: the page's own text comes before the TV preview. */
+  textFirst?: boolean;
 };
 
 export const PAGES: Page[] = [
@@ -27,13 +41,155 @@ export const PAGES: Page[] = [
     body: {
       ar: [
         'أفنون يستبدل الشاشة الرئيسية لتلفاز أندرويد بشاشة واحدة هادئة. الصلاة القادمة وعدّها التنازلي داخل محراب، ومواقيت اليوم الستة في الأعلى، وتطبيقاتك المفضلة تحتها، والأذان يأتي إلى التلفاز وحده في وقته.',
-        'المواقيت تُحسب على التلفاز نفسه دون إنترنت، لـ 192 مدينة في 43 دولة، مع اختيار طريقة الحساب ومذهب العصر وتعديل التاريخ الهجري.',
+        'المواقيت تُحسب على التلفاز نفسه دون إنترنت، لـ 245 مدينة في 45 دولة، مع اختيار طريقة الحساب ومذهب العصر وتعديل التاريخ الهجري.',
         'هذه معاينة تفاعلية للشاشة: استخدم الأسهم ومفتاح Enter كأنها أزرار جهاز التحكم، أو اضغط بالفأرة. المواقيت محسوبة لمدينتك المختارة الآن.',
       ],
       en: [
         'Afnon replaces the stock launcher on an Android TV with one quiet screen. The next prayer and a live countdown sit inside a mihrab arch, the day’s six times run across the top, your favourite apps sit below, and the call to prayer comes to the TV by itself.',
-        'Times are calculated on the TV, fully offline, for 192 cities in 43 countries, with your choice of calculation method, Asr school and Hijri date offset.',
+        'Times are calculated on the TV, fully offline, for 245 cities in 45 countries, with your choice of calculation method, Asr school and Hijri date offset.',
         'This is a live preview of the screen: use the arrow keys and Enter like the remote, or click. The times are calculated for your chosen city right now.',
+      ],
+    },
+    sections: {
+      ar: [{ h: 'هذا الاشتقاق', p: ['هذه نسخة alequab من أفنون على GitHub، وفيها زيادات ليست في الأصل: تذكير الصيام، وتفاصيل اليوم، والتحديث من إصداراتها.'],
+        links: [{ label: 'زيادات هذا الاشتقاق', href: 'page:fork' }, { label: 'التثبيت', href: 'page:install', primary: true }] }],
+      en: [{ h: 'This fork', p: ["This is alequab's copy of Afnon on GitHub, with additions the original doesn't have: fasting reminders, the day in detail, and updates from its own releases."],
+        links: [{ label: "This fork's additions", href: 'page:fork' }, { label: 'Install', href: 'page:install', primary: true }] }],
+    },
+  },
+  {
+    slug: 'fork', screen: 'home', textFirst: true,
+    nav: { ar: 'زيادات هذا الاشتقاق', en: "This fork's additions" },
+    title: { ar: 'زيادات هذا الاشتقاق · أفنون', en: "This fork's additions · Afnon" },
+    description: {
+      ar: 'هذا اشتقاق من أفنون: نسخة منه في حساب alequab على GitHub، مبنية على أفنون \u20660.9\u2069 من egyjs، ومزيدة. فيه تذكير الصيام بعد كل صلاة، وتفاصيل اليوم بأحاديثها، والتحديث من إصداراته، وقناة تجريبية لنسخ الاختبار.',
+      en: "This is a fork of Afnon: a copy in alequab's GitHub account, built on egyjs's 0.9 with additions. It has fasting reminders after each prayer, the day in detail with its hadiths, updates from its own releases, and a dev channel for test builds.",
+    },
+    body: {
+      ar: ['الاشتقاق نسخة من مشروع في حساب آخر على GitHub، تُبنى عليها زيادات. وهذه الزيادات في هذا الاشتقاق وحده، وجُرّبت على تلفاز TCL. والمعاينة تحتها هي الرئيسية نفسها.'],
+      en: ['A fork is a copy of a project in another GitHub account, with additions built on it. These additions are in this fork only, tried on a TCL TV. The preview below is Home itself.'],
+    },
+    sections: {
+      ar: [
+        { h: 'تذكير الصيام', items: [
+          'تذكير بعد كل صلاة من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه.',
+          'يذكر أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة)، واسم يومه من الأسبوع، ووقت انتهاء السحور.',
+          'لكل صيام حديثه ومصدره. والاثنين والخميس تذكير هادئ واحد بعد المغرب، ومعه حديثه.',
+          'إذا وافق الصيام يوم الاثنين أو الخميس ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير».',
+          'زر تذكير الصيام بجانب التاريخ في الرئيسية، لمن فاته التذكير.',
+        ] },
+        { h: 'تفاصيل اليوم', items: [
+          'أوقات النهي، ووقت الاختيار ووقت الضرورة للعصر والعشاء، والضحى، والثلث الآخر من الليل.',
+          'ثلاثة أشكال: نصف دائرة، وصلاة بصلاة، وشريط اليوم.',
+          'لكل وقت حديثه بنصّه ومصدره، بعد مطابقته حرفًا بحرف.',
+        ] },
+        { h: 'رمضان وحجم الخط', items: [
+          'من أول رجب يعدّ سطر في المحراب الأيام الباقية إلى رمضان.',
+          'حجم الخط يناسب حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية قبل الحفظ.',
+          'إذا كانت ساعة التلفاز غير مضبوطة بعد انقطاع الكهرباء، توقفت المواقيت والأذان حتى تُضبط، بدل أن تظهر مواقيت خاطئة.',
+        ] },
+        { h: 'التحديث', items: [
+          'يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث من إصدارات هذا الاشتقاق وحده، ولا يثبّت إصدارات egyjs فوقه.',
+          'لا يُثبَّت شيء إلا بعد «تحديث الآن» في الرئيسية، أو من الإعدادات ← الجهاز ← تحديث أفنون.',
+          'قناتان: الثابتة للإصدارات المكتملة، والتجريبية لنسخ الاختبار قبل صدورها.',
+        ] },
+        { h: 'زيادات سابقة', items: [
+          'تشغيل التلفاز للأذان في الصلوات المختارة.',
+          '«أوشك وقت الصلاة على الانتهاء» بصوت لطفي خميس.',
+          'المحراب والوقت في شاشة التوقف أكبر بالخُمس.',
+          'اسم شبكة الواي فاي دون تشغيل خدمة الموقع.',
+          'البث المباشر من مكة والمدينة، في الملف \u2066afnon-live.apk\u2069 وحده.',
+        ], links: [{ label: 'التثبيت', href: 'page:install', primary: true }] },
+      ],
+      en: [
+        { h: 'Fasting reminders', items: [
+          "A reminder after each of the five prayers before a fast's suhoor: Fajr, Dhuhr and Asr of the day before, then its Maghrib and Isha.",
+          'Each says which day it is (first, second or last White Day, the day of Dhul-Hijjah), its weekday and when suhoor ends.',
+          'Every fast has its hadith and source. Mondays and Thursdays get one quiet reminder after Maghrib, with its hadith.',
+          'A fast that falls on a Monday or Thursday shows a line on joining both intentions, with Ibn Baz’s «وافق خيرًا على خير» (“good has met good”).',
+          'A fasting chip beside the date on Home, for a reminder you missed.',
+        ] },
+        { h: 'The day in detail', items: [
+          'The forbidden times, the chosen and necessity times for Asr and Isha, Duha, and the last third of the night.',
+          'Three looks: a half circle, one prayer at a time, and the day band.',
+          'Every window shows its hadith and source, matched word for word.',
+        ] },
+        { h: 'Ramadan and text size', items: [
+          'From 1 Rajab, a line in the arch counts the days left to Ramadan.',
+          'Text size suits the screen size and how far away you sit, with a preview of Home before saving.',
+          'If the TV’s clock is wrong after a power cut, prayer times and the adhan pause until it is set, instead of showing wrong times.',
+        ] },
+        { h: 'Updates', items: [
+          "Once a day Afnon asks GitHub for a newer release of this fork only, so egyjs's releases never install over it.",
+          'Nothing installs until Update now on Home, or Settings → Device → Afnon updates.',
+          'Two channels: Stable for finished releases, Dev for test builds before they come out.',
+        ] },
+        { h: 'Earlier additions', items: [
+          'Turning the TV on for the adhan, for the prayers picked.',
+          'The spoken «أوشك» (“nearly over”) before a prayer’s time ends, in Lutfi Khamis’s voice.',
+          'The screensaver’s arch and clock a fifth larger.',
+          'The Wi-Fi name without turning on Location.',
+          'The live Makkah and Madinah player, in afnon-live.apk only.',
+        ], links: [{ label: 'Install', href: 'page:install', primary: true }] },
+      ],
+    },
+  },
+  {
+    slug: 'install', screen: 'settings', textFirst: true,
+    nav: { ar: 'التثبيت', en: 'Install' },
+    title: { ar: 'التثبيت: من الهاتف أو بالملف، ثابتًا أو تجريبيًا · أفنون', en: 'Install: from a phone or the APK, stable or dev · Afnon' },
+    description: {
+      ar: 'في كل إصدار من إصدارات هذا الاشتقاق ثلاثة ملفات: \u2066afnon-installer.apk\u2069 للتثبيت من الهاتف، والملف \u2066afnon-live.apk\u2069 مع البث المباشر، والملف \u2066afnon.apk\u2069 من دونه.',
+      en: "Each of this fork's releases has three files: afnon-installer.apk to install from a phone, afnon-live.apk with the live player, and afnon.apk without it.",
+    },
+    body: {
+      ar: ['المعاينة تحت الخطوات هي الإعدادات. وفي التلفاز تُغيَّر القناة من الإعدادات ← الجهاز ← قناة التحديث.'],
+      en: ['The preview under the steps is Settings. On the TV, the channel is in Settings → Device → Update channel.'],
+    },
+    sections: {
+      ar: [
+        { h: 'التثبيت من الهاتف', p: ['أسهل طريقة، بلا حاسوب: يُثبَّت مثبّت الهاتف على هاتف أندرويد (\u20668\u2069 أو أحدث) على شبكة الواي فاي نفسها التي عليها التلفاز، ثم تُتّبع شاشاته:'], ordered: true, items: [
+          'التحضير: تشغيل خيارات المطوّر في التلفاز (الإعدادات ← تفضيلات الجهاز ← حول، ثم الضغط على «الإصدار» سبع مرات)، ثم تشغيل تصحيح USB أو التصحيح اللاسلكي من خيارات المطوّر.',
+          'اختيار النسخة: مع البث المباشر أو بدونه، والقناة الثابتة أو التجريبية.',
+          'الاتصال: يظهر التلفاز وحده، ثم الموافقة على «السماح بتصحيح USB» فيه.',
+          'التثبيت والإعداد: الملف وخطوات الإعداد، ثم المدينة والمفضلة وتنظيف التطبيقات المثبتة مسبقًا.',
+        ], links: [{ label: 'تنزيل مثبّت الهاتف', href: INSTALLER, primary: true }] },
+        { h: 'إذا لم يظهر التلفاز', items: [
+          'التأكد من أن الهاتف والتلفاز على شبكة الواي فاي نفسها.',
+          'كتابة عنوان التلفاز يدويًا: يظهر في إعدادات الشبكة فيه.',
+          'إذا لم تظهر رسالة «السماح بتصحيح USB»، فقد تكون خلف تطبيق آخر: الضغط على زر الرئيسية في التلفاز ثم المحاولة مرة أخرى.',
+          'إذا حذّر Play Protect من تطبيق غير معروف، فذلك لأن المثبّت لا يأتي من المتجر؛ ويمكن عرض تفاصيله ثم التثبيت.',
+        ] },
+        { h: 'تنزيل الملف بأداة adb', p: ['لمن عنده حاسوب وأداة adb: الملف \u2066afnon-live.apk\u2069 أو \u2066afnon.apk\u2069 من آخر إصدار، ثم خطوات الإعداد في الملف التمهيدي على GitHub.'],
+          links: [{ label: 'مع البث المباشر', href: APK }, { label: 'دون البث المباشر', href: APK_PLAIN }, { label: 'الملف التمهيدي', href: REPO + '#readme' }] },
+        { h: 'القناة التجريبية', items: [
+          'الثابتة: الإصدارات المكتملة وحدها، ورابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.',
+          'التجريبية: نسخ الاختبار أيضًا، مثل \u20660.9.0.2-dev.3\u2069، ويظهر رقمها في زر التحديث: «تحديث \u20660.9.0.2\u2069 تجريبي 3».',
+          'تُغيَّر القناة في التلفاز من الإعدادات ← الجهاز ← قناة التحديث، أو من بطاقة «أيّ أفنون» في مثبّت الهاتف.',
+          'العودة إلى الثابتة: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيُثبَّت فوقها وحده.',
+        ] },
+      ],
+      en: [
+        { h: 'From your phone', p: ['The easiest way, no computer: install the phone installer on an Android phone (8 or later) on the same Wi-Fi as the TV, then follow its screens:'], ordered: true, items: [
+          'Prepare: turn on Developer options on the TV (Settings → Device Preferences → About, then press Build seven times), then USB debugging or Wireless debugging in Developer options.',
+          'Which Afnon: with or without the live player, the Stable or Dev channel.',
+          'Connect: the TV shows up by itself; accept “Allow USB debugging?” on it.',
+          'Install and set up: the APK and the setup steps, then the city, favourites and a cleanup of preloaded apps.',
+        ], links: [{ label: 'Download the phone installer', href: INSTALLER, primary: true }] },
+        { h: 'If the TV doesn’t show up', items: [
+          'Check that the phone and the TV are on the same Wi-Fi.',
+          'Type the TV’s address by hand: it is in the TV’s network settings.',
+          'If “Allow USB debugging?” never appears, it may be behind another app: press Home on the TV and try again.',
+          'If Play Protect warns about an unknown app, that is because the installer is not from the store; open its details and install.',
+        ] },
+        { h: 'The APK with adb', p: ['With a computer and adb: afnon-live.apk or afnon.apk from the latest release, then the setup steps in the README on GitHub.'],
+          links: [{ label: 'With live', href: APK }, { label: 'Without live', href: APK_PLAIN }, { label: 'README', href: REPO + '#readme' }] },
+        { h: 'The dev channel', items: [
+          'Stable: finished releases only. GitHub’s “latest release” link never sees a test build.',
+          'Dev: test builds too, such as 0.9.0.2-dev.3; the update chip shows it as “Update 0.9.0.2 dev 3”.',
+          'Change it on the TV in Settings → Device → Update channel, or on the phone installer’s Which Afnon card.',
+          'Back to Stable: Android won’t go back to a lower version, so a test build stays until the next stable release, which then installs over it by itself.',
+        ] },
       ],
     },
   },
@@ -65,7 +221,7 @@ export const PAGES: Page[] = [
       en: 'Minutes before each prayer a card appears on Home, or a banner over whatever app is open, so you never miss a prayer while watching.',
     },
     body: {
-      ar: ['تختار في الإعدادات متى يظهر التذكير: قبل الصلاة بعشر دقائق أو بخمس عشرة، أو إيقافه. ويتحوّل إطار المحراب إلى الذهبي الفاتح في آخر ربع ساعة.'],
+      ar: ['تختار في الإعدادات متى يظهر التذكير: قبل الصلاة بـ 10 دقائق أو 15 دقيقة، أو إيقافه. ويتحوّل إطار المحراب إلى الذهبي الفاتح في آخر ربع ساعة.'],
       en: ['Settings picks when the reminder comes: 10 or 15 minutes before the prayer, or off. The arch outline turns light gold in the last quarter hour.'],
     },
   },
@@ -78,8 +234,8 @@ export const PAGES: Page[] = [
       en: 'At prayer time the call comes up over whatever is playing and the adhan plays by itself, with 14 voices and a separate Fajr adhan.',
     },
     body: {
-      ar: ['إذا كان التلفاز صامتًا أو صوته صفرًا يرتفع الصوت للأذان ثم يعود كما كان. وتُغلق الشاشة بزر الرجوع أو وحدها بعد عشر دقائق. (المعاينة على الويب لا تشغّل صوت الأذان.)'],
-      en: ['If the TV is muted or at zero, the volume comes up for the adhan and goes back afterwards. Back dismisses it, or it closes by itself after ten minutes. (The web preview does not play the adhan audio.)'],
+      ar: ['إذا كان التلفاز صامتًا أو صوته صفرًا يرتفع الصوت للأذان ثم يعود كما كان. وتُغلق الشاشة بزر الرجوع أو وحدها بعد 10 دقائق. (المعاينة على الويب لا تشغّل صوت الأذان.)'],
+      en: ['If the TV is muted or at zero, the volume comes up for the adhan and goes back afterwards. Back dismisses it, or it closes by itself after 10 minutes. (The web preview does not play the adhan audio.)'],
     },
   },
   {

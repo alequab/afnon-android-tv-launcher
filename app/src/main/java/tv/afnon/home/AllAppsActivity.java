@@ -1,6 +1,9 @@
 package tv.afnon.home;
 
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -20,7 +23,7 @@ import java.util.List;
  * All apps (design/AllApps.dc.html): five columns, three rows in view, paging a row at a time. The info bar
  * names the focused app and its place in favourites. Hold OK arranges favourites: a favourite moves earlier or
  * later; any other app can take a favourite's place (Home always has four). The chip shows the next prayer and
- * opens Prayer day; Back returns Home.
+ * opens Prayer day; Back returns Home. The same menu uninstalls apps the user installed.
  */
 public class AllAppsActivity extends Screen {
 
@@ -33,6 +36,8 @@ public class AllAppsActivity extends Screen {
     private List<String> favs = new ArrayList<>();
     private FocusTile backButton, chip;
     private TextView chipLabel, chipTime, infoName, infoNote, count;
+    /** The info bar's key hints. */
+    private LinearLayout keys;
     private int topRow;
     private PrayerDay day;
     private long lastMinute = -1;
@@ -48,6 +53,8 @@ public class AllAppsActivity extends Screen {
     private boolean swallowOkUp;
     /** The tile the menu was opened from, focused again when it closes without a change. */
     private int menuFrom;
+    /** The app sent to the system uninstaller, checked again when the screen comes back. */
+    private String uninstalling;
 
     @Override
     void build() {
@@ -63,7 +70,7 @@ public class AllAppsActivity extends Screen {
         backButton.setLook(f -> back.setColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         backButton.setContentDescription(t.back());
         backButton.setOnClickListener(v -> finish());
-        backButton.setOnFocusChangeListener((v, has) -> { if (has) info(t.back(), t.hintBackHome()); });
+        backButton.setOnFocusChangeListener((v, has) -> { if (has) { info(t.back(), ""); keysFor(false); } });
         placeTile(backButton, 96, 56, 72, 72);
 
         LinearLayout head = new LinearLayout(this);
@@ -89,7 +96,7 @@ public class AllAppsActivity extends Screen {
         cr.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
         Icon mihrab = new Icon(this, Icon.MIHRAB, 2f);
         chipLabel = text(ui400, 26, Tokens.GOLD_400);
-        chipTime = text(display, 32, Tokens.PLASTER_100);
+        chipTime = text(numbers, 32, Tokens.PLASTER_100);
         chipTime.setTextDirection(View.TEXT_DIRECTION_LTR);
         chipTime.setIncludeFontPadding(false);
         cr.addView(mihrab, new LinearLayout.LayoutParams(Ui.ipx(26), Ui.ipx(26)));
@@ -106,7 +113,7 @@ public class AllAppsActivity extends Screen {
             mihrab.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
         });
         chip.setOnClickListener(v -> startActivity(new Intent(this, PrayerDayActivity.class)));
-        chip.setOnFocusChangeListener((v, has) -> { if (has) info(t.today(), t.hintOk(t.today())); });
+        chip.setOnFocusChangeListener((v, has) -> { if (has) { info(t.today(), ""); keysFor(false); } });
         placeEnd(chip, 96, 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
 
         float w = (1728 - (COLS - 1) * GAP) / COLS;
@@ -131,19 +138,14 @@ public class AllAppsActivity extends Screen {
         who.addView(infoNote);
         ((LinearLayout.LayoutParams) infoNote.getLayoutParams()).topMargin = Ui.ipx(6);
         bar.addView(who, new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        LinearLayout keys = new LinearLayout(this);
-        List<String> h = new ArrayList<>();
-        h.add(t.hintOpen());
-        h.add(t.hintHold());
-        h.add(t.hintBackHome());
-        for (int i = 0; i < h.size(); i++) {
-            TextView k = text(ui400, 22, Tokens.MIST_400);
-            k.setText(h.get(i));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            if (i > 0) lp.setMarginStart(Ui.ipx(36));
-            keys.addView(k, lp);
-        }
+        keys = new LinearLayout(this);
+        keysFor(true);
         bar.addView(keys, new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL));
+        // As tall with a name alone (Back) as with a note under it.
+        infoName.setText(t.back());
+        infoNote.setText(t.back());
+        bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        bar.setMinimumHeight(bar.getMeasuredHeight());
         place(bar, 96, 830, 1728, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         setContentView(root);
@@ -166,8 +168,8 @@ public class AllAppsActivity extends Screen {
         ImageView icon = new ImageView(this);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         Apps.showIcon(icon, Apps.icon(this, pkg));
-        mono.addView(icon, new FrameLayout.LayoutParams(Ui.ipx(40), Ui.ipx(40), Gravity.CENTER));
-        top.addView(mono, new FrameLayout.LayoutParams(Ui.ipx(56), Ui.ipx(56), Gravity.START | Gravity.TOP));
+        mono.addView(icon, new FrameLayout.LayoutParams(Ui.ipx(52), Ui.ipx(52), Gravity.CENTER));
+        top.addView(mono, new FrameLayout.LayoutParams(Ui.ipx(68), Ui.ipx(68), Gravity.START | Gravity.TOP));
         int favAt = favs.indexOf(pkg);
         Icon star = null;
         if (favAt >= 0) {
@@ -178,9 +180,9 @@ public class AllAppsActivity extends Screen {
         String name = Apps.name(this, t, pkg);
         TextView label = text(ui500, 26, Tokens.PLASTER_100);
         label.setText(name);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(56)));
+        atStart(label);
+        fit(label, 26, 22, Ui.px((1728 - (COLS - 1) * GAP) / COLS - 48));
+        col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(68)));
         col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         col.addView(label, new LinearLayout.LayoutParams(-1, -2));
         b.addView(col, new FrameLayout.LayoutParams(-1, -1));
@@ -197,15 +199,27 @@ public class AllAppsActivity extends Screen {
         });
         b.setOnClickListener(v -> Apps.launch(this, pkg));
         b.setOnFocusChangeListener((v, has) -> {
-            if (has) info(name, favAt >= 0 ? t.favNote(favAt + 1) : t.notFav());
+            if (!has) return;
+            info(name, favAt >= 0 ? t.favNote(favAt + 1) : t.notFav());
+            keysFor(true);
         });
         return b;
+    }
+
+    /** The bar's keys: an app opens, and is arranged by holding OK; Back and the chip only open. */
+    private void keysFor(boolean app) {
+        List<String> h = new ArrayList<>();
+        h.add(t.hintOpen());
+        if (app) h.add(t.hintHold());
+        h.add(t.hintBackHome());
+        setHints(keys, h);
     }
 
     private void info(String name, String note) {
         infoName.setText(name);
         infoName.setTextDirection(Apps.isLatin(name) ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
         infoNote.setText(note);
+        infoNote.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     // ---------------------------------------------------------------- live chip
@@ -222,7 +236,7 @@ public class AllAppsActivity extends Screen {
             if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
             chipLabel.setText(t.chip(names[day.nextIndex]));
         }
-        chipTime.setText(t.d(duration(secondsUntil(day.nextTime, now), false)));
+        chipTime.setText(t.d(durationUp(secondsUntil(day.nextTime, now))));
     }
 
     // ---------------------------------------------------------------- focus and paging
@@ -323,13 +337,17 @@ public class AllAppsActivity extends Screen {
         if (at >= 0) {
             if (at > 0) { labels.add(t.moveEarlier()); menuActions.add(() -> swapFav(at, at - 1, pkg)); }
             if (at < favs.size() - 1) { labels.add(t.moveLater()); menuActions.add(() -> swapFav(at, at + 1, pkg)); }
+            // At four, another app would only take its place on Home's row.
+            if (favs.size() > Apps.FAVOURITE_SLOTS) { labels.add(t.removeFav()); menuActions.add(() -> removeFav(at)); }
         } else {
+            if (favs.size() < Apps.FAVOURITES_MAX) { labels.add(t.addFav()); menuActions.add(() -> addFav(pkg)); }
             for (int j = 0; j < favs.size(); j++) {
                 final int slot = j;
                 labels.add(t.putInPlaceOf(Apps.name(this, t, favs.get(j))));
                 menuActions.add(() -> replaceFav(slot, pkg));
             }
         }
+        if (removable(pkg)) { labels.add(t.uninstall()); menuActions.add(() -> uninstall(pkg)); }
         labels.add(t.cancel());
         menuActions.add(null);
 
@@ -347,11 +365,13 @@ public class AllAppsActivity extends Screen {
         bg.setCornerRadius(Ui.px(24));
         bg.setStroke(Ui.ipx(2), Tokens.GOLD_400_60);
         card.setBackground(bg);
-        TextView title = text(displayBold, 48, Tokens.GOLD_400);
         String name = Apps.name(this, t, pkg);
+        // An Arabic name in Amiri in every language, a Latin one in the screen's own face.
+        TextView title = text(Apps.isLatin(name) ? displayBold : getResources().getFont(R.font.amiri_bold), 48, Tokens.GOLD_400);
         title.setText(name);
         title.setTextDirection(Apps.isLatin(name) ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
-        card.addView(title);
+        atStart(title);
+        card.addView(title, new LinearLayout.LayoutParams(-1, -2));
         lineHeight(title, 1.2f);
         for (int i = 0; i < labels.size(); i++) {
             FocusTile item = new FocusTile(this, 36);
@@ -361,11 +381,12 @@ public class AllAppsActivity extends Screen {
             l.setText(labels.get(i));
             l.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             l.setPadding(Ui.ipx(32), 0, Ui.ipx(32), 0);
+            fit(l, 26, 20, Ui.px(820 - 2 * 48 - 2 * 32));
             item.addView(l, new FrameLayout.LayoutParams(-1, -1));
             item.setLook(f -> l.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
             float r = FocusTile.REACH;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.ipx(72 + 2 * r));
-            lp.topMargin = Ui.ipx(i == 0 ? 24 - r : 12 - 2 * r);
+            lp.topMargin = Ui.ipx(i == 0 ? 24 - r : 20 - 2 * r);
             card.addView(item, lp);
             menuItems.add(item);
         }
@@ -404,6 +425,46 @@ public class AllAppsActivity extends Screen {
         else focusTile(menuFrom);
     }
 
+    /** Apps the user installed (or a system app's update); never Afnon itself. */
+    private boolean removable(String pkg) {
+        if (pkg.equals(getPackageName())) return false;
+        try {
+            int f = getPackageManager().getApplicationInfo(pkg, 0).flags;
+            return (f & ApplicationInfo.FLAG_SYSTEM) == 0 || (f & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** Android's own confirmation dialog does the removal; onResume rebuilds the grid if it went. */
+    private void uninstall(String pkg) {
+        uninstalling = pkg;
+        focusTile(menuFrom);
+        try {
+            startActivity(new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)));
+        } catch (RuntimeException e) {
+            uninstalling = null;
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String pkg = uninstalling;
+        uninstalling = null;
+        if (pkg == null) return;
+        try {
+            getPackageManager().getApplicationInfo(pkg, 0);
+            focusPkg = pkg;
+        } catch (PackageManager.NameNotFoundException gone) {
+            int at = apps.indexOf(pkg);
+            if (at >= 0 && at + 1 < apps.size()) focusPkg = apps.get(at + 1);
+            else if (at > 0) focusPkg = apps.get(at - 1);
+        }
+        Apps.forget();
+        build();
+    }
+
     private void swapFav(int a, int b, String pkg) {
         List<String> f = new ArrayList<>(favs);
         String x = f.get(a);
@@ -419,6 +480,22 @@ public class AllAppsActivity extends Screen {
         f.set(slot, pkg);
         Apps.saveFavourites(this, f);
         focusPkg = pkg;
+        build();
+    }
+
+    /** At the end of Home's row; Move earlier brings it forward. */
+    private void addFav(String pkg) {
+        List<String> f = new ArrayList<>(favs);
+        f.add(pkg);
+        Apps.saveFavourites(this, f);
+        focusPkg = pkg;
+        build();
+    }
+
+    private void removeFav(int slot) {
+        List<String> f = new ArrayList<>(favs);
+        focusPkg = f.remove(slot);
+        Apps.saveFavourites(this, f);
         build();
     }
 }

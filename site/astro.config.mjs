@@ -6,7 +6,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://egyjs.github.io',
+  // This fork's own Pages site (egyjs's is egyjs.github.io).
+  site: 'https://alequab.github.io',
   base: '/afnon-android-tv-launcher',
   trailingSlash: 'always',
   integrations: [sitemap({ i18n: { defaultLocale: 'ar', locales: { ar: 'ar', en: 'en' } } })],

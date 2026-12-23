@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class PrayerDayActivity extends Screen {
 
-    private static final int ROWS = 6, HOME = ROWS, ROOM = ROWS + 1;
+    private static final int ROWS = 6, HOME = ROWS, ROOM = ROWS + 1, DETAILS = ROWS + 2;
     private static final float ROW_TOP = 236, ROW_H = 104, ROW_GAP = 12;
 
     private final FocusTile[] row = new FocusTile[ROWS];
@@ -30,7 +30,7 @@ public class PrayerDayActivity extends Screen {
     private final Icon[] bellIcon = new Icon[ROWS];
     /** 0 past, 1 now, 2 upcoming; the row's resting look. */
     private final int[] state = new int[ROWS];
-    private FocusTile homePill;
+    private FocusTile homePill, detailsPill;
     private TextView dates, degrees, direction, northLabel, qiblaHint, roomLabel;
     private QiblaView dial;
     private FocusTile roomButton;
@@ -58,7 +58,8 @@ public class PrayerDayActivity extends Screen {
     @Override
     void build() {
         newRoot();
-        buildArch(500, 24, 16, Tokens.MIST_400, 0);
+        // Info column and hint line sit where Home has them, so nothing shifts when this screen opens over it.
+        buildArch(488, 24, 16, Tokens.MIST_400, 0);
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.VERTICAL);
@@ -73,6 +74,7 @@ public class PrayerDayActivity extends Screen {
         place(head, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         homePill = homePill();
+        detailsPill = detailsPill();
 
         for (int i = 0; i < ROWS; i++) row[i] = prayerRow(i);
 
@@ -80,7 +82,7 @@ public class PrayerDayActivity extends Screen {
 
         hints = new LinearLayout(this);
         hints.setOrientation(LinearLayout.HORIZONTAL);
-        place(hints, Tokens.COURT_X, 976, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        place(hints, Tokens.COURT_X, 962, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         setContentView(root);
         lastMinute = -1;
@@ -115,6 +117,36 @@ public class PrayerDayActivity extends Screen {
         return b;
     }
 
+    /** The day in detail (DayTimesActivity), beside the Home pill. */
+    private FocusTile detailsPill() {
+        FocusTile b = new FocusTile(this, 36);
+        b.setRest(0, Tokens.LINE_SOFT, 2);
+        TextView label = text(ui400, 24, Tokens.PLASTER_100);
+        label.setText(t.day("open"));
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
+        b.addView(label, new FrameLayout.LayoutParams(-2, -1));
+        b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
+        b.setOnClickListener(v -> startActivity(new android.content.Intent(this, DayTimesActivity.class)));
+        b.setOnFocusChangeListener((v, has) -> {
+            if (has) {
+                List<String> h = new ArrayList<>();
+                h.add(t.hintOk(t.day("open")));
+                h.add(t.day("hintDetails"));
+                setHints(hints, h);
+            }
+        });
+        placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W) + 230, 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
+        // Once the Home pill is measured, sit 28px beyond it: clear of its ring when it has focus.
+        homePill.post(() -> {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) b.getLayoutParams();
+            int reach = Ui.ipx(FocusTile.REACH);
+            lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + 28) + homePill.getWidth() - 3 * reach);
+            b.setLayoutParams(lp);
+        });
+        return b;
+    }
+
     private FocusTile prayerRow(int i) {
         FocusTile b = new FocusTile(this, 16);
         b.setFocusScale(1.04f);
@@ -123,19 +155,20 @@ public class PrayerDayActivity extends Screen {
         r.setPaddingRelative(Ui.ipx(28), 0, Ui.ipx(20), 0);
         rowName[i] = text(ui400, 32, Tokens.PLASTER_100);
         rowStatus[i] = text(ui400, 22, Tokens.PLASTER_100);
-        rowStatus[i].setAlpha(0.85f);
         rowTime[i] = text(numbers, 40, Tokens.PLASTER_100);
         rowTime[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
         rowTime[i].setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         rowTime[i].setMinWidth(Ui.ipx(120));
         rowTime[i].setSingleLine(true);
+        rowTime[i].setGravity(Gravity.CENTER_VERTICAL);
+        if (t.ar && t.eastern) centreDigits(rowTime[i], "٠١٢٣٤٥٦٧٨٩");
         bell[i] = new FrameLayout(this);
         bellIcon[i] = new Icon(this, Icon.BELL, 2f);
         bell[i].addView(bellIcon[i], new FrameLayout.LayoutParams(Ui.ipx(26), Ui.ipx(26), Gravity.CENTER));
 
         r.addView(rowName[i], new LinearLayout.LayoutParams(0, -2, 1));
         r.addView(rowStatus[i], gap(new LinearLayout.LayoutParams(-2, -2)));
-        r.addView(rowTime[i], gap(new LinearLayout.LayoutParams(-2, -2)));
+        r.addView(rowTime[i], gap(new LinearLayout.LayoutParams(-2, -1)));   // the row's height: Amiri's م needs it
         r.addView(bell[i], gap(new LinearLayout.LayoutParams(Ui.ipx(56), Ui.ipx(56))));
         b.addView(r, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> paintRow(i));
@@ -201,6 +234,7 @@ public class PrayerDayActivity extends Screen {
         lineHeight(direction, 1.3f);
         qiblaHint.setIncludeFontPadding(false);
         lineHeightPx(qiblaHint, Ui.ipx(20 * 1.4f));
+        tails(qiblaHint);
         panel.setClipChildren(false);
         place(panel, 1424, 236, 400, 698);
 
@@ -353,13 +387,18 @@ public class PrayerDayActivity extends Screen {
             paintRow(i);
         }
 
-        degrees.setText(t.d(Math.round(day.qibla) + "°"));
+        // One column for the times, so the words beside them line up.
+        float widest = Ui.px(120);
+        for (TextView v : rowTime) widest = Math.max(widest, android.text.Layout.getDesiredWidth(v.getText(), v.getPaint()));
+        for (TextView v : rowTime) v.setMinWidth((int) Math.ceil(widest));
+
         int facing = facing();
         roomLabel.setText(t.roomButton(facing >= 0));
         if (facing < 0) {
             // Room direction unknown: north-up, as in the design.
             dial.setNorth(Double.NaN);
             dial.setBearing(day.qibla);
+            degrees.setText(t.d(Math.round(day.qibla) + "°"));
             northLabel.setText(t.north());
             direction.setText(t.qiblaDirection(day.qibla));
             qiblaHint.setText(t.qiblaHint());
@@ -368,10 +407,15 @@ public class PrayerDayActivity extends Screen {
             double relative = ((day.qibla - facing) % 360 + 360) % 360;
             dial.setNorth((360 - facing) % 360);
             dial.setBearing(relative);
+            // How far to turn from the TV, as the needle and the words say; not the compass bearing.
+            degrees.setText(t.d(Math.round(Math.min(relative, 360 - relative)) + "°"));
             northLabel.setText(t.tvMarker());
             direction.setText(t.qiblaRelative(relative));
             qiblaHint.setText(t.facingLine(facing));
         }
+        // One line, or it pushes the hint onto the button.
+        fit(direction, 24, 20, Ui.px(400 - 2 * 32));
+        lineHeight(direction, 1.3f);
     }
 
     private boolean bellOn(int i) {
@@ -429,6 +473,8 @@ public class PrayerDayActivity extends Screen {
         int from = current();
         int to;
         if (from < 0) to = day.nextIndex;
+        else if (from == DETAILS) to = k == KeyEvent.KEYCODE_DPAD_RIGHT ? HOME : (k == KeyEvent.KEYCODE_DPAD_DOWN ? 0 : -1);
+        else if (from == HOME && k == KeyEvent.KEYCODE_DPAD_LEFT) to = DETAILS;
         else if (from == ROOM) to = k == KeyEvent.KEYCODE_DPAD_LEFT ? lastRow : (k == KeyEvent.KEYCODE_DPAD_UP ? HOME : -1);
         else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) to = from == HOME ? -1 : ROOM;
         else if (k == KeyEvent.KEYCODE_DPAD_LEFT) to = -1;
@@ -436,6 +482,7 @@ public class PrayerDayActivity extends Screen {
         else if (k == KeyEvent.KEYCODE_DPAD_UP) to = from == 0 ? HOME : from - 1;
         else to = Math.min(ROWS - 1, from + 1);
         if (to == HOME) homePill.requestFocus();
+        else if (to == DETAILS) detailsPill.requestFocus();
         else if (to == ROOM) roomButton.requestFocus();
         else if (to >= 0) row[to].requestFocus();
         return true;
@@ -470,6 +517,7 @@ public class PrayerDayActivity extends Screen {
         View f = getCurrentFocus();
         if (f == homePill) return HOME;
         if (f == roomButton) return ROOM;
+        if (f == detailsPill) return DETAILS;
         for (int i = 0; i < ROWS; i++) if (row[i] == f) return i;
         return -1;
     }

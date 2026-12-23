@@ -5,8 +5,10 @@ import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.provider.Settings;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -24,7 +26,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Afnon Settings (design/Settings.dc.html): sections down the start side, the section's rows beside them, and a
@@ -43,7 +44,9 @@ public class SettingsActivity extends Screen {
     private static final int PRAYER = 0, ADJUST = 1, REMINDERS = 2, RADIO = 3, DISPLAY = 4, NETWORK = 5, DEVICE = 6,
         NEWS = 7, SECTIONS = 8;
     private static final int VALUE = 0, SEG = 1, STEP = 2, TOGGLE = 3;
-    private static final float ROWS_TOP = 112, ROW_H = 88, ROW_GAP = 10;
+    private static final float ROWS_TOP = 112, ROW_H = 88, ROW_GAP = 10, ROWS_END = 948;
+    /** Row pitch for the section on screen: ROW_H + ROW_GAP, less when the rows would reach the hint line. */
+    private float rowStep = ROW_H + ROW_GAP;
     private static final float NAV_TOP = 152, NAV_H = 76, NAV_GAP = 10;
 
     /** One row: what it shows and what OK (and ◀▶ while editing) do. */
@@ -63,6 +66,9 @@ public class SettingsActivity extends Screen {
 
         /** VALUE rows. */
         String value() { return ""; }
+
+        /** What OK does: a VALUE row that opens another screen says so. */
+        String hint() { return kind == VALUE ? t.hintChoose() : kind == TOGGLE ? t.hintSwitch() : t.hintEdit(); }
 
         /** SEG rows: the choices (already in the screen's digits) and the chosen one. */
         String[] segs() { return new String[0]; }
@@ -94,6 +100,8 @@ public class SettingsActivity extends Screen {
     }
 
     private int section = PRAYER;
+    /** Opens Display & language on the size rows (Home's first run). */
+    static final String EXTRA_SIZE_SETUP = "size_setup";
     private boolean onNav = true;
     private int rowIndex;
     private final FocusTile[] nav = new FocusTile[SECTIONS];
@@ -118,6 +126,17 @@ public class SettingsActivity extends Screen {
         // old root (newRoot forgets it), and its adhan preview.
         stopPreview();
         editing = null;
+        // A rebuild (the text size saved) starts from a new root: the live view's views went with the old one.
+        sizeViews.clear();
+        sizePanel = null;
+        // First run (MainActivity.sizeSetupOnce): open on the screen-size row, the first of the size rows.
+        boolean sizeSetup = getIntent() != null && getIntent().getBooleanExtra(EXTRA_SIZE_SETUP, false);
+        if (sizeSetup) {
+            getIntent().removeExtra(EXTRA_SIZE_SETUP);
+            section = DISPLAY;
+            onNav = false;
+            rowIndex = 0;
+        }
         newRoot();
         root.setBackgroundColor(Tokens.LAPIS_900);
         readClockFormat();
@@ -144,11 +163,11 @@ public class SettingsActivity extends Screen {
 
         LinearLayout preview = new LinearLayout(this);
         preview.setOrientation(LinearLayout.VERTICAL);
-        preview.setPadding(Ui.ipx(24), Ui.ipx(20), Ui.ipx(24), Ui.ipx(20));
+        preview.setPadding(Ui.ipx(24), Ui.ipx(18), Ui.ipx(24), 0);
         preview.setBackground(round(Tokens.LAPIS_800, 16));
         TextView pl = text(ui400, 20, Tokens.MIST_400);
         pl.setText(t.preview());
-        previewValue = text(display, Tokens.FONT_SIZE_DISPLAY_XS, Tokens.GOLD_400);
+        previewValue = text(numbers, Tokens.FONT_SIZE_DISPLAY_XS, Tokens.GOLD_400);
         preview.addView(pl);
         preview.addView(previewValue);
         lineHeight(previewValue, 1.2f);
@@ -174,6 +193,8 @@ public class SettingsActivity extends Screen {
         showSection();
         if (onNav || rows.isEmpty()) focusNav();
         else focusRow(Math.min(rowIndex, rows.size() - 1));
+        // On this root (on the first build there is none before newRoot), once its rows are up.
+        if (sizeSetup) root.post(this::showSizePanel);
     }
 
     @Override
@@ -226,6 +247,8 @@ public class SettingsActivity extends Screen {
         if (section == NETWORK) sectionLabel.setText(t.sectionNetwork(null));
         for (int i = 0; i < SECTIONS; i++) styleNav(i);
         rows.addAll(rowsFor(section));
+        // A long section (Reminders has nine rows) steps its rows closer so the last one stays clear of the hint line.
+        rowStep = Math.min(ROW_H + ROW_GAP, (ROWS_END - ROWS_TOP + ROW_GAP) / Math.max(1, rows.size()));
         for (int i = 0; i < rows.size(); i++) addRow(rows.get(i), i);
         if (newsPage != null) root.removeView(newsPage);
         newsPage = section == NEWS ? newsPage() : null;
@@ -248,7 +271,10 @@ public class SettingsActivity extends Screen {
             list.addView(head, hlp);
             for (int i = 1; i < group.length; i++) {
                 TextView line = text(ui400, 24, Tokens.PLASTER_100);
-                line.setText("•  " + t.d(group[i]));
+                // Wrapped lines start under the words, not under the bullet.
+                android.text.SpannableString said = new android.text.SpannableString("•  " + t.d(t.us(group[i])));
+                said.setSpan(new android.text.style.LeadingMarginSpan.Standard(0, Math.round(line.getPaint().measureText("•  "))), 0, said.length(), 0);
+                line.setText(said);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
                 lp.topMargin = Ui.ipx(10);
                 list.addView(line, lp);
@@ -292,7 +318,7 @@ public class SettingsActivity extends Screen {
                 new Row(VALUE) {
                     String label() { return t.location(); }
                     String help() { Prefs.City city = Prefs.city(c); return t.locationHelp(city.lat, city.lng); }
-                    String value() { Prefs.City city = Prefs.city(c); return t.ar ? t.place(city.ar, city.countryAr) : t.place(city.en, city.countryEn); }
+                    String value() { Prefs.City city = Prefs.city(c); return t.place(t.cityOf(city), t.countryOf(city)); }
                     void open() {
                         // The next list opens once this chooser has closed (closeChooser runs after the pick).
                         openChooser(t.region(), t.regions(), Prefs.region(Prefs.city(c)),
@@ -333,6 +359,7 @@ public class SettingsActivity extends Screen {
                     String label() { return t.roomRow(); }
                     String help() { return t.roomHelp(); }
                     String value() { int f = facing(); return f < 0 ? t.notSet() : t.bearingLabel(f); }
+                    String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(c, PrayerDayActivity.class).putExtra("room", true)); }
                 });
             case REMINDERS: return Arrays.asList(
@@ -446,9 +473,23 @@ public class SettingsActivity extends Screen {
                     }
                     void select(int i) { Prefs.setRadioScreenOff(c, minutes[i]); }
                 });
-            case DISPLAY: return Arrays.asList(
+            case DISPLAY: {
+                List<Row> list = new ArrayList<>(Arrays.asList(
+                // Screen size, seat distance and text size, one row: OK opens the live view (showSizePanel) with
+                // all three and Home's preview. Home opens it once, on first run (MainActivity.sizeSetupOnce).
+                new Row(VALUE) {
+                    String label() { return t.sizeRow(); }
+                    String help() { return t.sizeHelp(); }
+                    String value() {
+                        return t.inches(screenInches(), screenInches() == SCREENS[SCREENS.length - 1]) + t.sep()
+                            + t.meters(prefs().getInt("size_distance", 3), false) + t.sep()
+                            + t.textSizes()[indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0]))];
+                    }
+                    String hint() { return t.hintOpen(); }
+                    void open() { showSizePanel(); }
+                },
                 new Row(SEG) {
-                    final String[] values = {"system", "ar", "en"};
+                    final String[] values = {"system", "ar", "en", "id"};
                     String label() { return t.language(); }
                     String help() { return t.languageHelp(); }
                     String[] segs() { return t.languages(); }
@@ -469,6 +510,21 @@ public class SettingsActivity extends Screen {
                     int selected() { return Math.max(0, Arrays.asList(values).indexOf(Prefs.clock(c))); }
                     void select(int i) { prefs().edit().putString("clock", values[i]).apply(); readClockFormat(); }
                 },
+                new Row(VALUE) {
+                    String label() { return t.themeRow(); }
+                    String help() { return t.themeHelp(); }
+                    String value() { return t.themes()[Prefs.theme(c)]; }
+                    // Every colour changes, as for night mode: rebuild this screen where it is, in the new scheme.
+                    void open() {
+                        // Each scheme's sample: its ground, with its raised colour in the middle.
+                        int[][] samples = new int[Tokens.THEMES.length][];
+                        for (int i = 0; i < samples.length; i++) {
+                            samples[i] = new int[] {Tokens.Schemes.LAPIS_900[i], Tokens.Schemes.LAPIS_700[i]};
+                        }
+                        openChooser(t.themeRow(), t.themes(), samples, Prefs.theme(c),
+                            i -> { Prefs.setTheme(c, i); relaunch(); }, null);
+                    }
+                },
                 new Row(TOGGLE) {
                     String label() { return t.nightRow(); }
                     String help() { return t.nightHelp(); }
@@ -481,18 +537,56 @@ public class SettingsActivity extends Screen {
                     String help() { return t.homeOnWakeHelp(); }
                     boolean on() { return Prefs.homeOnWake(c); }
                     void set(boolean on) { Prefs.setHomeOnWake(c, on); }
+                },
+                new Row(VALUE) {
+                    String label() { return t.saverRow(); }
+                    String help() {
+                        int saver = Prefs.saver(c);
+                        if (saver == Prefs.SAVER_PRAYER) return t.saverPrayerHelp();
+                        if (saver == Prefs.SAVER_DAY) return t.saverDayHelp();
+                        int[] v = Prefs.saverVerse(c, saver);
+                        return t.saverVerseHelp(v[0], v[1]);
+                    }
+                    String value() { return t.savers()[Prefs.saver(c)]; }
+                    void open() {
+                        openChooser(t.saverRow(), t.savers(), Prefs.saver(c), i -> {
+                            Prefs.setSaver(c, i);
+                            // The row under this one is only there with verses.
+                            showSection();
+                            showSaved();
+                            // An order's next list opens once this chooser has closed, as Location's do.
+                            if (i == Prefs.SAVER_MUSHAF || i == Prefs.SAVER_REVELATION) root.post(() -> openVerseStart(i));
+                        });
+                    }
+                }));
+                if (Prefs.saver(c) != Prefs.SAVER_PRAYER) list.add(new Row(TOGGLE) {
+                    String label() { return t.saverTimeRow(); }
+                    String help() { return t.saverTimeHelp(); }
+                    boolean on() { return Prefs.saverTime(c); }
+                    void set(boolean on) { Prefs.setSaverTime(c, on); }
                 });
+                list.add(new Row(TOGGLE) {
+                    String label() { return t.favIconsRow(); }
+                    String help() { return t.favIconsHelp(); }
+                    boolean on() { return Prefs.favIconsOnly(c); }
+                    // Home rebuilds with the new tiles when it comes back (Prefs.key).
+                    void set(boolean on) { Prefs.setFavIconsOnly(c, on); }
+                });
+                return list;
+            }
             case NETWORK: return Arrays.asList(
                 new Row(VALUE) {
                     String label() { return t.networkRow(); }
                     String help() { return t.networkHelp(); }
                     String value() { String s = ssid(); return s == null ? "" : s; }
+                    String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(Settings.ACTION_WIFI_SETTINGS)); }
                 });
             default: return Arrays.asList(
                 new Row(VALUE) {
                     String label() { return t.deviceRow(); }
                     String help() { return t.deviceHelp(); }
+                    String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(Settings.ACTION_SETTINGS)); }
                 },
                 // Updates from this fork's releases (Updates.REPO), never egyjs's: his would replace this build.
@@ -500,7 +594,20 @@ public class SettingsActivity extends Screen {
                     String label() { return t.updateRow(); }
                     String help() { return t.updateHelp(Updates.state(), Updates.failure(), Updates.current(c), Updates.latest()); }
                     String value() { return t.updateValue(Updates.state(), Updates.percent(), Updates.latest()); }
+                    String hint() {
+                        int s = Updates.state();
+                        boolean offer = s == Updates.AVAILABLE || s == Updates.FAILED || s == Updates.NOT_ALLOWED;
+                        return t.hintOk(t.updateValue(offer ? s : -1, 0, Updates.latest()));
+                    }
                     void open() { Updates.press(c); refresh(); }
+                },
+                // Stable: releases only. Dev: this fork's test builds (pre-releases) too, to try them before a release.
+                new Row(SEG) {
+                    String label() { return t.channelRow(); }
+                    String help() { return t.channelHelp(Updates.dev(c), Updates.current(c)); }
+                    String[] segs() { return t.channels(); }
+                    int selected() { return Updates.dev(c) ? 1 : 0; }
+                    void select(int i) { Updates.setDev(c, i == 1); refresh(); }
                 });
         }
     }
@@ -588,6 +695,27 @@ public class SettingsActivity extends Screen {
         build();
     }
 
+    /** Screen sizes (inches, the last means "and larger") and seat distances (meters, the same) offered. */
+    private static final int[] SCREENS = Ui.SCREENS, DISTANCES = {2, 3, 4, 5};
+
+    /** The screen size picked, else what the TV reports (Ui.detectedInches), else 55″. */
+    private int screenInches() {
+        int d = Ui.detectedInches(this);
+        return prefs().getInt("size_screen", d > 0 ? Ui.nearest(SCREENS, d) : 55);
+    }
+
+    private static int indexOf(int[] a, int v) {
+        for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
+        return 0;
+    }
+
+    /** Saves the text size and rebuilds this screen in it, so the change shows where it was made. */
+    private void setTextSize(int pct) {
+        prefs().edit().putInt("text_size", pct).apply();
+        Ui.init(this);
+        relaunch();
+    }
+
     // ---------------------------------------------------------------- rows
 
     private void addRow(Row r, int i) {
@@ -599,13 +727,21 @@ public class SettingsActivity extends Screen {
         line.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        r.label = text(ui500, 26, Tokens.PLASTER_100);
+        // Ten rows (Display with verses on the screensaver) leave each less height: a smaller label keeps off its help.
+        float labelSize = rowStep - ROW_GAP < 78 ? 24 : 26;
+        r.label = text(ui500, labelSize, Tokens.PLASTER_100);
         r.help = text(ui400, 20, Tokens.PLASTER_100);
         r.help.setSingleLine(true);
+        r.help.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(r.label);
         words.addView(r.help);
         lineHeight(r.label, 1.25f);
         lineHeight(r.help, 1.35f);
+        // Whatever height the row has to spare goes partly between the two lines: the label's dots and the help's marks
+        // (الليلي over أهدأ وأخفت) otherwise touch.
+        float spare = rowStep - ROW_GAP - Ui.textScale * (labelSize * 1.25f + 20 * 1.35f);
+        ((LinearLayout.LayoutParams) r.help.getLayoutParams()).topMargin += Ui.ipx(Math.max(0, Math.min(6, spare / 2)));
+        line.setClipChildren(false);   // the help's Arabic tails reach just under the words' box
         line.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         r.control = new LinearLayout(this);
         r.control.setGravity(Gravity.CENTER_VERTICAL);
@@ -614,14 +750,14 @@ public class SettingsActivity extends Screen {
         line.addView(r.control, clp);
         r.tile.addView(line, new FrameLayout.LayoutParams(-1, -1));
         r.tile.setLook(f -> render(r, f));
-        placeTile(r.tile, 640, ROWS_TOP + i * (ROW_H + ROW_GAP), Tokens.LAYOUT_SETTINGS_ROW_WIDTH, ROW_H);
+        placeTile(r.tile, 640, ROWS_TOP + i * rowStep, Tokens.LAYOUT_SETTINGS_ROW_WIDTH, rowStep - ROW_GAP);
     }
 
     /** Every row and the preview, from the saved settings. */
     private void refresh() {
         day = new PrayerDay(this, new Date());
         for (Row r : rows) render(r, r.tile.isFocused());
-        previewValue.setText(time(day.times[PrayerDay.ASR], 1f));
+        previewValue.setText(displayTime(day.times[PrayerDay.ASR], 0.6f));
     }
 
     private void render(Row r, boolean focused) {
@@ -632,8 +768,8 @@ public class SettingsActivity extends Screen {
         String help = r.help();
         r.help.setText(help);
         r.help.setVisibility(help.isEmpty() ? View.GONE : View.VISIBLE);
-        r.help.setTextColor(ink);
-        r.help.setAlpha(0.75f);
+        r.help.setTextColor(focused ? ink : Tokens.MIST_400);
+        r.help.setAlpha(focused ? 0.85f : 1f);
         r.control.removeAllViews();
         boolean edit = r == editing;
         if (edit) {
@@ -699,6 +835,9 @@ public class SettingsActivity extends Screen {
             default:
                 r.control.addView(new Switch(this, r.on(), focused), new LinearLayout.LayoutParams(Ui.ipx(88), Ui.ipx(48)));
         }
+        // The help beside whatever the control takes: its text-size step gives way before it is cut.
+        r.control.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        fit(r.help, 20, 20, Ui.px(Tokens.LAYOUT_SETTINGS_ROW_WIDTH - 2 * 28 - 24) - r.control.getMeasuredWidth());
     }
 
     private TextView stepButton(String sign) {
@@ -706,7 +845,9 @@ public class SettingsActivity extends Screen {
         b.setText(sign);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
-        b.setBackground(round(Tokens.LAPIS_700, 24));
+        GradientDrawable disc = round(Tokens.LAPIS_700, 24);
+        if (Tokens.night) disc.setStroke(Ui.ipx(2), Tokens.MIST_400);   // nearly the row's own colour at night
+        b.setBackground(disc);
         return b;
     }
 
@@ -736,7 +877,7 @@ public class SettingsActivity extends Screen {
         r.tile.requestFocus();
         List<String> h = new ArrayList<>();
         h.add(t.hintMove());
-        h.add(r.kind == VALUE ? t.hintChoose() : r.kind == TOGGLE ? t.hintSwitch() : t.hintEdit());
+        h.add(r.hint());
         h.add(t.hintBackMenu());
         setHints(hints, h);
         styleNav(section);
@@ -752,6 +893,185 @@ public class SettingsActivity extends Screen {
         h.add(t.hintSave());
         h.add(t.hintBackCancel());
         setHints(hints, h);
+    }
+
+    /**
+     * The size live view: screen size, seat distance and text size, one line each, beside Home's preview at the
+     * size the choices give. ▲▼ pick a line, ◀▶ change it (a new screen or distance re-suggests the text size), OK
+     * saves all three, Back leaves them as they were. Its views sit over the whole screen (sizeViews).
+     */
+    private View sizePanel;
+    private final List<View> sizeViews = new ArrayList<>();
+    private int sizeLine, dScreen, dDist, dText;
+
+    private void showSizePanel() {
+        dScreen = indexOf(SCREENS, screenInches());
+        dDist = indexOf(DISTANCES, prefs().getInt("size_distance", 3));
+        dText = indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0]));
+        sizeLine = 0;
+        renderSizePanel();
+    }
+
+    private <V extends View> V sizeView(V v, float x, float y, float w, float h) {
+        place(v, x, y, w, h);
+        sizeViews.add(v);
+        return v;
+    }
+
+    private void clearSizePanel() {
+        for (View v : sizeViews) root.removeView(v);
+        sizeViews.clear();
+        sizePanel = null;
+    }
+
+    private void renderSizePanel() {
+        clearSizePanel();
+        View ground = new View(this);
+        ground.setBackgroundColor(Tokens.LAPIS_900);
+        ground.setClickable(true);
+        sizePanel = sizeView(ground, 0, 0, 1920, 1080);
+
+        TextView title = text(displayBold, 52, Tokens.PLASTER_100);
+        title.setText(t.sizeRow());
+        sizeView(title, 96, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lineHeight(title, 1.1f);
+        TextView lead = text(ui400, 22, Tokens.MIST_400);
+        lead.setText(t.sizeHelp());
+        sizeView(lead, 96, 140, 860, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        int detected = Ui.detectedInches(this);
+        String[] screens = new String[SCREENS.length], dists = new String[DISTANCES.length];
+        for (int i = 0; i < screens.length; i++) screens[i] = t.inches(SCREENS[i], i == SCREENS.length - 1);
+        for (int i = 0; i < dists.length; i++) dists[i] = t.meters(DISTANCES[i], i == DISTANCES.length - 1);
+        int suggested = Ui.suggestedText(SCREENS[dScreen], DISTANCES[dDist]);
+        sizeLine(0, t.screenSizeRow(), detected > 0 ? t.screenSizeDetected(detected) : t.screenSizeHelp(), screens, dScreen);
+        sizeLine(1, t.distanceRow(), t.distanceHelp(), dists, dDist);
+        sizeLine(2, t.textSizeRow(), t.textSizeHelp(t.textSizes()[indexOf(Ui.TEXT_STEPS, suggested)]), t.textSizes(), dText);
+
+        sizeView(previewCard(Ui.TEXT_STEPS[dText]), 1000, 196, 824, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        TextView keys = text(ui400, 22, Tokens.MIST_400);
+        keys.setText(t.hintMove() + "    " + t.hintChange() + "    " + t.hintSave() + "    " + t.hintBackCancel());
+        sizeView(keys, 96, 976, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /** One line of the live view: its name and help, then its choices; the focused line on a tile, its choice gold. */
+    private void sizeLine(int line, String label, String help, String[] choices, int chosen) {
+        boolean focused = line == sizeLine;
+        float top = 216 + line * 220;
+        if (focused) {
+            View tile = new View(this);
+            tile.setBackground(round(Tokens.LAPIS_800, 16));
+            sizeView(tile, 96, top - 20, 860, 196);
+        }
+        TextView name = text(ui500, 28, Tokens.PLASTER_100);
+        name.setText(label);
+        sizeView(name, 124, top, 800, ViewGroup.LayoutParams.WRAP_CONTENT);
+        TextView sub = text(ui400, 20, Tokens.MIST_400);
+        sub.setText(help);
+        sizeView(sub, 124, top + 44, 800, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < choices.length; i++) {
+            TextView c = text(ui500, 24, Tokens.MIST_400);
+            c.setText(choices[i]);
+            c.setPadding(Ui.ipx(22), Ui.ipx(8), Ui.ipx(22), Ui.ipx(8));
+            if (i == chosen) {
+                // The focused line's choice in the focus fill and ring; the others' in the current choice's plaster.
+                GradientDrawable pick = round(focused ? Tokens.FOCUS_FILL : Tokens.CURRENT_FILL, 24);
+                if (focused) pick.setStroke(Ui.ipx(4), Tokens.FOCUS_RING_COLOR);
+                c.setBackground(pick);
+                c.setTextColor(focused ? Tokens.FOCUS_TEXT : Tokens.CURRENT_TEXT);
+            }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            if (i > 0) lp.setMarginStart(Ui.ipx(10));
+            row.addView(c, lp);
+        }
+        sizeView(row, 124, top + 92, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /** Home's own lines at their real size in text size pct: display text (60px and up) keeps its size, as on Home. */
+    private View previewCard(int pct) {
+        float k = pct / 100f;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Ui.ipx(36), Ui.ipx(28), Ui.ipx(36), Ui.ipx(32));
+        card.setBackground(round(Tokens.LAPIS_950, 16));
+        card.addView(sample(ui400, 20, Tokens.MIST_400, t.homePreview(), k, false));
+        if (day == null) return card;
+        int next = day.nextIndex;
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-1, -2);
+        gap.topMargin = Ui.ipx(20);
+        card.addView(sample(ui400, 26, Tokens.PLASTER_100, t.d(hijri(day) + t.sep() + t.city()), k, false), gap);
+        LinearLayout.LayoutParams cellGap = new LinearLayout.LayoutParams(-1, -2);
+        cellGap.topMargin = Ui.ipx(16);
+        card.addView(sample(ui400, 20, Tokens.GOLD_400, t.nextTag(), k, false), cellGap);
+        card.addView(sample(ui600, 26, Tokens.GOLD_400, t.prayerNames()[next], k, false));
+        card.addView(sample(numbers, 34, Tokens.GOLD_400, time(day.times[next], 0.6f), k, false));
+        LinearLayout.LayoutParams archGap = new LinearLayout.LayoutParams(-1, -2);
+        archGap.topMargin = Ui.ipx(24);
+        card.addView(sample(ui400, 22, Tokens.MIST_400, t.nextPrayer(), k, true), archGap);
+        TextView archName = sample(displayBold, 88, Tokens.GOLD_400, t.prayerNames()[next], k, true);
+        // As Home's arch: without the font's own padding, Amiri's tall line would leave a gap above the name.
+        archName.setIncludeFontPadding(false);
+        lineHeightPx(archName, Ui.ipx(88 * 1.15f));
+        card.addView(archName);
+        card.addView(sample(ui400, 26, Tokens.MIST_400,
+            t.d(t.adhanAt() + " " + time(day.times[next], 1f) + t.sep() + t.city()), k, true));
+        String sub2 = day.kahf ? t.kahf() : day.daysToRamadan > 0 ? t.ramadanIn(day.daysToRamadan) : "";
+        if (!sub2.isEmpty()) {
+            LinearLayout.LayoutParams s2 = new LinearLayout.LayoutParams(-1, -2);
+            s2.topMargin = Ui.ipx(8);
+            card.addView(sample(ui400, 24, Tokens.GOLD_200, sub2, k, true), s2);
+        }
+        return card;
+    }
+
+    /** A line of the preview at {@code size} design px, grown by k unless it is display text (60px and up). */
+    private TextView sample(Typeface tf, float size, int color, CharSequence s, float k, boolean centre) {
+        TextView v = text(tf, size, color);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.px(size) * (size >= 60 ? 1f : k));
+        v.setText(s);
+        if (centre) v.setGravity(Gravity.CENTER_HORIZONTAL);
+        return v;
+    }
+
+    /** Keys while the live view is up. Back acts on release, as on the rest of this screen. */
+    private boolean sizeKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (!down) {
+                clearSizePanel();
+                focusRow(rowIndex);
+            }
+            return true;
+        }
+        if (!down) return true;
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            if (e.getRepeatCount() > 0) return true;
+            prefs().edit().putInt("size_screen", SCREENS[dScreen]).putInt("size_distance", DISTANCES[dDist]).apply();
+            clearSizePanel();
+            setTextSize(Ui.TEXT_STEPS[dText]);
+            showSaved();
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            sizeLine = Math.max(0, Math.min(2, sizeLine + (k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1)));
+            renderSizePanel();
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            int step = (k == KeyEvent.KEYCODE_DPAD_RIGHT) != rtl ? 1 : -1;
+            if (sizeLine == 0) dScreen = Math.max(0, Math.min(SCREENS.length - 1, dScreen + step));
+            else if (sizeLine == 1) dDist = Math.max(0, Math.min(DISTANCES.length - 1, dDist + step));
+            else dText = Math.max(0, Math.min(Ui.TEXT_STEPS.length - 1, dText + step));
+            // A new screen or distance suggests the text size again; the third line can still change it.
+            if (sizeLine < 2) dText = indexOf(Ui.TEXT_STEPS, Ui.suggestedText(SCREENS[dScreen], DISTANCES[dDist]));
+            renderSizePanel();
+            return true;
+        }
+        return true;
     }
 
     /** Leaves editing; save keeps the draft if it differs from what is saved. */
@@ -789,6 +1109,7 @@ public class SettingsActivity extends Screen {
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (chooser != null) return chooserKey(e);
+        if (sizePanel != null) return sizeKey(e);
         if (k == KeyEvent.KEYCODE_BACK) {
             if (!down) {
                 if (editing != null) stopEditing(false);
@@ -870,13 +1191,13 @@ public class SettingsActivity extends Screen {
         List<String> countries = new ArrayList<>();
         for (String en : Prefs.REGIONS[region]) {
             for (Prefs.City city : Prefs.CITIES) {
-                if (city.countryEn.equals(en)) { countries.add(t.ar ? city.countryAr : city.countryEn); break; }
+                if (city.countryEn.equals(en)) { countries.add(t.countryOf(city)); break; }
             }
         }
-        java.text.Collator order = java.text.Collator.getInstance(t.ar ? new Locale("ar") : Locale.ENGLISH);
+        java.text.Collator order = java.text.Collator.getInstance(t.locale());
         Collections.sort(countries, (a, b) -> order.compare(a.replaceFirst("^ال", ""), b.replaceFirst("^ال", "")));
         Prefs.City now = Prefs.city(this);
-        int sel = countries.indexOf(t.ar ? now.countryAr : now.countryEn);
+        int sel = countries.indexOf(t.countryOf(now));
         Runnable self = () -> openCountries(region, back);
         openChooser(t.regions()[region], countries.toArray(new String[0]), sel,
             i -> root.post(() -> openCities(countries.get(i), self)));
@@ -888,12 +1209,14 @@ public class SettingsActivity extends Screen {
         List<Integer> found = new ArrayList<>();
         for (int i = 0; i < Prefs.CITIES.length; i++) {
             Prefs.City city = Prefs.CITIES[i];
-            if ((t.ar ? city.countryAr : city.countryEn).equals(country)) found.add(i);
+            if (t.countryOf(city).equals(country)) found.add(i);
         }
         if (found.size() == 1) {
             Prefs.setCity(this, found.get(0));
-            refresh();
-            focusRow(rowIndex);
+            if (!respelled()) {
+                refresh();
+                focusRow(rowIndex);
+            }
             showSaved();
             return;
         }
@@ -903,11 +1226,31 @@ public class SettingsActivity extends Screen {
         int sel = -1;
         for (int k = 0; k < names.length; k++) {
             Prefs.City city = Prefs.CITIES[found.get(k)];
-            names[k] = t.ar ? city.ar : city.en;
+            names[k] = t.cityOf(city);
             if (found.get(k) == current) sel = k;
         }
         openChooser(country, names, sel, k -> { Prefs.setCity(this, found.get(k)); showSaved(); });
         chooserBack = back;
+    }
+
+    /**
+     * Screensaver's second step, for the verses in an order: carry on from the last verse shown (Back does too), or
+     * start from a surah, listed in that order; its first is the beginning.
+     */
+    private void openVerseStart(int saver) {
+        int n = Mushaf.SURAH_EN.length;
+        int[] surahs = new int[n];
+        String[] names = new String[n + 1];
+        int[] v = Prefs.saverVerse(this, saver);
+        names[0] = t.saverResume(v[0], v[1]);
+        for (int i = 0; i < n; i++) {
+            surahs[i] = saver == Prefs.SAVER_REVELATION ? Mushaf.REVELATION[i] : i + 1;
+            names[i + 1] = t.surahChoice(surahs[i]);
+        }
+        openChooser(t.saverStart(), names, 0, i -> {
+            if (i > 0) Prefs.setSaverVerse(this, saver, surahs[i - 1], 1);
+            showSaved();
+        });
     }
 
     // The list chooser itself (and Station's two steps) is Screen's, shared with Home's radio card.
@@ -923,8 +1266,20 @@ public class SettingsActivity extends Screen {
         setRowsFocusable(!open);
         if (open) return;
         stopPreview();
+        if (respelled()) return;
         refresh();
         focusRow(rowIndex);
+    }
+
+    /**
+     * A new city in or out of the US changes how English is spelled (Text.us): rebuilds the screen in the new
+     * spelling, as for a new language, and shows Saved on it. Arabic and the same country: nothing to do.
+     */
+    private boolean respelled() {
+        if (Screen.loadText(this).us == t.us) return false;
+        relaunch();
+        showSaved();
+        return true;
     }
 
     private void setRowsFocusable(boolean on) {
