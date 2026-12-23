@@ -126,7 +126,8 @@ final class PrayerWatch {
             Prefs.of(service).edit().putString("reminded", key).apply();
             if (Reminders.home != null) Reminders.home.showReminder();
             else showBanner(day, now);
-            if (Prefs.remindVoice(service)) Announce.before(service, day.nextIndex, day.friday);
+            // A prayer that ends as this one begins may just have said so: the reminder follows it.
+            if (Prefs.remindVoice(service)) Announce.after(() -> Announce.before(service, day.nextIndex, day.friday));
         }
     }
 
