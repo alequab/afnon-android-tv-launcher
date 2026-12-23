@@ -49,7 +49,7 @@ drawn at 1080p, seen at 720p.
 
 ```bash
 export TV=<ip>:5555                 # the tools refuse to run without it
-bash tools/install.sh               # fetch adhans (first time), assembleDebug, install, set HOME, grants, a11y service
+bash tools/install.sh               # fetch adhans (first time), assembleRelease, install, set HOME, grants, a11y service
 bash tools/shot.sh home             # screenshot -> state/shots/home.png (look at it)
 adb -s $TV shell am start -n tv.afnon.home/.MainActivity --es test friday   # ramadan|now|reminder|call|banner|announce|radio|standby, wake --ei seconds N
 ```
@@ -143,6 +143,8 @@ layout changes in the app, update its component. `npm run dev` / `npm run build`
 
 ## Releases
 
-Debug-signed on purpose (`restore.sh` uses `run-as`), with `~/.android/debug.keystore` on the maintainer's machine:
-releases must keep that key or installed TVs can't upgrade. Steps in `gh.md`; record changes in `CHANGELOG.md`
+This fork's releases are the `release` build: not debuggable (Android never compiles a debuggable app; Home took 3 times
+as long to open), shrunk by R8 with names kept, and signed with `~/.android/debug.keystore` on the maintainer's machine:
+releases must keep that key or installed TVs can't upgrade. `run-as` works only on the debug build; `SetupProvider`'s
+`prefs` reads the settings on both. After recording a spoken line, run `tools/pack-sounds.py`. Steps in `gh.md`; record changes in `CHANGELOG.md`
 under Unreleased as you go.

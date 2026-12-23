@@ -9,6 +9,17 @@ egyjs's main after it (last part).
 Released from this fork as the test build 0.10.0.1-dev.1 on 2026-12-23. The fasting reminders and what came with them
 were in 0.9.0.1.
 
+### Faster and lighter (measured on the TCL C06; nothing looks or works differently)
+- Releases are no longer debuggable, so Android compiles Afnon instead of interpreting it, and R8 drops unused code. Home
+  opens from nothing in 0.6 s instead of 2.0 s. Same signing key: TVs update as before.
+- Home draws its countdown only when it changes, once a minute, not every second. The same for All apps' and the
+  prayer day's times.
+- Home fills itself in once as it opens, not twice; Hijri dates are remembered; the language's names load on a spare core.
+- The spoken lines are packed as FLAC in releases, the same samples in 58% of the room (`tools/pack-sounds.py`), and the
+  adhan recordings lose their tags and cover picture.
+- Setup compiles Afnon at once instead of waiting for Android to do it while the TV is idle.
+- `SetupProvider` API 5: `prefs` (every setting, read-only), `key_filter` and `redirects`, which needed `run-as`.
+
 ### Fixed
 - Home's update card, from the first real update on the TV: a test build's title stays on one line, and the card shows only
   as many of the release's notes as fit it whole (four lines), with room between them.
