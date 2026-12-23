@@ -149,7 +149,7 @@ final class PrayerWatch {
         String v = Updates.bannerDue(service);
         if (v == null) return;
         Text t = Screen.loadText(service);
-        Tokens.use(Prefs.night(service));
+        Prefs.usePalette(service);
         Ui.init(service);
         showCard(t, Icon.STAR, 56, 56, 40, t.updateRow(), t.updateOffer(v), t.updateWhere(), null, Tokens.GOLD_400, 2,
             Fasts.BANNER_MS, true);
@@ -235,8 +235,8 @@ final class PrayerWatch {
         hideBanner();
         Ui.init(service);
         Text t = Screen.loadText(service);
-        // Over other apps too, the banner takes the palette of Settings → Display → Night mode.
-        Tokens.use(Prefs.night(service));
+        // Over other apps too, the banner takes the palette of Settings → Display (colours, night mode).
+        Prefs.usePalette(service);
         boolean h24 = Prefs.clock24(service);
         String[] names = t.prayerNames();
         if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
@@ -278,7 +278,7 @@ final class PrayerWatch {
         int kind = due.kind, hijriDay = due.hijriDay;
         String weekday = Screen.weekday(t, due.weekday);
         Ui.init(service);
-        Tokens.use(Prefs.night(service));
+        Prefs.usePalette(service);
         boolean quiet = Fasts.quiet(kind);
         Typeface ui = service.getResources().getFont(R.font.alexandria_regular);
 

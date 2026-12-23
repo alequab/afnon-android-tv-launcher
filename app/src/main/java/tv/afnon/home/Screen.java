@@ -9,7 +9,9 @@ import android.content.res.Configuration;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -82,8 +84,8 @@ abstract class Screen extends Activity {
 
     @Override
     protected void onCreate(Bundle state) {
-        // Night mode: the night ground under the window too, before the window is made.
-        Tokens.use(Prefs.night(this));
+        // The colour scheme and night mode, and night mode's ground under the window too, before the window is made.
+        Prefs.usePalette(this);
         if (Tokens.night && nightTheme() != 0) setTheme(nightTheme());
         super.onCreate(state);
         Ui.init(this);
@@ -95,9 +97,9 @@ abstract class Screen extends Activity {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
-        boolean wasAr = t.ar;
+        String was = t.lang;
         loadSettings(null);
-        if (t.ar != wasAr) build();
+        if (!t.lang.equals(was)) build();
     }
 
     @Override
@@ -132,9 +134,10 @@ abstract class Screen extends Activity {
     // ---------------------------------------------------------------- settings
 
     /**
-     * Language and digits. "locale" is "system" (default: Arabic only when the TV's language is Arabic), "ar" or
-     * "en"; "digits" is empty (Eastern in Arabic, Western in English), "eastern" or "western". Set in Afnon
-     * Settings, or for testing: `adb shell am start -n tv.afnon.home/.MainActivity --es locale ar|en|system`.
+     * Language and digits. "locale" is "system" (default: Arabic when the TV's language is Arabic, Indonesian when
+     * it is Indonesian, else English), "ar", "en" or "id"; "digits" is empty (Eastern in Arabic, Western otherwise),
+     * "eastern" or "western". Set in Afnon Settings, or for testing:
+     * `adb shell am start -n tv.afnon.home/.MainActivity --es locale ar|en|id|system`.
      *
      * @return whether a setting changed since the screen was built: by the intent, or while it was away (Afnon
      *     Settings, or the phone installer through SetupProvider) and Home brought it back through onNewIntent
@@ -153,7 +156,7 @@ abstract class Screen extends Activity {
         }
         t = loadText(this);
         rtl = t.ar;
-        Tokens.use(Prefs.night(this));
+        Prefs.usePalette(this);
         builtSettings = Prefs.key(this);
         return changed || (built != null && !built.equals(builtSettings));
     }
@@ -171,14 +174,19 @@ abstract class Screen extends Activity {
     static Text loadText(Context c) {
         SharedPreferences p = c.getSharedPreferences("afnon", MODE_PRIVATE);
         String locale = p.getString("locale", "system");
-        boolean ar = "system".equals(locale)
-            ? "ar".equals(c.getResources().getConfiguration().getLocales().get(0).getLanguage())
-            : "ar".equals(locale);
+        if ("system".equals(locale)) {
+            // Android reports Indonesian as the legacy code "in"; newer builds may say "id".
+            String tv = c.getResources().getConfiguration().getLocales().get(0).getLanguage();
+            locale = "ar".equals(tv) ? "ar" : "in".equals(tv) || "id".equals(tv) ? "id" : "en";
+        }
+        boolean ar = "ar".equals(locale);
         String digits = p.getString("digits", "");
         boolean eastern = digits.isEmpty() ? ar : "eastern".equals(digits);
-        Text t = new Text(ar, eastern);
         Prefs.City city = Prefs.city(c);
-        t.cityName = ar ? city.ar : city.en;
+        // English is spelled the American way for a city in the US (Location), the British way elsewhere.
+        Text t = "id".equals(locale) ? new TextId(eastern)
+            : new Text(ar, eastern, !ar && "United States".equals(city.countryEn));
+        t.cityName = t.cityOf(city);
         return t;
     }
 
@@ -349,9 +357,12 @@ abstract class Screen extends Activity {
         return withSeconds ? String.format(Locale.US, "%d:%02d:%02d", h, m, s) : String.format(Locale.US, "%d:%02d", h, m);
     }
 
-    /** "21 October 2026" in the screen's language and digits; the weekday goes with the Hijri date. */
+    /**
+     * "21 October 2026" in the screen's language and digits ("October 21, 2026" in American English); the weekday
+     * goes with the Hijri date.
+     */
     String gregorian(Date now) {
-        return t.d(new SimpleDateFormat("d MMMM yyyy", dateLocale(t)).format(now));
+        return t.d(new SimpleDateFormat(t.us ? "MMMM d, yyyy" : "d MMMM yyyy", dateLocale(t)).format(now));
     }
 
     /** "Saturday 10 Jumada al-Ula 1448 AH": the weekday turns at Maghrib with the Hijri date. */
@@ -371,7 +382,7 @@ abstract class Screen extends Activity {
     }
 
     private static Locale dateLocale(Text t) {
-        return t.ar ? Locale.forLanguageTag("ar-EG-u-nu-latn") : Locale.UK;
+        return t.locale();
     }
 
     /**
@@ -583,7 +594,7 @@ abstract class Screen extends Activity {
 
     /** onFocus, if given, hears each item as focus reaches it (the adhan list plays that voice). */
     void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus) {
-        openChooser(title, items, selected, pick, onFocus, null);
+        openChooser(title, items, null, selected, pick, onFocus, null);
     }
 
     /**
@@ -592,6 +603,19 @@ abstract class Screen extends Activity {
      */
     void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus,
                      boolean[] checks) {
+        openChooser(title, items, null, selected, pick, onFocus, checks);
+    }
+
+    /**
+     * swatches, if given, puts a sample before each item (Settings → Display → Colours): a disc in the item's first
+     * colour, ringed in gold, with a smaller disc in its second in the middle.
+     */
+    void openChooser(String title, String[] items, int[][] swatches, int selected, IntConsumer pick, IntConsumer onFocus) {
+        openChooser(title, items, swatches, selected, pick, onFocus, null);
+    }
+
+    private void openChooser(String title, String[] items, int[][] swatches, int selected, IntConsumer pick,
+                             IntConsumer onFocus, boolean[] checks) {
         chooser = new FrameLayout(this);
         chooser.setBackgroundColor(Tokens.SCRIM_MENU);
         chooser.setClickable(true);
@@ -657,6 +681,16 @@ abstract class Screen extends Activity {
                 item.addView(box, blp);
             }
             Switch sw = box;
+            if (swatches != null) {
+                int size = 40;
+                View swatch = new View(this);
+                swatch.setBackground(swatch(swatches[i], size));
+                FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Ui.ipx(size), Ui.ipx(size),
+                    Gravity.START | Gravity.CENTER_VERTICAL);
+                sl.setMarginStart(Ui.ipx(24));
+                item.addView(swatch, sl);
+                v.setPaddingRelative(Ui.ipx(24 + size + 20), 0, Ui.ipx(chosen && checks == null ? 72 : 24), 0);
+            }
             item.setLook(f -> {
                 v.setTextColor(f ? Tokens.FOCUS_TEXT : (chosen ? Tokens.GOLD_400 : Tokens.PLASTER_100));
                 if (check != null) check.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
@@ -694,6 +728,22 @@ abstract class Screen extends Activity {
         h.add(checks != null ? t.hintSwitch() : t.hintChoose());
         h.add(checks != null ? t.hintClose() : t.hintBackCancel());
         setHints(hints, h);
+    }
+
+    /** A chooser item's sample: a disc in colours[0] ringed in gold, and colours[1], if given, as a disc inside. */
+    private static Drawable swatch(int[] colours, int size) {
+        GradientDrawable outer = new GradientDrawable();
+        outer.setShape(GradientDrawable.OVAL);
+        outer.setColor(colours[0]);
+        outer.setStroke(Ui.ipx(2), Tokens.GOLD_400);
+        if (colours.length < 2) return outer;
+        GradientDrawable inner = new GradientDrawable();
+        inner.setShape(GradientDrawable.OVAL);
+        inner.setColor(colours[1]);
+        LayerDrawable both = new LayerDrawable(new Drawable[] {outer, inner});
+        int inset = Ui.ipx(size / 4f);
+        both.setLayerInset(1, inset, inset, inset, inset);
+        return both;
     }
 
     void closeChooser() {
