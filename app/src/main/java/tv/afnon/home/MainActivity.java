@@ -122,6 +122,7 @@ public class MainActivity extends Screen {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        fresh = true;
         runTest(getIntent());
         sizeSetupOnce();
     }
@@ -237,12 +238,19 @@ public class MainActivity extends Screen {
         return new Date(System.currentTimeMillis() + shift);
     }
 
+    /** From onCreate to the first onResume. */
+    private boolean fresh;
+
     @Override
     protected void onResume() {
         RemoteKeys.ensureOn(this);
         if (!builtApps.equals(appsKey())) build();
-        lastMinute = -1;
-        updateWifi();
+        // Built a moment ago (onCreate): everything on it is of this minute already.
+        if (!fresh) {
+            lastMinute = -1;
+            updateWifi();
+        }
+        fresh = false;
         super.onResume();
         Reminders.home = this::showReminder;
         Radio.listen(onRadio);
