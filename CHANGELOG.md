@@ -4,10 +4,11 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+## [0.10.0.1] - 2026-12-23
+
 Only in this fork's TCL build (`tcl-features`, and `tcl-live` with the live player); everything else is in 0.10 or
 egyjs's main after it (last part).
-Released from this fork as the test build 0.10.0.1-dev.3 on 2026-12-23. The fasting reminders and what came with them
-were in 0.9.0.1.
+The fasting reminders and what came with them were in 0.9.0.1.
 
 ### Faster and lighter (measured on the TCL C06; nothing looks or works differently)
 - Releases are no longer debuggable, so Android compiles Afnon instead of interpreting it, and R8 drops unused code. Home
