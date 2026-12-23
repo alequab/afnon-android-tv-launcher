@@ -8,10 +8,23 @@ Read `README.md` (features, install, TCL notes) and `CONTRIBUTING.md` (the rules
 Releasing: `gh.md`. History: `CHANGELOG.md`. Design spec: `afnon-mihrab/HANDOFF.md` and `afnon-mihrab/design/`.
 Machine- and TV-specific details (TV address, adb path) live in `CLAUDE.local.md`, which is not committed.
 
+## This fork (alequab)
+
+- `tcl-features` has everything but the live Makkah and Madinah player; `tcl-live` adds it. Commit on `tcl-features`, then
+  merge into `tcl-live`. Each branch keeps its own `Updates.ASSET` (`afnon.apk`, `afnon-live.apk`).
+- Versions come from `app/build.gradle`: `egyjsVersion` + `ours`. A plain build is `-dev.0`, `-PafnonDev=N` a test
+  build, `-PafnonStable` the release. `gh.md` describes egyjs's releases, not this fork's.
+- PRs to egyjs start from `upstream/main`, never from these branches.
+- Only here: `Fasts` (fasting reminders), `DayTimesActivity` (the day in detail), `Clock` (a TV clock that can't be
+  right), `HomeOnWake`, `WifiName`, the text size (`Ui.textPx`), the dev channel in `Updates`, `Live` (`tcl-live`).
+- `DESIGN.md` is the design system; its "TV checks" apply to every UI change. Time left without seconds goes through
+  `Screen.durationUp`; a ° or sign in Arabic through `Text.ltr`.
+
 ## Target device
 
 TCL 55P7K, Google TV, Android 12, 1920×1080, ~1.8 GB RAM, weak GPU, D-pad remote only. Everything is checked on the
-real TV over ADB, never just in the build.
+real TV over ADB, never just in the build. This fork's own TV is a smaller TCL (C06, Android 11, 1280×720, 0.9 GB):
+drawn at 1080p, seen at 720p.
 
 ## Hard rules
 
@@ -19,7 +32,7 @@ real TV over ADB, never just in the build.
 - No blur, video or shadows; animate transform/opacity only. No new timers or background services: prayer checks
   share one 15 s timer in the accessibility service.
 - No network access except the chosen radio station's stream (hosts listed in `Radio.STATIONS` and the README's
-  Privacy section) and Afnon updates (`Updates`): in this fork, one request a day to GitHub's API for the latest
+  Privacy section), the live player's on `tcl-live`, and Afnon updates (`Updates`): in this fork, one request a day to GitHub's API for the latest
   release of `Updates.REPO` (the fork, never egyjs's), plus OK on Settings → Device → Afnon updates; nothing installs
   without OK. No analytics, ads or feeds.
 - Colours/sizes/timings from `afnon-mihrab/tokens.json` (generated into `Tokens.java`, `colors.xml` and the site's
