@@ -9,6 +9,11 @@ egyjs's main after it (last part).
 Released from this fork as the test build 0.10.0.1-dev.1 on 2026-12-23. The fasting reminders and what came with them
 were in 0.9.0.1.
 
+### Fixed
+- «أوشك وقت صلاة … على الانتهاء» for Dhuhr, Asr, Maghrib and Isha is heard: such a prayer ends as the next begins, so the
+  next one's spoken reminder came in the same check and cut it off. Now the reminder follows it. (Fajr, which ends at
+  sunrise, was heard.)
+
 ### Fixed (design review of every screen, state, language and colour scheme)
 - Settings → Calculation method names only the prayers a method changes: most add a minute to Dhuhr alone, but the line
   said Dhuhr, Asr and Maghrib. The times themselves were right.

@@ -26,6 +26,8 @@ final class Announce {
 
     private static MediaPlayer player;
     private static AudioFocusRequest focus;
+    /** What to say when {@link #player} finishes; null for nothing. */
+    private static Runnable next;
 
     /**
      * The spoken reminder before a prayer. This build says «حان الآن موعد صلاة …» there too (now_), the user's
@@ -43,6 +45,12 @@ final class Announce {
     /** «أوشك وقت صلاة … على الانتهاء», the current prayer's time is ending: end_&lt;prayer&gt;. */
     static void ending(Context c, int prayer, boolean friday) {
         play(c, "end_", prayer, friday);
+    }
+
+    /** Says a line once the one speaking now has finished, or at once when none is: a new line cuts an old one off. */
+    static void after(Runnable line) {
+        if (player == null) line.run();
+        else next = line;
     }
 
     private static void play(Context c, String kind, int prayer, boolean friday) {
@@ -79,13 +87,18 @@ final class Announce {
             .build();
         AudioManager am = app.getSystemService(AudioManager.class);
         if (am != null) am.requestAudioFocus(focus);
-        mp.setOnCompletionListener(p -> stop(app));
+        mp.setOnCompletionListener(p -> {
+            Runnable then = next;
+            stop(app);
+            if (then != null) then.run();
+        });
         player = mp;
         mp.start();
     }
 
     /** Ends a line that is still speaking and gives the sound back. */
     static void stop(Context c) {
+        next = null;
         if (player != null) {
             Adhans.stop(player);
             player = null;
