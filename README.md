@@ -18,16 +18,16 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 <div dir="rtl">
 
-هذا فرع [alequab](https://github.com/alequab/afnon-android-tv-launcher) من أفنون، مبنيّ على أفنون ‏0.10 من egyjs وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. ما عليه علامة (تجريبية) موجود الآن في [النسخة التجريبية](https://github.com/alequab/afnon-android-tv-launcher/releases/tag/v0.10.0.1-dev.3)، ويصل إلى الجميع مع الإصدار الثابت التالي:
+هذا فرع [alequab](https://github.com/alequab/afnon-android-tv-launcher) من أفنون، مبنيّ على أفنون ‏0.10 من egyjs وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. وهذه الزيادات:
 
 - **تذكير الصيام بعد كل صلاة** من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه. يذكر التذكير أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة) واسم يومه من الأسبوع، ووقت انتهاء السحور. الاثنين والخميس تذكير هادئ واحد بعد المغرب، ومعه حديثه.
 - **إذا وافق الصيامُ يومَ الاثنين أو الخميس** ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير» (فتاوى نور على الدرب ١٦/٤٣٤).
 - **زر تذكير الصيام في الرئيسية** تحت أزرار الأعلى، لمن فاته التذكير: يعيد عرض التذكير حتى يُضغط رجوع، وعليه نقطة ذهبية حتى يُفتح.
 - **التحديث من إصدارات هذا الفرع**: يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث، فيظهر زر «تحديث» في الرئيسية وتذكير واحد، ولا يُثبَّت شيء إلا بعد «تحديث الآن» أو من الإعدادات ← الجهاز ← تحديث أفنون.
-- **تفاصيل اليوم** (تجريبية): أوقات النهي، ووقت الاختيار ووقت الضرورة للعصر والعشاء، والضحى، والثلث الآخر من الليل، بثلاثة أشكال، ولكل وقت حديثه ومصدره.
-- **العدّ إلى رمضان** (تجريبية): من أول رجب يذكر المحراب الأيام الباقية.
-- **حجم الخط المناسب** (تجريبية): يُقترح من حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية.
-- **ساعة التلفاز غير المضبوطة** (تجريبية): يقول أفنون ذلك بدل عرض مواقيت خاطئة.
+- **تفاصيل اليوم**: أوقات النهي، ووقت الاختيار ووقت الضرورة للعصر والعشاء، والضحى، والثلث الآخر من الليل، بثلاثة أشكال، ولكل وقت حديثه ومصدره.
+- **العدّ إلى رمضان**: من أول رجب يذكر المحراب الأيام الباقية.
+- **حجم الخط المناسب**: يُقترح من حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية.
+- **ساعة التلفاز غير المضبوطة**: يقول أفنون ذلك بدل عرض مواقيت خاطئة.
 - **شاشة التوقف** أكبر بالخُمس، ولا يغلقها خيار «فتح أفنون عند تشغيل التلفاز».
 - وقبلها: تشغيل التلفاز للأذان، و«أوشك وقت الصلاة على الانتهاء» بصوت لطفي خميس، واسم شبكة الواي فاي دون تشغيل الموقع.
 
@@ -35,24 +35,23 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 ### التثبيت من الهاتف، والقناة التجريبية
 
-مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/download/v0.10.0.1-dev.3/afnon-installer.apk)، وهو الآن مع النسخة التجريبية، ثم مع كل إصدار بعدها. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
+مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)، وهو مع كل إصدار. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
 
 - **مع البث المباشر أو بدونه**: يثبّت `afnon-live.apk` أو `afnon.apk`.
-- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.1-dev.3`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
+- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.2-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
 
 وعلى التلفاز تُغيَّر القناة من الإعدادات ← الجهاز ← قناة التحديث:
 
 - **ثابتة**: الإصدارات المكتملة وحدها. رابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.
-- **تجريبية**: نسخ الاختبار أيضًا. يظهر رقمها في زر التحديث، مثل «تحديث 0.10.0.1 تجريبي 1».
+- **تجريبية**: نسخ الاختبار أيضًا. يظهر رقمها في زر التحديث، مثل «تحديث 0.10.0.2 تجريبي 1».
 - **العودة إلى الثابتة**: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيعرضه أفنون عليك ليحل محلها.
 
-نسخ الاختبار تسبق إصدارها: ‏0.10.0.1-dev.1 ثم dev.2، ثم 0.10.0.1 نفسه فوقها كلها.
+نسخ الاختبار تسبق إصدارها: ‏0.10.0.2-dev.1 ثم dev.2، ثم 0.10.0.2 نفسه فوقها كلها.
 
 </div>
 
 **This fork** ([alequab](https://github.com/alequab/afnon-android-tv-launcher)) is Afnon 0.10 and later from egyjs with
-these additions, tried on a TCL TV. Those marked (dev) are in the [dev build](https://github.com/alequab/afnon-android-tv-launcher/releases/tag/v0.10.0.1-dev.3)
-now, and reach everyone with the next stable release:
+these additions, tried on a TCL TV:
 
 - **Fasting reminders after each prayer** of the five before a fast's suhoor: Fajr, Dhuhr and Asr of the day before,
   then its Maghrib and Isha. Each says which day it is (first, second or last White Day, the day of Dhul-Hijjah), its
@@ -63,11 +62,11 @@ now, and reach everyone with the next stable release:
   dot until it is opened.
 - **Updates from this fork's releases**: once a day Afnon asks GitHub for a newer release; Home then shows an update
   chip and one banner, and nothing installs until you press Update now (or Settings → Device → Afnon updates).
-- **The day in detail** (dev): the forbidden times, the chosen and necessity times for Asr and Isha, Duha and the last
+- **The day in detail**: the forbidden times, the chosen and necessity times for Asr and Isha, Duha and the last
   third of the night, in three looks, each with its hadith and source.
-- **Days to Ramadan** (dev): from 1 Rajab the arch counts the days left.
-- **A text size that fits** (dev): suggested from the screen's size and how far you sit, with a preview of Home.
-- **A TV clock that isn't set** (dev): Afnon says so instead of showing wrong prayer times.
+- **Days to Ramadan**: from 1 Rajab the arch counts the days left.
+- **A text size that fits**: suggested from the screen's size and how far you sit, with a preview of Home.
+- **A TV clock that isn't set**: Afnon says so instead of showing wrong prayer times.
 - **The screensaver** is a fifth larger, and Open Afnon when the TV turns on no longer closes it.
 - Earlier: turning the TV on for the adhan, the spoken «أوشك» before a prayer's time ends (Lutfi Khamis's voice),
   and the Wi-Fi name without Location.
@@ -79,22 +78,22 @@ never from egyjs's releases.
 ### From your phone, and the dev channel
 
 This fork's phone installer is
-[`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/download/v0.10.0.1-dev.3/afnon-installer.apk),
-for now with the dev build, then with every release after it. It follows the same steps as the installer below, and its first screen adds a **Which Afnon** card
+[`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk),
+which comes with every release. It follows the same steps as the installer below, and its first screen adds a **Which Afnon** card
 with two choices:
 
 - **With or without live**: it installs `afnon-live.apk` or `afnon.apk`.
 - **Stable or Dev**: Stable installs the latest release. Dev installs the newest test build (a GitHub pre-release such
-  as `v0.10.0.1-dev.3`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
+  as `v0.10.0.2-dev.1`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
 
 On the TV, change the channel in Settings → Device → Update channel:
 
 - **Stable**: finished releases only. GitHub's "latest release" link never sees a test build.
-- **Dev**: test builds too. The update chip shows the build, as in "Update 0.10.0.1 dev 1".
+- **Dev**: test builds too. The update chip shows the build, as in "Update 0.10.0.2 dev 1".
 - **Back to Stable**: Android won't go back to a lower version, so a test build stays until the next stable release,
   which Afnon then offers in its place.
 
-Test builds come before their release: 0.10.0.1-dev.1, then dev.2, then 0.10.0.1 itself above them all.
+Test builds come before their release: 0.10.0.2-dev.1, then dev.2, then 0.10.0.2 itself above them all.
 
 ---
 
