@@ -45,6 +45,18 @@ android {
     }
 }
 
+// A release carries the packed copy of a spoken line (tools/pack-sounds.py) instead of its .wav; a .wav recorded after
+// it was packed goes in itself, and the old copy stays out.
+androidComponents {
+    onVariants(selector().withBuildType('release')) { variant ->
+        fileTree('src/release/assets/announce').include('*.flac').each { flac ->
+            def wav = file("src/main/assets/announce/${flac.name.replace('.flac', '.wav')}")
+            def out = wav.exists() && wav.lastModified() > flac.lastModified() ? flac : wav
+            variant.androidResources.ignoreAssetsPatterns.add(out.name)
+        }
+    }
+}
+
 dependencies {
     // Offline prayer-time calculation (no network, no transitive dependencies).
     implementation 'com.batoulapps.adhan:adhan:1.2.1'

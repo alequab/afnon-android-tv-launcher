@@ -285,8 +285,8 @@ abstract class Screen extends Activity {
     /** The arch's info column, and the countdown's text before its last two digits when its start was set. */
     private static final float ARCH_INFO_W = 520;
     private String countHead;
-    /** What the countdown shows now, with what its size depends on; good only while {@link #countHead} is set. */
-    private String countLook;
+    /** The seconds the countdown shows now, with what its look depends on; good only while {@link #countHead} is set. */
+    private long countLook;
     /** Home, with a second line under the countdown: its under-an-hour count stays at the smaller size, clear of the button. */
     boolean tightArch;
 
@@ -309,12 +309,12 @@ abstract class Screen extends Activity {
         long left = secondsUntil(day.nextTime, now);
         boolean seconds = !calm || left <= Tokens.APPROACH_MIN * 60L;
         long shown = seconds ? left : (left + 59) / 60 * 60;
+        // Home counts in minutes and asks every second: a count already on the screen is neither laid out nor drawn again.
+        long look = shown * 4 + (seconds ? 2 : 0) + (tightArch ? 1 : 0);
+        if (countHead != null && look == countLook) return archState(left, archFocused);
+        countLook = look;
         long h = shown / 3600;
         String count = t.d(seconds ? duration(left, true) : hoursMinutes(shown));
-        // Home counts in minutes and asks every second: a count already on the screen is neither laid out nor drawn again.
-        String look = count + seconds + tightArch;
-        if (countHead != null && look.equals(countLook)) return archState(left, archFocused);
-        countLook = look;
         archCount.setText(count);
         float countSize = Ui.px(h > 0 || tightArch ? Tokens.FONT_SIZE_DISPLAY_XL_HOURS : Tokens.FONT_SIZE_DISPLAY_XL);
         // Marcellus digits are proportional: wide counts (10:00:00) can overflow the column, so it shrinks until it

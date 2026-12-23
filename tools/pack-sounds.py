@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Makes the sounds in app/src/main/assets smaller without changing a single sample. Plain Python, nothing to install.
 
-  python3 tools/pack-sounds.py <folder for the .wav originals>
+  python3 tools/pack-sounds.py
 
-announce/*.wav (16-bit mono) becomes .flac, checked by decoding it again; the .wav moves to the folder given.
+announce/*.wav (16-bit mono) gets a .flac copy in app/src/release/assets, checked by decoding it again, which a release
+carries instead (app/build.gradle). The .wav stays: run this again after recording one.
 adhan/*.mp3 loses its ID3 tags (titles, cover pictures), which nothing reads; the audio frames stay byte for byte.
 """
-import hashlib, math, os, shutil, sys, wave
+import hashlib, math, os, sys, wave
 from array import array
 
 BLOCK, ORDER, PREC = 4096, 12, 14
@@ -143,9 +144,10 @@ def untagged(b):
 
 
 def main():
-    if len(sys.argv) != 2: sys.exit(__doc__)
-    keep, assets = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src', 'main', 'assets')
-    os.makedirs(keep, exist_ok=True)
+    if len(sys.argv) != 1: sys.exit(__doc__)
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src')
+    assets, packed = os.path.join(src, 'main', 'assets'), os.path.join(src, 'release', 'assets', 'announce')
+    os.makedirs(packed, exist_ok=True)
     was = now = 0
     for folder, ext in (('announce', '.wav'), ('adhan', '.mp3')):
         d = os.path.join(assets, folder)
@@ -163,8 +165,7 @@ def main():
                     pcm, rate = w.readframes(w.getnframes()), w.getframerate()
                 new = encode(pcm, rate)
                 if decode(new) != pcm: sys.exit(f'{name}: the packed copy differs; nothing changed')
-                with open(path[:-4] + '.flac', 'wb') as f: f.write(new)
-                shutil.move(path, os.path.join(keep, name))
+                with open(os.path.join(packed, name[:-4] + '.flac'), 'wb') as f: f.write(new)
             was += len(old); now += len(new); print(f'{name}: {len(old)} -> {len(new)}')
     print(f'all: {was} -> {now}')
 
