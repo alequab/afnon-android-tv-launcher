@@ -22,6 +22,8 @@ The fasting reminders and what came with them were in 0.9.0.1.
 - `SetupProvider` API 5: `prefs` (every setting, read-only), `key_filter` and `redirects`, which needed `run-as`.
 
 ### Fixed
+- Screensaver: the widest times (10:00 م, 10:49 PM) stay on one line. They took two, which cut off the last line, when the
+  coming fast's suhoor ends.
 - Home's update card, from the first real update on the TV: a test build's title stays on one line, and the card shows only
   as many of the release's notes as fit it whole (four lines), with room between them.
 - Settings → Device: after a check finds a version, the hint says what OK does next («تحديث إلى …»), not «تحقّق».
