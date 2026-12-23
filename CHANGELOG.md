@@ -6,7 +6,8 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 Only in this fork's TCL build (`tcl-features`, and `tcl-live` with the live player); everything else is in 0.10 or
 egyjs's main after it (last part).
-Released from this fork as 0.9.0.1 (`afnon.apk` and `afnon-live.apk`).
+Released from this fork as the test build 0.10.0.1-dev.1 on 2026-12-23. The fasting reminders and what came with them
+were in 0.9.0.1.
 
 ### Fixed (design review of every screen, state, language and colour scheme)
 - Settings → Calculation method names only the prayers a method changes: most add a minute to Dhuhr alone, but the line

@@ -1,5 +1,7 @@
 # Releasing Afnon
 
+> These are egyjs's steps. The alequab fork versions and releases differently: see "This fork" in `CLAUDE.md`.
+
 How to version, release and publish Afnon on GitHub (`egyjs/afnon-android-tv-launcher`). Run everything from the
 repo root in Git Bash (Windows) or a Linux shell, with `TV` set to the test TV's address. Either machine needs the
 release key below.
