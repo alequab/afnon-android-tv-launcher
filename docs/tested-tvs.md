@@ -7,7 +7,7 @@ means the source doesn't say. Ran it on another TV? Tell us in an issue (see
 | Brand | Model | Android | Chip / firmware | Status | Source |
 |---|---|---|---|---|---|
 | TCL | 55P7K | Google TV, Android 12 | TCL Google TV firmware | Main target: everything is built and checked here | [README](../README.md#tcl-notes) |
-| TCL | C06_2K_GB | Android TV 11 | TCL firmware (`com.tcl.settings`) | Audio Only screen-off checked; nothing else recorded | [CHANGELOG 0.2](../CHANGELOG.md#02---2026-10-21) |
+| TCL | C06_2K_GB | Android TV 11 | TCL firmware (`com.tcl.settings`) | This fork's main TV, checked around 0.10.0.1; the real remote's buttons not yet | [Below](#tcl) |
 | Super General | - | Android 9 | CVTE board | Tested on one set | [README](../README.md#other-brands-cvte) |
 | Xiaomi | Mi TV MiTV-MOOQ0 | Android TV 10 | MediaTek, 1.8 GB RAM | Tested, some parts not yet checked | [README](../README.md#other-brands-xiaomi), [#37](https://github.com/egyjs/afnon-android-tv-launcher/pull/37), [#39](https://github.com/egyjs/afnon-android-tv-launcher/pull/39) |
 | Unbranded ("Smart TV") | Toptech board | Android 12 | HiSilicon `bigfish` (Hi352S), TitanOS 2 launcher, 1280×720, 1 GB RAM | Reported running as Home; nothing else reported yet | [#35](https://github.com/egyjs/afnon-android-tv-launcher/issues/35) |
@@ -35,7 +35,18 @@ the radio and the remote are checked here, over ADB and with the real remote.
 - A force-stop could leave the remote buttons service listed as on but not running; Home now turns it back on (0.8).
 
 **C06_2K_GB** (Android TV 11). Audio Only works there; TCL Settings hosts it in `com.tcl.settings` instead of
-`com.android.tv.settings`. Nothing else about this set is recorded.
+`com.android.tv.settings`.
+
+It is the TV this fork (alequab) is built on: 32", MediaTek mt5867, 0.9 GB RAM, drawn at 1080p and shown at 1280×720.
+Checked there with 0.10.0.1 or the test builds just before it:
+
+- Home, Settings, All apps, the call, the screensaver, a spoken line, the radio with its level bars, the live player, and an
+  update from Home's button. Android 11 asks once before it installs an update.
+- Home opens from nothing in about 0.6 seconds.
+- It lacks TCL's remapping feature (`com.tcl.software.tinput_shortcut_config`), so the service filters keys there, unlike on the 55P7K.
+- It keeps no time through a power cut: the clock starts at 1 January until the internet sets it. Afnon says so.
+- Standby suspends the whole TV, so Afnon can't turn it on for the adhan.
+- Not checked yet: the real remote's buttons, holding Volume, and the day in detail.
 
 ## Super General (CVTE)
 

@@ -335,7 +335,8 @@ Mistakes made once on this launcher, each now a check before any UI change ships
   widest of the six). A font swap changes how big a size looks: Marcellus at 34px read smaller than Alexandria at 34px.
 - **Reserve for the widest content, not today's.** The header was checked against 11:05 but collides at 12:58 م; a
   long Wi-Fi name or a playing station widens a pill. Guard with the worst case (MainActivity.fitHeader) and give up
-  words in a fixed order, never overlap.
+  words in a fixed order, never overlap. The screensaver's clock broke the same way: 10:00 م and 10:49 PM took two lines
+  and pushed the last line out (`Screen.fit` now).
 - **Look on the 720p TCL, not only the 1080p render.** The tag pressing on the prayer name showed only on the panel.
 - **Sweep, don't spot-check.** Arabic, English and Eastern digits; winter and summer; morning, inside each forbidden
   time and night (pc-tests/render.ps1 in the local tools). One clock time hides most collisions.
