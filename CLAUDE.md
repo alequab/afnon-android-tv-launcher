@@ -14,6 +14,9 @@ Machine- and TV-specific details (TV address, adb path) live in `CLAUDE.local.md
   merge into `tcl-live`. Each branch keeps its own `Updates.ASSET` (`afnon.apk`, `afnon-live.apk`).
 - Versions come from `app/build.gradle`: `egyjsVersion` + `ours`. A plain build is `-dev.0`, `-PafnonDev=N` a test
   build, `-PafnonStable` the release. `gh.md` describes egyjs's releases, not this fork's.
+- After a stable release raise `ours`; on GitHub keep at most one dev pre-release.
+- Speed: nothing that hasn't changed is set again on the once-a-second tick (`Screen.show`, `renderCountdown`), and Home asks
+  other apps' names only when it must. Android opens each app's file for them.
 - PRs to egyjs start from `upstream/main`, never from these branches.
 - Only here: `Fasts` (fasting reminders), `DayTimesActivity` (the day in detail), `Clock` (a TV clock that can't be
   right), `HomeOnWake`, `WifiName`, the text size (`Ui.textPx`), the dev channel in `Updates`, `Live` (`tcl-live`).
@@ -42,7 +45,7 @@ drawn at 1080p, seen at 720p.
   default; check RTL and LTR. No letter-spacing on Arabic. Quranic text uses Amiri and must be exact (surah:ayah).
 - D-pad focus is explicit per screen, with Left/Right swapped in RTL.
 - Never commit `state/`, `local.properties`, APKs, the Quran translation (`tools/fetch-translation.sh` downloads it;
-  the Arabic in `assets/quran` is Tanzil's, never edited) or the adhan MP3s (no licence; `tools/fetch-adhans.sh` downloads
+  the Arabic in `assets/quran` is Tanzil's, never edited), the spoken lines (`.wav`, `.flac`: not ours to share) or the adhan MP3s (no licence; `tools/fetch-adhans.sh` downloads
   them). No personal data in screenshots or logs (Wi-Fi names, IPs, serials).
 
 ## Build, install, test

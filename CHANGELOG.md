@@ -195,7 +195,7 @@ From egyjs's main, after 0.10:
 
 ## [0.9] - 2026-11-15
 
-In this fork, Afnon updates reads this fork's releases instead (see Unreleased above).
+In this fork, Afnon updates reads this fork's releases instead (see 0.10.0.1 above; since 0.9.0.1).
 
 ### Added
 - Settings → Device → **Afnon updates**: OK checks GitHub for the latest release, and OK again downloads and
@@ -563,7 +563,8 @@ First public release.
 - Screensaver, on-TV settings and remote button mapping.
 - Arabic (RTL) first, with English.
 
-[Unreleased]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.10...HEAD
+[Unreleased]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.1...tcl-live
+[0.10.0.1]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.9.0.1...v0.10.0.1
 [0.10]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.9...v0.10
 [0.9]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.8.2...v0.9
 [0.8.2]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.8.1...v0.8.2

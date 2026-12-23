@@ -16,6 +16,10 @@ Afnon runs with more access than most apps, so these matter most:
   over the TV, is a security bug.
 - **Network.** The only connection allowed is the chosen radio station's stream (`Radio.STATIONS`), with plain
   HTTP for the Cairo stream only. Any other request, or a way to point the radio elsewhere, is a security bug.
+  This fork (alequab) allows two more: GitHub, for its own releases (one check a day, a download only after OK), and
+  the live Makkah and Madinah streams in `afnon-live.apk`, while you play them.
+- **Setup over ADB** (`SetupProvider`). It reads and changes Afnon's settings, and only ADB's shell may reach it (the
+  `DUMP` permission). A way for another app to use it is a security bug.
 - **Exported components and intents** that let another app start the call, change settings or launch apps
   as Afnon.
 - **The web preview** (`site/`) if it can be made to run script from somewhere else or leak what a visitor stores.
