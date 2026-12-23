@@ -160,11 +160,11 @@ public class SettingsActivity extends Screen {
 
         LinearLayout preview = new LinearLayout(this);
         preview.setOrientation(LinearLayout.VERTICAL);
-        preview.setPadding(Ui.ipx(24), Ui.ipx(20), Ui.ipx(24), Ui.ipx(20));
+        preview.setPadding(Ui.ipx(24), Ui.ipx(18), Ui.ipx(24), 0);
         preview.setBackground(round(Tokens.LAPIS_800, 16));
         TextView pl = text(ui400, 20, Tokens.MIST_400);
         pl.setText(t.preview());
-        previewValue = text(display, Tokens.FONT_SIZE_DISPLAY_XS, Tokens.GOLD_400);
+        previewValue = text(numbers, Tokens.FONT_SIZE_DISPLAY_XS, Tokens.GOLD_400);
         preview.addView(pl);
         preview.addView(previewValue);
         lineHeight(previewValue, 1.2f);
@@ -713,10 +713,12 @@ public class SettingsActivity extends Screen {
         r.label = text(ui500, 26, Tokens.PLASTER_100);
         r.help = text(ui400, 20, Tokens.PLASTER_100);
         r.help.setSingleLine(true);
+        r.help.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(r.label);
         words.addView(r.help);
         lineHeight(r.label, 1.25f);
         lineHeight(r.help, 1.35f);
+        line.setClipChildren(false);   // the help's Arabic tails reach just under the words' box
         line.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         r.control = new LinearLayout(this);
         r.control.setGravity(Gravity.CENTER_VERTICAL);
@@ -732,7 +734,7 @@ public class SettingsActivity extends Screen {
     private void refresh() {
         day = new PrayerDay(this, new Date());
         for (Row r : rows) render(r, r.tile.isFocused());
-        previewValue.setText(time(day.times[PrayerDay.ASR], 1f));
+        previewValue.setText(displayTime(day.times[PrayerDay.ASR], 0.6f));
     }
 
     private void render(Row r, boolean focused) {
@@ -947,7 +949,7 @@ public class SettingsActivity extends Screen {
             c.setText(choices[i]);
             c.setPadding(Ui.ipx(22), Ui.ipx(8), Ui.ipx(22), Ui.ipx(8));
             if (i == chosen) {
-                c.setBackground(round(focused ? Tokens.GOLD_400 : Tokens.LAPIS_700, 24));
+                c.setBackground(round(focused ? Tokens.FOCUS_FILL : Tokens.LAPIS_700, 24));
                 c.setTextColor(focused ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100);
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);

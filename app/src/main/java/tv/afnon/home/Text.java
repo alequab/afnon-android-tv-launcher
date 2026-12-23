@@ -352,8 +352,8 @@ class Text {
     String[] afterAdhanChoices() { return ar ? new String[] {"تُستأنف", "تبقى متوقفة"} : new String[] {"Resumes", "Stays off"}; }
     String radioDarkRow() { return ar ? "إطفاء الشاشة أثناء الاستماع" : "Screen off while listening"; }
     String radioDarkHelp() {
-        return d(ar ? "توفير الكهرباء: تنطفئ الشاشة وتستمر الإذاعة · أي زر يعيدها"
-                    : "Saves power: the screen goes dark, the radio keeps playing · any key brings it back");
+        return d(ar ? "تستمر الإذاعة · أي زر يعيد الشاشة"
+                    : "The radio plays on · any key wakes it");
     }
     String[] radioDarkChoices() {
         return ar ? new String[] {"مع شاشة التوقف", "بعدها بـ 15 د", "أبدًا"} : new String[] {"With screensaver", "15 min later", "Never"};
@@ -643,7 +643,7 @@ class Text {
     }
     String textSizeRow() { return ar ? "حجم الخط" : "Text size"; }
     String sizeRow() { return ar ? "حجم الشاشة والخط" : "Screen and text size"; }
-    String sizeHelp() { return ar ? "حجم الخط يُقترح من حجم الشاشة وبُعد مكان الجلوس" : "The text size is suggested from the screen size and how far away you sit"; }
+    String sizeHelp() { return ar ? "حجم الخط يُقترح من حجم الشاشة وبُعد مكان الجلوس" : "Suggested from the screen size and how far you sit"; }
     String homePreview() { return ar ? "معاينة الرئيسية" : "Home preview"; }
     String[] textSizes() { return ar ? new String[] {"عادي", "كبير", "أكبر"} : new String[] {"Normal", "Large", "Largest"}; }
     String textSizeHelp(String suggested) {

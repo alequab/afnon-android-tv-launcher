@@ -357,7 +357,9 @@ public class MainActivity extends Screen {
         hdate = text(ui400, 26, Tokens.PLASTER_100);
         gdate = text(ui400, 24, Tokens.MIST_400);
         when.addView(clock);
-        when.addView(hdate);
+        // Its own width: in the row's (match_parent) a longer date set later (Ramadan's) wrapped at the old width.
+        hdate.setSingleLine(true);
+        when.addView(hdate, new LinearLayout.LayoutParams(-2, -2));
         // The Gregorian date's line also holds the coming fast's chip, after the date it is about (renderChips).
         float reach = FocusTile.REACH;
         LinearLayout dateLine = new LinearLayout(this);
@@ -368,7 +370,7 @@ public class MainActivity extends Screen {
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-2, Ui.ipx(48 + 2 * reach));
         flp.setMarginStart(Ui.ipx(24 - reach));
         dateLine.addView(nodes[FAST], flp);
-        when.addView(dateLine);
+        when.addView(dateLine, new LinearLayout.LayoutParams(-2, -2));
         ((LinearLayout.LayoutParams) hdate.getLayoutParams()).topMargin = Ui.ipx(6);
         ((LinearLayout.LayoutParams) dateLine.getLayoutParams()).topMargin = Ui.ipx(6 - reach);
         lineHeight(clock, 1f);
@@ -412,6 +414,7 @@ public class MainActivity extends Screen {
             v.setOrientation(LinearLayout.VERTICAL);
             v.setPadding(Ui.ipx(20), Ui.ipx(14), Ui.ipx(20), Ui.ipx(8));
             cellTag[i] = text(ui400, 20, Tokens.PLASTER_100);
+            cellTag[i].setSingleLine(true);
             cellName[i] = text(ui400, 26, Tokens.PLASTER_100);
             cellTime[i] = text(ui400, 34, Tokens.PLASTER_100);
             cellTime[i].setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
@@ -613,7 +616,7 @@ public class MainActivity extends Screen {
         // Only a TV with fewer than four apps leaves a place empty: no tile there, rather than an empty box.
         for (int i = 0; i < Math.min(count, favApps.size()); i++) {
             String pkg = favApps.get(i);
-            FocusTile b = favouriteTile(pkg, iconsOnly, count);
+            FocusTile b = favouriteTile(pkg, iconsOnly, count, w);
             placeTile(b, Tokens.COURT_X + i * (w + gap), 520, w, h);
             final int index = i;
             b.setOnFocusChangeListener((v, has) -> { if (has) onFavFocused(index); });
@@ -623,7 +626,7 @@ public class MainActivity extends Screen {
         lastFav = 0;
     }
 
-    private FocusTile favouriteTile(String pkg, boolean iconsOnly, int count) {
+    private FocusTile favouriteTile(String pkg, boolean iconsOnly, int count, float w) {
         FocusTile b = new FocusTile(this, Tokens.RADIUS_TILE);
         ImageView icon = new ImageView(this);
         if (!icons.containsKey(pkg)) icons.put(pkg, Apps.icon(this, pkg));
@@ -642,10 +645,12 @@ public class MainActivity extends Screen {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(Ui.ipx(pad), Ui.ipx(16), Ui.ipx(pad), Ui.ipx(14));
-            TextView label = text(ui500, (Apps.isLatin(name) ? 28 : 30) - 2 * step, Tokens.PLASTER_100);
+            float size = (Apps.isLatin(name) ? 28 : 30) - 2 * step;
+            TextView label = text(ui500, size, Tokens.PLASTER_100);
             label.setText(name);
-            label.setSingleLine(true);
-            label.setEllipsize(TextUtils.TruncateAt.END);
+            fit(label, size, 20, Ui.px(w - 2 * pad));
+            // Under its icon, whichever script the name is in.
+            label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             col.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(60), Ui.ipx(60)));
             col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
@@ -678,6 +683,7 @@ public class MainActivity extends Screen {
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setPadding(Ui.ipx(18), Ui.ipx(18), Ui.ipx(18), Ui.ipx(18));
         label.setGravity(Gravity.BOTTOM | Gravity.START);
+        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         b.addView(label, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> label.setTextColor(f ? Tokens.FOCUS_TEXT : Tokens.PLASTER_100));
         b.setOnClickListener(v -> { if (pkg != null) Apps.launch(this, pkg); });
@@ -832,6 +838,7 @@ public class MainActivity extends Screen {
         archSub.setText(t.d(sub));
         archSub2.setText(t.d(sub2));
         archSub2.setVisibility(sub2.isEmpty() ? View.GONE : View.VISIBLE);
+        tightArch = !sub2.isEmpty();
 
         // The times as large as the cells allow: Marcellus sits lower and lighter than the old Alexandria, so a fixed
         // 34px read small. The widest of the six, ص/م and all, sets one size for the strip (at most 44px).
@@ -841,11 +848,12 @@ public class MainActivity extends Screen {
         float room = Ui.px((Tokens.COURT_W - 5 * 12) / 6f - 40), timeSize = Ui.px(eastern ? 40 : 44);
         android.text.TextPaint tp = new android.text.TextPaint(cellTime[0].getPaint());
         tp.setTypeface(eastern ? ui600 : numbers);
-        for (int i = 0; i < 6; i++) {
+        // More than one pass: as the digits shrink the ص/م keeps its own floor, so it takes a larger share.
+        for (int pass = 0; pass < 4; pass++) for (int i = 0; i < 6; i++) {
             CharSequence s = eastern ? time(day.times[i], cellMarker(timeSize)) : displayTime(day.times[i], cellMarker(timeSize));
             tp.setTextSize(timeSize);
             float wNow = android.text.Layout.getDesiredWidth(s, tp);
-            if (wNow > room) timeSize = Math.max(Ui.px(30), timeSize * room / wNow);
+            if (wNow > room) timeSize = Math.max(Ui.px(30), timeSize * room / wNow * 0.99f);
         }
         for (int i = 0; i < 6; i++) {
             String tag = i == day.nowIndex ? t.nowTag() : (i == day.nextIndex ? t.nextTag() : "");
@@ -877,6 +885,7 @@ public class MainActivity extends Screen {
             cellName[i].setTypeface(tf);
             cellTime[i].setTypeface(eastern ? tf : numbers);
             if (!t.ar) cellTag[i].setLetterSpacing(0.2f);
+            fit(cellTag[i], 20, 18, room);
         }
     }
 
@@ -1093,7 +1102,7 @@ public class MainActivity extends Screen {
         float r = FocusTile.REACH;
         buttons.addView(cardOk, new LinearLayout.LayoutParams(-2, Ui.ipx(68 + 2 * r)));
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, Ui.ipx(68 + 2 * r));
-        dlp.setMarginStart(Ui.ipx(16 - 2 * r));
+        dlp.setMarginStart(Ui.ipx(24 - 2 * r));
         buttons.addView(cardDay, dlp);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
         blp.topMargin = Ui.ipx(24 - r);
@@ -1107,8 +1116,8 @@ public class MainActivity extends Screen {
         setNodesFocusable(false);
         cardOk.requestFocus();
         List<String> h = new ArrayList<>();
-        h.add(t.hintOk(t.updateNow()));
-        h.add(t.hintBackHome().replace(t.home(), t.dismiss()));
+        // Only Back: OK does what the focused button says, and the card leaves the line little room.
+        h.add(t.hintClose());
         setHints(hints, h);
     }
 
@@ -1339,8 +1348,9 @@ public class MainActivity extends Screen {
         b.setRest(Tokens.LAPIS_900, Tokens.LINE_SOFT, 2);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.ipx(28), 0, Ui.ipx(32), 0);
+        row.setPadding(Ui.ipx(24), 0, Ui.ipx(26), 0);
         v.setText(label);
+        v.setSingleLine(true);
         row.addView(icon, new LinearLayout.LayoutParams(Ui.ipx(26), Ui.ipx(26)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.setMarginStart(Ui.ipx(12));
@@ -1875,6 +1885,7 @@ public class MainActivity extends Screen {
         name.setText(s.tuner ? t.inputChannels() : s.name);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         TextView status = text(ui400, 20, rest);
         status.setText(on ? t.inputOn() : t.inputOff());
         status.setAlpha(0.8f);
@@ -1974,7 +1985,7 @@ public class MainActivity extends Screen {
         float r = FocusTile.REACH;
         buttons.addView(cardOk, new LinearLayout.LayoutParams(-2, Ui.ipx(68 + 2 * r)));
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, Ui.ipx(68 + 2 * r));
-        dlp.setMarginStart(Ui.ipx(16 - 2 * r));
+        dlp.setMarginStart(Ui.ipx(24 - 2 * r));
         buttons.addView(cardDay, dlp);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
         blp.topMargin = Ui.ipx(24 - r);
@@ -1996,7 +2007,7 @@ public class MainActivity extends Screen {
     /** A 68px pill on the cream card: lapis (Got it) or outlined; gold when focused. */
     private FocusTile cardButton(String label, boolean filled) {
         FocusTile b = new FocusTile(this, 34);
-        b.setRest(filled ? Tokens.LAPIS_900 : 0, Tokens.ON_PLASTER_BUTTON_BORDER, filled ? 0 : 2);
+        b.setRest(filled ? Tokens.LAPIS_900 : 0, Tokens.ON_PLASTER_BUTTON_BORDER, filled ? 0 : 2).setRing(Tokens.CARD_TEXT);
         TextView v = text(ui400, 24, filled ? Tokens.PLASTER_100 : Tokens.CARD_TEXT);
         v.setText(label);
         v.setGravity(Gravity.CENTER);

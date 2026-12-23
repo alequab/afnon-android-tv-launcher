@@ -43,7 +43,7 @@
     <color name="night_lapis_900">#ff0b0a08</color>
     <color name="night_lapis_800">#ff17140f</color>
     <color name="night_lapis_700">#ff221d16</color>
-    <color name="night_gold_400">#ff84703f</color>
+    <color name="night_gold_400">#ff927c46</color>
     <color name="night_gold_200">#ff93835c</color>
     <color name="night_plaster_100">#ff8f877a</color>
     <color name="night_mist_400">#ff847e73</color>
@@ -63,8 +63,8 @@
     <color name="night_scrim_panel">#b8050403</color>
     <color name="night_pattern_line">#0f84703f</color>
     <color name="night_app_icon_tint">#ffa0927a</color>
-    <color name="night_on_plaster_label">#ff84703f</color>
-    <color name="night_on_plaster_secondary">#ff6a655c</color>
+    <color name="night_on_plaster_label">#ff9a8249</color>
+    <color name="night_on_plaster_secondary">#ff8a8478</color>
     <color name="night_on_plaster_border">#8084703f</color>
     <color name="night_on_plaster_button_border">#598f877a</color>
     <color name="night_card_fill">#ff221d16</color>

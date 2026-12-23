@@ -137,11 +137,11 @@ public class PrayerDayActivity extends Screen {
             }
         });
         placeEnd(b, 1920 - (Tokens.COURT_X + Tokens.COURT_W) + 230, 56, ViewGroup.LayoutParams.WRAP_CONTENT, 72);
-        // Once the Home pill is measured, sit 16px beyond it.
+        // Once the Home pill is measured, sit 28px beyond it: clear of its ring when it has focus.
         homePill.post(() -> {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) b.getLayoutParams();
             int reach = Ui.ipx(FocusTile.REACH);
-            lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + 16) + homePill.getWidth() - 3 * reach);
+            lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + 28) + homePill.getWidth() - 3 * reach);
             b.setLayoutParams(lp);
         });
         return b;
@@ -233,6 +233,7 @@ public class PrayerDayActivity extends Screen {
         lineHeight(direction, 1.3f);
         qiblaHint.setIncludeFontPadding(false);
         lineHeightPx(qiblaHint, Ui.ipx(20 * 1.4f));
+        tails(qiblaHint);
         panel.setClipChildren(false);
         place(panel, 1424, 236, 400, 698);
 

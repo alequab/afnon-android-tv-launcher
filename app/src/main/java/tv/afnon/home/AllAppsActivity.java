@@ -94,7 +94,7 @@ public class AllAppsActivity extends Screen {
         cr.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
         Icon mihrab = new Icon(this, Icon.MIHRAB, 2f);
         chipLabel = text(ui400, 26, Tokens.GOLD_400);
-        chipTime = text(display, 32, Tokens.PLASTER_100);
+        chipTime = text(numbers, 32, Tokens.PLASTER_100);
         chipTime.setTextDirection(View.TEXT_DIRECTION_LTR);
         chipTime.setIncludeFontPadding(false);
         cr.addView(mihrab, new LinearLayout.LayoutParams(Ui.ipx(26), Ui.ipx(26)));
@@ -183,8 +183,8 @@ public class AllAppsActivity extends Screen {
         String name = Apps.name(this, t, pkg);
         TextView label = text(ui500, 26, Tokens.PLASTER_100);
         label.setText(name);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
+        fit(label, 26, 22, Ui.px((1728 - (COLS - 1) * GAP) / COLS - 48));
+        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         col.addView(top, new LinearLayout.LayoutParams(-1, Ui.ipx(68)));
         col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
         col.addView(label, new LinearLayout.LayoutParams(-1, -2));

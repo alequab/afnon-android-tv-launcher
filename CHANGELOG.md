@@ -94,6 +94,16 @@ Released from this fork as 0.9.0.1 (`afnon.apk` and `afnon-live.apk`).
   `--es test say --ei prayer 0..5 [--ez before true]`.
 - Live's quality bar (and the full-screen hint) closed as soon as it opened when the TV's animations are off
   (animator duration scale 0): its 5 s wait was the fade's start delay, which that skips. The wait is a post now.
+- Every screen reviewed in the seven colour schemes and night mode, in Arabic and English at the largest text size:
+  - Settings no longer cuts the dots of a final «ي» («الوضع الليلي»), nor the end of a help line without a mark.
+  - Ramadan on Home: the SUHOOR tag, the long date and «Suhoor ends» above the arch's button keep their places. Prayer
+    times fit their cells with AM/PM.
+  - App names sit under their icons in either script, and a long one shrinks before it is cut.
+  - The Radio card's «إطفاء الشاشة» fits its button; the focused button of a plaster card has a ring you can see; the
+    call's and Today's buttons no longer touch when focused.
+  - Night mode: small gold text and the reminder card's words are a little lighter (at least 4.5:1, were 2.9 to 3.8);
+    emerald's secondary text too, on raised cards.
+  - With the Quran's verses as screensaver, a coming fast shows under the time, as it does under the next prayer.
 - `SetupProvider.API` 4: this fork's 2 (`wifi_name`) and 3 (`update_channel`) together with egyjs's 2 (six favourites,
   `locale=id`).
 

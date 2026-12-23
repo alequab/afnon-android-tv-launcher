@@ -20,7 +20,7 @@
         "displayName": "Lamp Gold",
         "canonical": "#D8B46A",
         "tonalRamp": [
-          "#84703F",
+          "#927C46",
           "#D8B46A",
           "#F0D79C"
         ]
@@ -97,7 +97,7 @@
         "value": "1280px"
       }
     ],
-    "nightMode": "afnon-mihrab/tokens.night.json: near-black lapis (#0B0A08 ground), gold at about half brightness (#84703F), focus a dim amber fill with light text."
+    "nightMode": "afnon-mihrab/tokens.night.json: near-black lapis (#0B0A08 ground), gold at about half brightness (#927C4F), focus a dim amber fill with light text."
   },
   "components": [
     {

@@ -285,6 +285,8 @@ abstract class Screen extends Activity {
     /** The arch's info column, and the countdown's text before its last two digits when its start was set. */
     private static final float ARCH_INFO_W = 520;
     private String countHead;
+    /** Home, with a second line under the countdown: its under-an-hour count stays at the smaller size, clear of the button. */
+    boolean tightArch;
 
     /**
      * The arch countdown to day's next prayer: mm:ss under an hour at 150px, h:mm:ss above at 120px, and the
@@ -308,7 +310,7 @@ abstract class Screen extends Activity {
         long h = shown / 3600;
         String count = t.d(seconds ? duration(left, true) : hoursMinutes(shown));
         archCount.setText(count);
-        float countSize = Ui.px(h > 0 ? Tokens.FONT_SIZE_DISPLAY_XL_HOURS : Tokens.FONT_SIZE_DISPLAY_XL);
+        float countSize = Ui.px(h > 0 || tightArch ? Tokens.FONT_SIZE_DISPLAY_XL_HOURS : Tokens.FONT_SIZE_DISPLAY_XL);
         // Marcellus digits are proportional: wide counts (10:00:00) can overflow the column, so it shrinks until it
         // fits. It measures the count with every digit a 0, the widest, so the size changes only with the count's
         // shape (h:mm:ss to hh:mm:ss), never from one second to the next.
@@ -334,7 +336,7 @@ abstract class Screen extends Activity {
             countHead = head;
             android.graphics.Paint p = archCount.getPaint();
             float w = p.measureText(head) + p.measureText(t.d("0123456789")) / 5;
-            archCount.setPadding(Math.max(0, Math.round((Ui.px(ARCH_INFO_W) - w) / 2)), 0, 0, 0);
+            archCount.setPadding(Math.max(0, Math.round((Ui.px(ARCH_INFO_W) - w) / 2)), 0, 0, archCount.getPaddingBottom());
         }
         boolean approaching = left <= Tokens.APPROACH_MIN * 60L;
         arch.setState(approaching ? ArchView.APPROACHING : (archFocused ? ArchView.FOCUSED : ArchView.REST));
@@ -531,16 +533,54 @@ abstract class Screen extends Activity {
         int half = Math.round((v.getTextSize() * lh - (fm.descent - fm.ascent)) / 2);
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
         Object base = v.getTag();
-        int[] b = base instanceof int[] ? (int[]) base : new int[] {lp.topMargin, lp.bottomMargin};
+        int[] b = base instanceof int[] ? (int[]) base : new int[] {lp.topMargin, lp.bottomMargin, v.getPaddingBottom()};
         v.setTag(b);
+        // A TextView clips at its own box, and Arabic tails (the dots of a final ya) hang below the font's descent:
+        // room for them inside the box, taken back by the margin, so nothing moves.
+        int tail = tailRoom(v);
+        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), b[2] + tail);
         lp.topMargin = b[0] + half;
-        lp.bottomMargin = b[1] + half;
+        lp.bottomMargin = b[1] + half - tail;
         v.setLayoutParams(lp);
     }
 
-    /** English caps labels get 0.2em tracking; Arabic is never letter-spaced. */
+    /** Only in a column: centred in a row, the negative margin would move the text. */
+    private static int tailRoom(TextView v) {
+        boolean column = v.getParent() instanceof LinearLayout && ((LinearLayout) v.getParent()).getOrientation() == LinearLayout.VERTICAL;
+        return column && v.getBackground() == null ? Math.round(v.getTextSize() * 0.3f) : 0;
+    }
+
+    /** The same room under the last line of a text that may wrap (lineHeightPx), already in its parent. */
+    static void tails(TextView v) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        int tail = tailRoom(v);
+        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom() + tail);
+        lp.bottomMargin -= tail;
+        v.setLayoutParams(lp);
+    }
+
+    /**
+     * One line at size (design px, with the text size setting), or as much smaller as room (screen px) asks, down to
+     * floor; only then is it cut. Measured with the view's own typeface and letter-spacing: set those first.
+     */
+    static void fit(TextView v, float size, float floor, float room) {
+        v.setSingleLine(true);
+        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        float px = Ui.textPx(size);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        // Widths don't shrink evenly with the size (hinting), so step down until it fits, a pixel to spare.
+        while (px > Ui.px(floor) && android.text.Layout.getDesiredWidth(v.getText(), v.getPaint()) > room - 1) {
+            px = Math.max(Ui.px(floor), px - Ui.px(0.5f));
+            v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        }
+    }
+
+    /** English caps labels: capitals with 0.2em tracking; Arabic is never letter-spaced. */
     TextView caps(TextView v) {
-        if (!t.ar) v.setLetterSpacing(0.2f);
+        if (!t.ar) {
+            v.setAllCaps(true);
+            v.setLetterSpacing(0.2f);
+        }
         return v;
     }
 

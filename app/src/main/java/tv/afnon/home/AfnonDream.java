@@ -88,7 +88,7 @@ public class AfnonDream extends DreamService {
     private int session;
     private Mushaf mushaf;
     private int surah, ayah;
-    private TextView basmala, arabic, translation, reference, footer;
+    private TextView basmala, arabic, translation, reference, footer, verseFast;
     /**
      * When the verse on screen came up, and how long it stays; 0 while none is up or one is fading. As
      * SystemClock.elapsedRealtime, less the time the screen was dark (since darkAt) for the radio.
@@ -249,6 +249,9 @@ public class AfnonDream extends DreamService {
         rlp.topMargin = Ui.ipx(24);
         col.addView(rule, rlp);
         col.addView(footer, wrap(20));
+        verseFast = text(ui, 24, gold);
+        verseFast.setVisibility(View.GONE);
+        col.addView(verseFast, wrap(10));
         col.addView(radioRow(ui, dim, gold), wrap(16));
         boolean time = Prefs.saverTime(this);
         rule.setVisibility(time ? View.VISIBLE : View.GONE);
@@ -445,6 +448,11 @@ public class AfnonDream extends DreamService {
                 long mins = (Screen.secondsUntil(day.nextTime, now) + 59) / 60;
                 footer.setText(TextUtils.concat(Screen.clock(t, now, h24, 1f), t.sep(), prayer, t.ar ? " " : ", ",
                     t.inMinutes(mins, Screen.duration(mins * 60, false))));
+                // A coming fast, as under the prayer: which one, and when its suhoor ends.
+                Fasts.Due fast = Prefs.saverTime(this) ? Fasts.upcoming(this, day, now) : null;
+                verseFast.setVisibility(fast == null ? View.GONE : View.VISIBLE);
+                if (fast != null) verseFast.setText(t.fastHome(fast.kind, fast.hijriDay, Screen.weekday(t, fast.weekday), fast.tomorrow)
+                    + t.sep() + t.suhoorEnds(Screen.clock(t, fast.suhoor, h24, 1f).toString()));
             } else {
                 clock.setText(Screen.clock(t, now, h24, 0.35f, marker));
                 date.setText(t.d(Screen.weekday(t, day) + t.sep() + day.hijriDay + " " + t.hijriMonths()[day.hijriMonth]));
@@ -455,6 +463,8 @@ public class AfnonDream extends DreamService {
                 if (fast != null) {
                     fastIcon.setKind(Fasts.icon(fast.kind));
                     fastText.setText(t.fastHome(fast.kind, fast.hijriDay, Screen.weekday(t, fast.weekday), fast.tomorrow));
+                    // Inside the arch's sides, beside its icon, on one line.
+                    Screen.fit(fastText, 22, 17, Ui.px(W - 2 * 20 - 34));
                     fastSuhoor.setText(t.suhoorEnds(Screen.clock(t, fast.suhoor, h24, 1f).toString()));
                 }
             }

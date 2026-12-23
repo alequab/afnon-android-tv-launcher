@@ -5,7 +5,7 @@
     "lapis-900": { "$type": "color", "$value": "#0B0A08" },
     "lapis-800": { "$type": "color", "$value": "#17140F" },
     "lapis-700": { "$type": "color", "$value": "#221D16" },
-    "gold-400": { "$type": "color", "$value": "#84703F" },
+    "gold-400": { "$type": "color", "$value": "#927C46", "$description": "4.5:1 on cells and pills, 4.9:1 on the ground: small gold text read from a sofa (was #84703F, 3.8:1)" },
     "gold-200": { "$type": "color", "$value": "#93835C" },
     "plaster-100": { "$type": "color", "$value": "#8F877A" },
     "mist-400": { "$type": "color", "$value": "#847E73", "$description": "4.9:1 on the night ground (4.5:1 on cells): secondary text read from a sofa (was #6A655C, 3.4:1)" },
@@ -26,8 +26,8 @@
     "pattern-line": { "$type": "color", "$value": "rgba(132,112,63,0.06)" },
     "app-icon-tint": { "$type": "color", "$value": "#A0927A" },
     "on-plaster": {
-      "label": { "$type": "color", "$value": "#84703F" },
-      "secondary": { "$type": "color", "$value": "#6A655C" },
+      "label": { "$type": "color", "$value": "#9A8249", "$description": "4.5:1 on the night card (was #84703F, 3.5:1)" },
+      "secondary": { "$type": "color", "$value": "#8A8478", "$description": "4.5:1 on the night card (was #6A655C, 2.9:1)" },
       "border": { "$type": "color", "$value": "rgba(132,112,63,0.5)" },
       "button-border": { "$type": "color", "$value": "rgba(143,135,122,0.35)" }
     },

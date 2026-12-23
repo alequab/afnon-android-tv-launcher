@@ -6,7 +6,7 @@
       "lapis-900": { "$type": "color", "$value": "#003C1F" },
       "lapis-800": { "$type": "color", "$value": "#004B28" },
       "lapis-700": { "$type": "color", "$value": "#015C32" },
-      "mist-400": { "$type": "color", "$value": "#99B8A3" },
+      "mist-400": { "$type": "color", "$value": "#A7C9B2", "$description": "4.5:1 on lapis-700 too, the raised radio card (was #99B8A3, 3.8:1)" },
       "disabled-text": { "$type": "color", "$value": "#688772" },
       "lapis-800-60": { "$type": "color", "$value": "rgba(0,75,40,0.6)" },
       "bell-off-border": { "$type": "color", "$value": "rgba(153,184,163,0.4)" },

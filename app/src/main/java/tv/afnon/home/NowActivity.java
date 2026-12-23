@@ -101,7 +101,7 @@ public class NowActivity extends Screen {
         plp.topMargin = Ui.ipx(36 - r);
         col.addView(playButton, plp);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.ipx(420 + 2 * r), Ui.ipx(76 + 2 * r));
-        dlp.topMargin = Ui.ipx(18 - 2 * r);
+        dlp.topMargin = Ui.ipx(28 - 2 * r);
         col.addView(dismissButton, dlp);
 
         TextView hint = text(ui400, 22, Tokens.MIST_400);
