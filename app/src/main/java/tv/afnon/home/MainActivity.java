@@ -1327,6 +1327,8 @@ public class MainActivity extends Screen {
         // Too long for one line: broken between its two sentences, not before the last word.
         String says2 = t.radioNote();
         if (note.getPaint().measureText(says2) > Ui.px(720 - 2 * 36) - 2) says2 = says2.replace(t.sep(), "\n");
+        // Room between its two lines: Arabic tails and marks touch at the font's own spacing.
+        note.setLineSpacing(0, 1.25f);
         note.setText(says2);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
         nlp.topMargin = Ui.ipx(20 - r);
