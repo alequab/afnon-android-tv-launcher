@@ -364,7 +364,7 @@ public class PrayerDayActivity extends Screen {
             if (state[i] == 1) status = t.rowNow();
             else if (state[i] == 0) status = t.passed(i == PrayerDay.SUNRISE);
             else status = t.in(duration(secondsUntil(day.times[i], now), false));
-            rowStatus[i].setText(status);
+            show(rowStatus[i], status);
         }
     }
 

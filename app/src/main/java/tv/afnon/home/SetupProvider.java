@@ -35,6 +35,7 @@ import java.util.List;
  * content query --uri content://tv.afnon.home.setup/regions  [{"ar","en"}]
  * content query --uri content://tv.afnon.home.setup/apps     [{"p","ar","en","fav"}]   fav: slot 0-5 (0-3 before API 4), or -1
  * content query --uri content://tv.afnon.home.setup/keys     [{"key","p"}]
+ * content query --uri content://tv.afnon.home.setup/prefs    every saved setting, {"name":value} (API 5)
  * content read  --uri content://tv.afnon.home.setup/icon/&lt;package&gt;   a 96 px PNG
  * content insert --uri content://tv.afnon.home.setup/settings --bind name:s:&lt;name&gt; --bind value:s:&lt;value&gt;
  *     city (an id from cities) · locale (ar|en|id|system; id since API 4) ·
@@ -42,14 +43,18 @@ import java.util.List;
  *     keys (KEY=package pairs, comma-separated; KEY is a keycode name or number) · adhan · remind_voice ·
  *     announce (on|off) · wifi_name (API 2: the Wi-Fi network's name as `cmd wifi status` gives it, kept for the
  *     network the TV is on now, for Home's pill where Location is off; the insert returns null off Wi-Fi) ·
- *     update_channel (API 3: stable|dev, Afnon's updates; info gives it as "channel")
+ *     update_channel (API 3: stable|dev, Afnon's updates; info gives it as "channel") ·
+ *     key_filter (API 5: auto|on|off, see FirmwareKeys) · redirects (API 5: from=to package pairs, see Redirects)
  * info's "asset" (API 4): this build's file in a release, afnon.apk or afnon-live.apk, which share a version.
  * </pre>
  * Each query is one row with one column, "json". Bump {@link #API} when the contract changes; never break it.
  */
 public final class SetupProvider extends ContentProvider {
-    /** 4: this fork's 2 and 3 (wifi_name, update_channel) with egyjs's 2 (six favourites, locale id). */
-    static final int API = 4;
+    /**
+     * 4: this fork's 2 and 3 (wifi_name, update_channel) with egyjs's 2 (six favourites, locale id). 5: prefs,
+     * key_filter and redirects, which took `run-as` while releases were debuggable.
+     */
+    static final int API = 5;
     private static final int ICON_PX = 96;
 
     @Override
@@ -69,6 +74,7 @@ public final class SetupProvider extends ContentProvider {
                 case "regions": json = regions(); break;
                 case "apps": json = apps(c); break;
                 case "keys": json = keys(c); break;
+                case "prefs": json = new JSONObject(Prefs.of(c).getAll()); break;
                 default: return null;
             }
         } catch (JSONException e) {
@@ -155,6 +161,12 @@ public final class SetupProvider extends ContentProvider {
                 Prefs.of(c).edit().putString("keys", value).commit();
                 new Handler(Looper.getMainLooper()).post(RemoteKeys::reload);
                 break;
+            case "key_filter":
+                if (!Arrays.asList("auto", "on", "off").contains(value)) return null;
+                Prefs.of(c).edit().putString("key_filter", value).commit();
+                new Handler(Looper.getMainLooper()).post(RemoteKeys::reload);
+                break;
+            case "redirects": Prefs.of(c).edit().putString("redirects", value).apply(); break;
             case "adhan": Prefs.setAdhan(c, on); break;
             case "remind_voice": Prefs.setRemindVoice(c, on); break;
             case "announce": Prefs.setAnnounce(c, on); break;

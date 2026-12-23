@@ -285,6 +285,8 @@ abstract class Screen extends Activity {
     /** The arch's info column, and the countdown's text before its last two digits when its start was set. */
     private static final float ARCH_INFO_W = 520;
     private String countHead;
+    /** What the countdown shows now, with what its size depends on; good only while {@link #countHead} is set. */
+    private String countLook;
     /** Home, with a second line under the countdown: its under-an-hour count stays at the smaller size, clear of the button. */
     boolean tightArch;
 
@@ -309,6 +311,10 @@ abstract class Screen extends Activity {
         long shown = seconds ? left : (left + 59) / 60 * 60;
         long h = shown / 3600;
         String count = t.d(seconds ? duration(left, true) : hoursMinutes(shown));
+        // Home counts in minutes and asks every second: a count already on the screen is neither laid out nor drawn again.
+        String look = count + seconds + tightArch;
+        if (countHead != null && look.equals(countLook)) return archState(left, archFocused);
+        countLook = look;
         archCount.setText(count);
         float countSize = Ui.px(h > 0 || tightArch ? Tokens.FONT_SIZE_DISPLAY_XL_HOURS : Tokens.FONT_SIZE_DISPLAY_XL);
         // Marcellus digits are proportional: wide counts (10:00:00) can overflow the column, so it shrinks until it
@@ -342,9 +348,19 @@ abstract class Screen extends Activity {
             float start = Math.min((Ui.px(ARCH_INFO_W) - w) / 2, Ui.px(ARCH_INFO_W) - most - 1);
             archCount.setPadding(Math.max(0, Math.round(start)), archCount.getPaddingTop(), 0, archCount.getPaddingBottom());
         }
+        return archState(left, archFocused);
+    }
+
+    /** The arch's outline for the time left and the focus; returns left. */
+    private long archState(long left, boolean archFocused) {
         boolean approaching = left <= Tokens.APPROACH_MIN * 60L;
         arch.setState(approaching ? ArchView.APPROACHING : (archFocused ? ArchView.FOCUSED : ArchView.REST));
         return left;
+    }
+
+    /** Sets a text only when it changes: the same one again would still be laid out and drawn again. */
+    static void show(TextView v, String s) {
+        if (!s.contentEquals(v.getText())) v.setText(s);
     }
 
     static long secondsUntil(Date when, Date now) {

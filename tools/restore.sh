@@ -22,7 +22,9 @@ done
 adb shell settings delete global CustomKeyList >/dev/null
 # The radio turns the sleep timer off while it plays and saves the old value; put it back if it's still off.
 if [ "$(adb shell settings get secure sleep_timeout | tr -d '\r')" = "-1" ]; then
-  saved=$(adb shell "run-as tv.afnon.home cat shared_prefs/afnon.xml" 2>/dev/null | sed -n 's/.*name="sleep_saved" value="\([0-9]*\)".*/\1/p')
+  saved=$(adb shell content query --uri content://tv.afnon.home.setup/prefs 2>/dev/null | sed -n 's/.*"sleep_saved":\([0-9]*\).*/\1/p')
+  # An Afnon from before API 5, which was debuggable.
+  [ -n "$saved" ] || saved=$(adb shell "run-as tv.afnon.home cat shared_prefs/afnon.xml" 2>/dev/null | sed -n 's/.*name="sleep_saved" value="\([0-9]*\)".*/\1/p')
   adb shell settings put secure sleep_timeout "${saved:-1800000}"
 fi
 echo "tv.afnon.home: $(adb uninstall tv.afnon.home 2>&1 | tr -d '\r')"
