@@ -62,7 +62,7 @@ final class PrayerDay {
         // Umm al-Qura's Isha is 2 hours after Maghrib in Ramadan, not 1½, as Saudi Arabia's calendar and al-azan
         // have it. An evening belongs to the next Hijri day, so this runs from the first night of Ramadan (the
         // first tarawih) to the last, and not on the night of Eid. The Hijri offset moves it with the date shown.
-        if (method == Method.UMM_AL_QURA && hijriMonthOf(now, 1 + hijriOffset) == IslamicCalendar.RAMADAN) {
+        if (method == Method.UMM_AL_QURA && hijri(localDay(now) + 1 + hijriOffset)[1] == IslamicCalendar.RAMADAN) {
             params.ishaInterval = 120;
         }
         Date[] today = method.times(where, DateComponents.from(now), params, horizon);
@@ -98,43 +98,60 @@ final class PrayerDay {
         friday = dow == Calendar.FRIDAY && eve == 0;
         kahf = weekday == Calendar.FRIDAY;
 
-        IslamicCalendar h = hijriCalendar();
-        h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-        h.setTime(now);
-        if (hijriOffset + eve != 0) h.add(IslamicCalendar.DAY_OF_MONTH, hijriOffset + eve);
-        hijriDay = h.get(IslamicCalendar.DAY_OF_MONTH);
-        hijriMonth = h.get(IslamicCalendar.MONTH);
-        hijriYear = h.get(IslamicCalendar.YEAR);
+        long today0 = localDay(now) + hijriOffset;
+        int[] h = hijri(today0 + eve);
+        hijriDay = h[2];
+        hijriMonth = h[1];
+        hijriYear = h[0];
         ramadan = hijriMonth == IslamicCalendar.RAMADAN;
-        ramadanDay = hijriMonthOf(now, hijriOffset) == IslamicCalendar.RAMADAN;
-        ramadanTomorrow = hijriMonthOf(now, 1 + hijriOffset) == IslamicCalendar.RAMADAN;
+        ramadanDay = hijri(today0)[1] == IslamicCalendar.RAMADAN;
+        ramadanTomorrow = hijri(today0 + 1)[1] == IslamicCalendar.RAMADAN;
         // Home's countdown from 1 Rajab: Hijri days to 1 Ramadan on the same calendar (Umm al-Qura with the offset),
         // so it agrees with the date line above it; -1 outside Rajab and Sha'ban.
         int left = -1;
         if (hijriMonth == IslamicCalendar.RAJAB || hijriMonth == IslamicCalendar.SHABAN) {
-            IslamicCalendar r = (IslamicCalendar) h.clone();
-            for (left = 0; r.get(IslamicCalendar.MONTH) != IslamicCalendar.RAMADAN && left < 70; left++) r.add(IslamicCalendar.DAY_OF_MONTH, 1);
+            long first = today0 + eve - hijriDay + 1;
+            for (int month = hijriMonth; month != IslamicCalendar.RAMADAN; month++) first = nextMonth(first);
+            left = (int) (first - today0 - eve);
         }
         daysToRamadan = left;
 
         qibla = new Qibla(where).direction;
     }
 
-    /** A Hijri calendar in the TV's own time zone, as the prayer times are: ICU keeps a default of its own. */
-    private static IslamicCalendar hijriCalendar() {
-        return new IslamicCalendar(android.icu.util.TimeZone.getTimeZone(java.util.TimeZone.getDefault().getID()));
+    /** The calendar day of a moment in the TV's own time zone, as the prayer times are, counted from 1 January 1970. */
+    private static long localDay(Date d) {
+        long ms = d.getTime();
+        return Math.floorDiv(ms + java.util.TimeZone.getDefault().getOffset(ms), DAY_MS);
     }
 
-    /** The Umm al-Qura month (IslamicCalendar.MUHARRAM…) of the calendar day days after now's, at noon. */
-    private static int hijriMonthOf(Date now, int days) {
-        Calendar c = Calendar.getInstance();
-        c.setTime(now);
-        c.add(Calendar.DAY_OF_MONTH, days);
-        c.set(Calendar.HOUR_OF_DAY, 12);
-        IslamicCalendar h = hijriCalendar();
-        h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-        h.setTime(c.getTime());
-        return h.get(IslamicCalendar.MONTH);
+    private static final long DAY_MS = 24 * 3_600_000L;
+
+    /** Hijri dates already worked out, by {@link #localDay}. */
+    private static final java.util.Map<Long, int[]> HIJRI = new java.util.HashMap<>();
+
+    /**
+     * {year, month (IslamicCalendar.MUHARRAM…), day} of a calendar day in Umm al-Qura. Remembered: a day's date never
+     * changes, Android adds up some 150 years of months to find one, and the same few are asked every 15 seconds.
+     */
+    static int[] hijri(long localDay) {
+        synchronized (HIJRI) {
+            int[] known = HIJRI.get(localDay);
+            if (known != null) return known;
+            IslamicCalendar h = new IslamicCalendar(android.icu.util.TimeZone.GMT_ZONE);
+            h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+            h.setTimeInMillis(localDay * DAY_MS + DAY_MS / 2);
+            int[] date = {h.get(IslamicCalendar.YEAR), h.get(IslamicCalendar.MONTH), h.get(IslamicCalendar.DAY_OF_MONTH)};
+            // A year of days at most, for a TV that is never turned off.
+            if (HIJRI.size() > 400) HIJRI.clear();
+            HIJRI.put(localDay, date);
+            return date;
+        }
+    }
+
+    /** The first day of the Hijri month after the one that starts on this day: 29 or 30 days on. */
+    private static long nextMonth(long first) {
+        return hijri(first + 29)[2] == 1 ? first + 29 : first + 30;
     }
 
     /**

@@ -59,7 +59,27 @@ public final class SetupProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
+        warmUp(getContext());
         return true;
+    }
+
+    /**
+     * Android makes providers before any screen, so this runs first: what Home reads next and the TV is slow to load the
+     * first time (the language's names and sorting, today's Hijri date) loads on a spare core while Android still
+     * opens the screen. Home waits only for what isn't ready yet; nothing depends on it.
+     */
+    private static void warmUp(Context c) {
+        if (c == null) return;
+        new Thread(() -> {
+            try {
+                Text t = Screen.loadText(c);
+                new java.text.SimpleDateFormat("d MMMM yyyy", t.locale()).format(new java.util.Date());
+                new PrayerDay(c, new java.util.Date());
+                java.text.Collator.getInstance(t.locale());
+            } catch (RuntimeException ignored) {
+                // Home loads it itself.
+            }
+        }, "warm-up").start();
     }
 
     @Override
