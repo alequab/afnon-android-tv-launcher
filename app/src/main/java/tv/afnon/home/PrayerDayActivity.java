@@ -172,17 +172,14 @@ public class PrayerDayActivity extends Screen {
         r.addView(bell[i], gap(new LinearLayout.LayoutParams(Ui.ipx(56), Ui.ipx(56))));
         b.addView(r, new FrameLayout.LayoutParams(-1, -1));
         b.setLook(f -> paintRow(i));
-        b.setOnClickListener(v -> {
-            String key = "bell_" + i;
-            prefs().edit().putBoolean(key, !bellOn(i)).apply();
-            Wake.schedule(this);
-            paintRow(i);
-        });
+        // Sunrise has no adhan, so no bell promises one; its place stays, and the times keep their column.
+        if (i == PrayerDay.SUNRISE) bell[i].setVisibility(View.INVISIBLE);
+        b.setOnClickListener(v -> openBell(i));
         b.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 lastRow = i;
                 List<String> h = new ArrayList<>();
-                h.add(t.hintOk(t.bellToggle()));
+                if (i != PrayerDay.SUNRISE) h.add(t.hintOk(t.bellToggle()));
                 h.add(t.hintQibla());
                 h.add(t.hintBackHome());
                 setHints(hints, h);
@@ -190,6 +187,36 @@ public class PrayerDayActivity extends Screen {
         });
         placeTile(b, Tokens.COURT_X, ROW_TOP + i * (ROW_H + ROW_GAP), 620, ROW_H);
         return b;
+    }
+
+    /**
+     * A prayer's adhan, on or off: a list that opens on what it is now, so pressing OK again and again changes nothing. One OK
+     * used to turn it off at once, and this screen opens on the next prayer: a double press on Home's button cost its adhan.
+     */
+    private void openBell(int i) {
+        if (i == PrayerDay.SUNRISE) return;
+        bellRow = i;
+        openChooser(rowName[i].getText().toString(), new String[] {t.bell(true), t.bell(false)}, bellOn(i) ? 0 : 1, pick -> {
+            prefs().edit().putBoolean("bell_" + i, pick == 0).apply();
+            Wake.schedule(this);
+            paintRow(i);
+        });
+    }
+
+    /** The row whose list is open. Not lastRow: closed, the first row to be focusable again is given the focus at once. */
+    private int bellRow;
+
+    @Override
+    LinearLayout hintLine() {
+        return hints;
+    }
+
+    /** While a prayer's list is open the screen's own buttons step aside; closed, its row has the remote again. */
+    @Override
+    void onChooser(boolean open) {
+        for (FocusTile b : row) b.setFocusable(!open);
+        for (FocusTile b : new FocusTile[] {homePill, detailsPill, roomButton}) b.setFocusable(!open);
+        if (!open) row[bellRow].requestFocus();
     }
 
     private LinearLayout.LayoutParams gap(LinearLayout.LayoutParams lp) {
@@ -460,6 +487,7 @@ public class PrayerDayActivity extends Screen {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (picker != null) return pickerKey(e);
+        if (chooser != null) return chooserKey(e);
         if (k == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP) finish();
             return true;

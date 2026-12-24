@@ -13,6 +13,9 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   hide the other.
 
 ### Fixed
+- Today & Qibla: OK on a prayer opens its adhan's two choices, on the one it has now, so an extra OK never turns an adhan off.
+  One OK used to, without a word, and the screen opens on the next prayer: a double press on Home's button cost its adhan.
+  Sunrise, which has no adhan, no longer shows a bell to switch.
 - A fasting reminder opened from Home's chip closes as soon as the remote moves on, as well as with OK, Back and Home, and
   the card says how to close it. It stayed over Home while the remote moved under it, and the next OK only closed it.
 - A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.
