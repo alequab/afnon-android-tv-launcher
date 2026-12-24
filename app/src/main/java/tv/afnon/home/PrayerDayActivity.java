@@ -262,6 +262,7 @@ public class PrayerDayActivity extends Screen {
         pickerFacing = f < 0 ? 0 : f;
         pickerPressed = false;
         picker = new FrameLayout(this);
+        picker.setTranslationZ(2);   // over the button that opened it: that keeps the focus, and is drawn above its neighbours
         picker.setBackgroundColor(Tokens.SCRIM_MENU);
         picker.setClickable(true);
 

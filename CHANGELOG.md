@@ -4,7 +4,20 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+### Changed
+- Settings → Display → Colours is a live view, as the text size is: each colour is on the whole screen, with Home in
+  miniature beside the list, as soon as the remote reaches it. OK keeps it, Back returns to the saved one. Before, a list
+  covered the screen, and each colour had to be saved and looked at on Home. While night mode is on it says that night mode
+  has colours of its own.
+- Home's arch: on a Friday Al-Kahf and the days to Ramadan show together, and in Ramadan Al-Kahf and the suhoor. One used to
+  hide the other.
+
 ### Fixed
+- A fasting reminder opened from Home's chip closes as soon as the remote moves on, as well as with OK, Back and Home, and
+  the card says how to close it. It stayed over Home while the remote moved under it, and the next OK only closed it.
+- A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.
+- The Home key closes what was opened over Home: the radio's card and its station list, the inputs and an update's card.
+- After a reminder's or an update's card closes, the remote is back on the tile it was on, not on the arch.
 - The adhan while Afnon's screensaver shows: once the TV's idle time was over, closing the screensaver could put the TV to
   sleep instead of opening the call. Afnon now wakes the TV first. Found and fixed by aazad01, in a PR to egyjs.
 

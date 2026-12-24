@@ -345,6 +345,13 @@ final class PrayerWatch {
         below.addView(lastRow(ui, t.fastDate(weekday, hijriDay, due.hijriMonth),
             t.suhoorEnds(Screen.clock(t, due.suhoor, Prefs.clock24(service), 1f).toString()), virtue != null ? 14 : 16));
 
+        // Opened from Home's chip it waits to be closed: the key for it is on the card, not only on Home's far hint line.
+        if (pinned) {
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+            clp.topMargin = Ui.ipx(14);
+            below.addView(text(ui, 20, Tokens.MIST_400, t.hintClose()), clp);
+        }
+
         // Arafah, the day of the year, has a brighter, thicker border.
         boolean arafah = kind == Fasts.ARAFAH;
         // Smaller in English, where these titles would wrap and cover the arch; the quiet ones smaller still.
