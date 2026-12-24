@@ -374,6 +374,8 @@ Mistakes made once on this launcher, each now a check before any UI change ships
   for it, with 20px or more between buttons.
 - **What opens can be left.** Back closes it, the Home key closes it, and the remote never moves under it: an arrow either
   works inside it or closes it. Closed, the focus is back on what opened it (`WaysOutTest` in the local tests).
+- **An extra OK costs nothing.** Every screen opens with something focused, and a double press lands on it. What it does there must
+  be harmless, or open a list on the current choice; never switch something off.
 - **Focus is on top.** A focused tile is raised (`FocusTile`, z 1) so the next one can't cover its ring. A view laid over a
   screen takes the focus from the tiles under it, or stands higher itself (the room direction's picker, z 2).
 - **Show a choice where it counts.** A choice about looks (text size, colours) is seen on the whole screen beside Home in

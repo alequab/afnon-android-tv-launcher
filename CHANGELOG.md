@@ -20,6 +20,9 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   hide the other.
 
 ### Fixed
+- Today & Qibla: OK on a prayer opens its adhan's two choices, on the one it has now, so an extra OK never turns an adhan off.
+  One OK used to, without a word, and the screen opens on the next prayer: a double press on Home's button cost its adhan.
+  Sunrise, which has no adhan, no longer shows a bell to switch.
 - Live (local only): the screensaver no longer starts over the picture after the TV's idle time and ends it. With the picture
   folded away it may, and it names the mosque that is heard, as it does the radio's station.
 - Live (local only): when the stream dropped or couldn't play, its message ran into the buttons, and in full screen there was
