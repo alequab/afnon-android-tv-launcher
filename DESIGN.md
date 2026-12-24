@@ -303,6 +303,16 @@ line, its crown kept free for the verse. Outlines are 2px at rest (3px for the n
   focus with two buttons (Got it, Today's prayers) until one is pressed or Back. On plaster the focus ring takes the
   card's ink: a plaster ring would vanish.
 
+### Live panel (`tcl-live`)
+- **Place:** the courtyard's width at 16:9 from 264px, under the dates, over the prayer strip and the app rows. Under it on one
+  line: the place and its state at the start; Full screen, the other mosque and a round Stop at the end, 24px below the picture
+  and 32px apart. Full screen is there only while the video plays, so a dropped stream's longer words have room.
+- **Behaviour:** only Stop ends it. Back goes to the arch. Down from the buttons folds the picture away and shows the apps, with
+  the sound on and the place's name in the header pill; that pill or Back opens it again. The screen stays on while the picture
+  shows. The sound goes on in Afnon's other screens, and it connects again after the adhan.
+- **Over it:** a prayer's card makes a full-screen video step back, and gives the screen back when it closes. At 1080p the TV draws
+  video over everything, so the picture steps aside under any card.
+
 ### The Arch (signature)
 The arch is always there: its crown holds Qur'an 4:103 in Amiri, then the next prayer, its countdown and its adhan time.
 At rest its border is 3px Lamp Gold; in the last 15 minutes it is 6px Dawn Gold; focused, 5px Plaster. OK on its foot

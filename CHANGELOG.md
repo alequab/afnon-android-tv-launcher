@@ -5,6 +5,13 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 ## [Unreleased]
 
 ### Changed
+- Live (local only) stays on while you use Afnon. Its sound goes on in Settings, All apps and Today & Qibla, and its picture is
+  back with Home; it used to stop whenever Home was left. Another app, the TV's own settings and standby still stop it.
+- Live (local only): Back no longer stops it, its Stop button does. Down from its buttons folds the picture away and shows the
+  apps, with the sound still on; the Live pill, which then names the mosque that is heard, or Back opens it again.
+- Live (local only): after the adhan it connects again, as the radio does (Settings → Radio → After the adhan). The call to prayer
+  used to end it.
+- Live (local only): more room under the picture (24 px, was 14) and between the buttons (32, was 16), clear of the key hints.
 - Settings → Display → Colours is a live view, as the text size is: each colour is on the whole screen, with Home in
   miniature beside the list, as soon as the remote reaches it. OK keeps it, Back returns to the saved one. Before, a list
   covered the screen, and each colour had to be saved and looked at on Home. While night mode is on it says that night mode
@@ -13,6 +20,13 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   hide the other.
 
 ### Fixed
+- Live (local only): the screensaver no longer starts over the picture after the TV's idle time and ends it. With the picture
+  folded away it may, and it names the mosque that is heard, as it does the radio's station.
+- Live (local only): when the stream dropped or couldn't play, its message ran into the buttons, and in full screen there was
+  only a black picture. The words have the room now, and full screen says it is connecting again.
+- Live (local only): a prayer's reminder over a full-screen video gives the full screen back when it closes. With the quality bar
+  open, the video came back over the card and hid it.
+- Live (local only): at 1080p, where the TV draws video over everything, the picture steps aside while a card is open over it.
 - A fasting reminder opened from Home's chip closes as soon as the remote moves on, as well as with OK, Back and Home, and
   the card says how to close it. It stayed over Home while the remote moved under it, and the next OK only closed it.
 - A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.

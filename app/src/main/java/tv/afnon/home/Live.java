@@ -1,5 +1,7 @@
 package tv.afnon.home;
 
+import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -7,6 +9,7 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -22,7 +25,9 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -40,12 +45,15 @@ import java.util.regex.Pattern;
  * <p>Reconnecting: an error, the stream ending, a connection that doesn't play within {@link #CONNECT_MS} or a
  * picture stuck buffering for {@link #STALL_MS} starts again from a fresh master (the token may have run out), after
  * 2, 5 and 10 s; only when all three fail does it say so and stop. Playing again resets the count. Playing takes
- * the audio focus and stops the radio; losing the focus (the radio, the adhan, another app) stops it. Stopping
- * releases everything.
+ * the audio focus and stops the radio; the radio or another app taking the sound stops it, and the call to prayer pauses it
+ * (Settings → Radio → After the adhan, as the radio). Stopping releases everything.
+ *
+ * <p>There is one for the whole of Afnon: its picture is on Home, and its sound goes on in Afnon's other screens and with the
+ * picture folded away. It stops when Afnon itself is left ({@link #leaving}).
  */
 final class Live {
     static final int MAKKAH = 0, MADINAH = 1;
-    static final int OFF = 0, CONNECTING = 1, PLAYING = 2, FAILED = 3;
+    static final int OFF = 0, CONNECTING = 1, PLAYING = 2, FAILED = 3, PAUSED = 4;
 
     /** Aloula's channel ids, in the order of MAKKAH, MADINAH. */
     private static final int[] CHANNELS = {7, 6};
@@ -82,7 +90,9 @@ final class Live {
         void onLive(int state);
     }
 
-    private final Listener listener;
+    private static Live one;
+
+    private Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
     private Context app;
     private MediaPlayer player;
@@ -101,8 +111,55 @@ final class Live {
     /** The connecting or buffering check now waiting; one at a time. */
     private Runnable watchdog;
 
-    Live(Listener l) {
-        listener = l;
+    /**
+     * Afnon's screens on the TV now. From one to another the new one starts before the old one stops, so it is empty only when
+     * Afnon is left: for another app, the TV's own settings or standby.
+     */
+    private final Set<Activity> screens = new HashSet<>();
+    private boolean following;
+    private final Application.ActivityLifecycleCallbacks leaving = new Application.ActivityLifecycleCallbacks() {
+        @Override
+        public void onActivityStarted(Activity a) { screens.add(a); }
+
+        @Override
+        public void onActivityStopped(Activity a) {
+            screens.remove(a);
+            if (screens.isEmpty()) stop();
+        }
+
+        @Override
+        public void onActivityCreated(Activity a, Bundle state) {}
+
+        @Override
+        public void onActivityResumed(Activity a) {}
+
+        @Override
+        public void onActivityPaused(Activity a) {}
+
+        @Override
+        public void onActivitySaveInstanceState(Activity a, Bundle state) {}
+
+        @Override
+        public void onActivityDestroyed(Activity a) {}
+    };
+
+    private Live() {}
+
+    /** The player, telling l from now on: a Home that is made again takes over the one that is playing. */
+    static Live get(Listener l) {
+        if (one == null) one = new Live();
+        one.listener = l;
+        return one;
+    }
+
+    /** That Home is gone; a new one may already be listening. */
+    void forget(Listener l) {
+        if (listener == l) listener = null;
+    }
+
+    /** Which of the two is on, also while it connects or waits for the adhan; -1 for none (the screensaver's line). */
+    static int heard() {
+        return one == null || one.state == OFF || one.state == FAILED ? -1 : one.place;
     }
 
     int state() {
@@ -133,6 +190,7 @@ final class Live {
     void start(Context c, int which) {
         release();
         app = c.getApplicationContext();
+        follow(c);
         place = which;
         channel = CHANNELS[which];
         renditions = Collections.emptyList();
@@ -155,7 +213,20 @@ final class Live {
         generation++;
         place = -1;
         release();
+        follow(null);
         if (state != OFF) set(OFF);
+    }
+
+    /** From the screen it is started on (Home) until it stops (null). */
+    private void follow(Context c) {
+        boolean on = c != null;
+        if (on != following && app instanceof Application) {
+            following = on;
+            if (on) ((Application) app).registerActivityLifecycleCallbacks(leaving);
+            else ((Application) app).unregisterActivityLifecycleCallbacks(leaving);
+        }
+        if (!on) screens.clear();
+        else if (c instanceof Activity) screens.add((Activity) c);
     }
 
     /**
@@ -358,14 +429,32 @@ final class Live {
         }
     }
 
-    /** The radio, the call to prayer or another app took the sound: one audio at a time, so it stops. */
+    /** One audio at a time: the radio or another app taking the sound stops it; the call to prayer only pauses it. */
     private void onFocus(int change) {
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop();
+        if (change == AudioManager.AUDIOFOCUS_LOSS) {
+            stop();
+        } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            // A live stream can't pause, so it lets go and connects again afterwards, as the radio does.
+            if (state != CONNECTING && state != PLAYING) return;
+            generation++;
+            unwatch();
+            releasePlayer();
+            switching = false;
+            retries = 0;
+            set(PAUSED);
+        } else if (change == AudioManager.AUDIOFOCUS_GAIN && state == PAUSED) {
+            if (!Prefs.radioResume(app)) {
+                stop();
+                return;
+            }
+            set(CONNECTING);
+            fetch(height > 0 ? height : Prefs.liveQuality(app));
+        }
     }
 
     private void set(int s) {
         state = s;
-        listener.onLive(s);
+        if (listener != null) listener.onLive(s);
     }
 
     private static AudioAttributes attributes() {

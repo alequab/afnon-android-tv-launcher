@@ -327,14 +327,15 @@ class Text {
         switch (s) {
             case Live.PLAYING: return ar ? "على الهواء" : "On air";
             case Live.FAILED: return ar ? "تعذّر تشغيل البث · OK للمحاولة مجددًا" : "Couldn't play · OK to try again";
+            case Live.PAUSED: return ar ? "متوقف للأذان" : "Paused for the adhan";
             default: return ar ? "جارٍ الاتصال…" : "Connecting…";
         }
     }
-    String liveNote() {
-        return d(ar ? "بث مباشر من قناتي القرآن الكريم والسنة النبوية على منصة الأولى · يتوقف عند مغادرة الرئيسية"
-                    : "Live from the Quran and Sunnah channels on Aloula · stops when you leave Home");
-    }
-    String hintStop() { return ar ? "رجوع  إيقاف" : "Back  Stop"; }
+    // Home's hints while the panel shows: to it from the arch, down to its buttons, and from them down to the apps.
+    String hintLive() { return ar ? "◀  مباشر" : "▶  Live"; }
+    String hintLiveButtons() { return ar ? "▼  الأزرار" : "▼  Buttons"; }
+    String hintAppsDown() { return ar ? "▼  التطبيقات" : "▼  Apps"; }
+    String liveRetry() { return ar ? "إعادة المحاولة" : "Try again"; }
     String fullScreen() { return ar ? "ملء الشاشة" : "Full screen"; }
     String fullScreenHint() {
         return ar ? "رجوع للخروج من ملء الشاشة     ▲  الجودة" : "Back to exit full screen     ▲  Quality";
@@ -354,7 +355,7 @@ class Text {
     String sectionRadio() { return ar ? "الإذاعة" : "Radio"; }
     String radioRowHelp(Radio.Station s) { return stationWhere(s) + (ar ? " · تحتاج إلى الإنترنت" : " · needs the internet"); }
     String afterAdhanRow() { return ar ? "بعد الأذان" : "After the adhan"; }
-    String afterAdhanHelp() { return ar ? "تتوقف الإذاعة أثناء الأذان ثم…" : "The radio pauses for the adhan, then…"; }
+    String afterAdhanHelp() { return ar ? "تتوقف الإذاعة والبث المباشر أثناء الأذان ثم…" : "The radio and Live pause for the adhan, then…"; }
     String[] afterAdhanChoices() { return ar ? new String[] {"تُستأنف", "تبقى متوقفة"} : new String[] {"Resumes", "Stays off"}; }
     String radioDarkRow() { return ar ? "إطفاء الشاشة أثناء الاستماع" : "Screen off while listening"; }
     String radioDarkHelp() {

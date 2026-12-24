@@ -514,11 +514,14 @@ public class AfnonDream extends DreamService {
 
     /** On air: a quiet line with the bars; after the chosen minutes the screen goes dark and the radio plays on. */
     private void renderRadio(long now) {
-        boolean on = Radio.on();
+        // Live's sound goes on under the screensaver as the radio's does (its picture keeps the screensaver away).
+        int live = Live.heard();
+        boolean on = Radio.on() || live >= 0;
         radioRow.setVisibility(on ? View.VISIBLE : View.GONE);
         if (on) {
-            radioText.setText(t.station(Radio.station(this)) + t.sep() + t.radioStatus(Radio.state()));
-            radioBars.setLive(Radio.state() == Radio.PLAYING);
+            radioText.setText(live >= 0 ? t.live() + t.sep() + t.livePlaces()[live]
+                : t.station(Radio.station(this)) + t.sep() + t.radioStatus(Radio.state()));
+            radioBars.setLive(live >= 0 || Radio.state() == Radio.PLAYING);
         }
         int minutes = Prefs.radioScreenOff(this);
         boolean due = on && minutes >= 0 && now - dreamStart >= minutes * 60_000L;

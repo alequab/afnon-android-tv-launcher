@@ -61,10 +61,10 @@ public class MainActivity extends Screen {
     private static final int ARCH = 0, WIFI = 1, SETTINGS = 2, FAV = 3, M0 = 4, ALL = 9, RADIO = 10, NIGHT = 11, INPUTS = 12,
         LIVE = 13, PANEL = 14, FULL = 15, OTHER = 16, STOP = 17, FAST = 18, UPDATE = 19, NODES = 20;
     /**
-     * The live panel (local only): the courtyard's whole width at 16:9, from the prayer strip's top, over the
-     * strip and the favourites and More rows; the clock and dates stay above it.
+     * The live panel (local only): the courtyard's whole width at 16:9, from just under the dates, over the prayer strip and
+     * the favourites and More rows. PANEL_GAP is the room under the picture, and between the words and the buttons there.
      */
-    private static final float PANEL_Y = 290, PANEL_W = Tokens.COURT_W, PANEL_H = Tokens.COURT_W * 9 / 16;
+    private static final float PANEL_Y = 264, PANEL_W = Tokens.COURT_W, PANEL_H = Tokens.COURT_W * 9 / 16, PANEL_GAP = 24;
 
     private final View[] nodes = new View[NODES];
     private final TextView[] cellTag = new TextView[6], cellName = new TextView[6], cellTime = new TextView[6];
@@ -129,7 +129,12 @@ public class MainActivity extends Screen {
      * Live from Makkah and Madinah (local only): the player, the header pill, its card while open, and the panel
      * (nodes[PANEL]) with the place and its state beside it while one is on.
      */
-    private final Live live = new Live(state -> styleLive());
+    private final Live.Listener onLive = state -> styleLive();
+    private final Live live = Live.get(onLive);
+    /** The picture is folded away to show the apps, its sound still on; the Live pill or Back opens it again. */
+    private boolean folded;
+    /** A reminder came up over the full screen, which comes back once the card has gone. */
+    private boolean fullAfterCard;
     private Icon liveIcon;
     private TextView liveLabel, panelName, panelStatus, otherLabel;
     /** Under the panel's end corner: Full screen, the other mosque and Stop (nodes FULL, OTHER, STOP). */
@@ -314,16 +319,17 @@ public class MainActivity extends Screen {
         closePinnedFast();
         Reminders.home = null;
         Radio.unlisten(onRadio);
-        // The live video plays only on Home and only while chosen: leaving Home (an app, the call, the
-        // screensaver) stops it and releases everything.
-        live.stop();
         super.onPause();
     }
 
     @Override
+    protected void onDestroy() {
+        live.forget(onLive);
+        super.onDestroy();
+    }
+
+    @Override
     void onTick() {
-        // In case a screensaver ever starts over Home without pausing it.
-        if (AfnonDream.running && live.state() != Live.OFF) live.stop();
         render(false);
         // The prayer the card was about has arrived (the call takes over) or the card outlived its prayer.
         if (card != null && day != null && !day.nextTime.equals(cardFor)) dismissReminder();
@@ -987,6 +993,7 @@ public class MainActivity extends Screen {
             fastUnread = false;
             styleChip(FAST, false);
             RemoteKeys.watch.showFast(t, chipFast, true, false);
+            showPicture(false);
             pinnedHints = true;
             List<String> h = new ArrayList<>();
             h.add(t.hintOkClose());
@@ -1044,6 +1051,7 @@ public class MainActivity extends Screen {
     private void pinnedGone() {
         if (!pinnedHints) return;
         pinnedHints = false;
+        showPicture(true);
         int n = currentNode();
         if (n >= 0) onNodeFocused(n);
     }
@@ -1054,6 +1062,7 @@ public class MainActivity extends Screen {
      */
     private void closeOverlays() {
         closePinnedFast();
+        leaveFullScreen();
         closeRadioCard(false);
         closeInputsPanel(false);
         if (card != null && updateCard) dismissReminder();
@@ -1186,6 +1195,7 @@ public class MainActivity extends Screen {
     private void setNodesFocusable(boolean on) {
         for (View n : nodes) if (n != null) n.setFocusable(on);
         for (View f : favTiles) f.setFocusable(on);
+        showPicture(on);
     }
 
     private void onNodeFocused(int n) {
@@ -1206,15 +1216,16 @@ public class MainActivity extends Screen {
         List<String> h = new ArrayList<>();
         if (n == ARCH) {
             h.add(t.hintOk(t.today()));
-            h.add(t.hintApps());
+            h.add(nodes[PANEL] != null ? t.hintLive() : t.hintApps());
         } else if (n == RADIO || n == NIGHT || n == INPUTS || n == LIVE || n == FAST || n == UPDATE) {
             // Header buttons and the chips: OK and what it does, nothing about the favourites.
             h.add(t.hintOk(nodeLabel[n]));
-        } else if (n == PANEL || n == FULL || n == OTHER) {
-            h.add(t.hintOk(n == OTHER ? otherLabel.getText().toString() : t.fullScreen()));
-            h.add(t.hintStop());
-        } else if (n == STOP) {
-            h.add(t.hintOk(t.radioStop()));
+        } else if (n == PANEL) {
+            h.add(t.hintOk(live.state() == Live.FAILED ? t.liveRetry() : t.fullScreen()));
+            h.add(t.hintLiveButtons());
+        } else if (n == FULL || n == OTHER || n == STOP) {
+            h.add(t.hintOk(n == FULL ? t.fullScreen() : n == STOP ? t.radioStop() : otherLabel.getText().toString()));
+            h.add(t.hintAppsDown());
         } else if (n >= M0) {
             h.add(t.hintOk(n == ALL ? nodeLabel[n] : t.open(nodeLabel[n])));
             h.add(t.hintFavs());
@@ -1447,7 +1458,7 @@ public class MainActivity extends Screen {
 
     // ---------------------------------------------------------------- live from Makkah and Madinah (local only)
 
-    /** The header pill: «مباشر» with a screen icon; a gold outline while the video is on. OK plays Makkah, or goes to the buttons under the panel. */
+    /** The header pill: «مباشر» with a screen icon; a gold outline while it is on, and which one is heard while its picture is folded away. */
     private View livePill() {
         FocusTile b = new FocusTile(this, 36);
         b.setRest(Tokens.LAPIS_800, Tokens.LINE_SOFT, 2);
@@ -1474,55 +1485,104 @@ public class MainActivity extends Screen {
     }
 
     /**
-     * The pill's OK: Makkah on the panel when nothing plays (the other mosque and Stop are under it); while one
-     * plays, focus goes down to the other mosque's button. The radio stops.
+     * The pill's OK: Makkah on the panel when nothing plays (the other mosque and Stop are under it); the picture again when it
+     * is folded away; else focus goes down to the other mosque's button. The radio stops.
      */
     private void onLivePill() {
         if (card != null || radioCard != null) return;
         if (live.state() == Live.OFF) live.start(this, Live.MAKKAH);
+        else if (folded) unfoldLive();
         else if (nodes[OTHER] != null) nodes[OTHER].requestFocus();
+    }
+
+    /** Down from the panel's buttons: the picture folds away and the apps come back, with the sound still on. */
+    private void foldLive() {
+        folded = true;
+        closeLivePanel();
+        styleLive();
+        if (favTiles.isEmpty()) nodes[ALL].requestFocus();
+        else focusFav(lastFav);
+    }
+
+    private void unfoldLive() {
+        folded = false;
+        styleLive();
+        if (nodes[PANEL] != null) nodes[PANEL].requestFocus();
     }
 
     /** Makkah or Madinah on the panel (the radio stops); focus goes to the panel. */
     private void startLive(int which) {
         if (card != null || radioCard != null) return;
+        folded = false;
         live.start(this, which);
         if (nodes[PANEL] != null) nodes[PANEL].requestFocus();
     }
+
     /** Puts the pill and the panel in step with the live video: OFF takes the panel away. */
     private void styleLive() {
         int s = live.state();
+        boolean on = s != Live.OFF && s != Live.FAILED, playing = s == Live.PLAYING;
+        if (s == Live.OFF) folded = false;
         if (nodes[LIVE] != null) {
-            ((FocusTile) nodes[LIVE]).setRest(Tokens.LAPIS_800, s == Live.OFF ? Tokens.LINE_SOFT : Tokens.GOLD_400_60, 2);
+            ((FocusTile) nodes[LIVE]).setRest(Tokens.LAPIS_800, on ? Tokens.GOLD_400_60 : Tokens.LINE_SOFT, 2);
+            String word = folded && on ? t.livePlaces()[live.place()] : t.live();
+            if (!word.contentEquals(liveLabel.getText())) {
+                liveLabel.setText(word);
+                fitHeader();
+            }
         }
         if (s == Live.OFF) {
             closeLivePanel();
             return;
         }
+        if (folded) return;
         if (nodes[PANEL] == null) showLivePanel();
+        // While the picture is on the screensaver waits: the TV saw no use of the remote, and covered it after its idle time.
+        nodes[PANEL].setKeepScreenOn(on);
         panelName.setText(t.livePlaces()[live.place()]);
         otherLabel.setText(t.livePlaces()[1 - live.place()]);
-        if (nodes[OTHER].isFocused()) onNodeFocused(OTHER);   // its hint names the other mosque too
         panelStatus.setText(t.liveStatus(s, live.retrying()));
         panelStatus.setTextColor(s == Live.FAILED ? Tokens.PLASTER_100 : Tokens.MIST_400);
-        // Couldn't play: the message shows on the panel, and there is nothing to fill the screen with.
-        if (s == Live.FAILED) {
-            exitFullScreen();
-            if (nodes[FULL].isFocused()) nodes[PANEL].requestFocus();
-        }
-        nodes[FULL].setVisibility(s == Live.FAILED || fullScreen ? View.INVISIBLE : View.VISIBLE);
+        // Only a video that plays can fill the screen; while it doesn't, the words beside the buttons are longer too.
+        if (!playing && nodes[FULL].isFocused()) nodes[PANEL].requestFocus();
+        nodes[FULL].setVisibility(playing ? View.VISIBLE : View.GONE);
+        fitLiveWords();
+        if (s == Live.FAILED) exitFullScreen();
+        // In full screen there are no words beside it: a dropped stream was only a black screen.
+        else if (fullScreen && !playing) flash(t.liveStatus(s, live.retrying()), 60_000);
+        else if (fullScreen && fullHint != null) fullHint.postDelayed(fadeHint, 1500);
+        // The hints of the panel and the other mosque's button change with it.
+        int n = currentNode();
+        if (n == PANEL || n == OTHER) onNodeFocused(n);
         if (s == Live.PLAYING && barWhenPlaying && fullScreen) {
             barWhenPlaying = false;
             showQualityBar();
         }
     }
 
+    /** The words under the panel keep clear of the buttons at the other end of their line. */
+    private void fitLiveWords() {
+        panelButtons.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        panelName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        float taken = panelButtons.getMeasuredWidth() - Ui.px(FocusTile.REACH) + panelName.getMeasuredWidth();
+        fit(panelStatus, 22, 20, Ui.px(PANEL_W - 20 - PANEL_GAP) - taken);
+    }
+
+    /**
+     * At 1080p this TV draws the video above everything Afnon draws, so a card over the panel would lie hidden under it: the
+     * picture steps aside, with its sound still on, while something is open over it.
+     */
+    private void showPicture(boolean on) {
+        if (nodes[PANEL] == null) return;
+        ((ViewGroup) nodes[PANEL]).getChildAt(0).setVisibility(on || live.height() < 1080 ? View.VISIBLE : View.INVISIBLE);
+    }
+
     /**
      * The panel: the video at 16:9 across the courtyard, where the prayer strip and the favourites and More rows
-     * are (hidden while it shows), and under it «مباشر», the place and its state on one line. The arch (with the
+     * are (hidden while it shows), and under it the place and its state, with its buttons, on one line. The arch (with the
      * next prayer and its countdown), the clock and the dates stay. It is the focus node for the rows it covers;
-     * OK opens the live card, Back stops it. A SurfaceView, so the TV's video plane draws it; the view itself
-     * doesn't scale on focus.
+     * OK fills the screen. Its Stop button ends it, never Back, and Down from the buttons shows the apps. A SurfaceView,
+     * so the TV's video plane draws it; the view itself doesn't scale on focus.
      */
     private void showLivePanel() {
         FocusTile b = new FocusTile(this, Tokens.RADIUS_BADGE);
@@ -1557,18 +1617,14 @@ public class MainActivity extends Screen {
 
         panelSide = new LinearLayout(this);
         panelSide.setGravity(Gravity.CENTER_VERTICAL);
-        TextView label = caps(text(ui500, 22, Tokens.GOLD_400));
-        label.setText(t.live());
         panelName = text(ui500, 26, Tokens.PLASTER_100);
         panelStatus = text(ui400, 22, Tokens.MIST_400);
-        panelSide.addView(label);
-        for (TextView v : new TextView[] {panelName, panelStatus}) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.setMarginStart(Ui.ipx(20));
-            panelSide.addView(v, lp);
-        }
-        // Under the panel: the words at its start corner, Full screen at its end corner, centred on one line.
-        float under = PANEL_Y + PANEL_H + 14;
+        panelSide.addView(panelName);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+        slp.setMarginStart(Ui.ipx(20));
+        panelSide.addView(panelStatus, slp);
+        // Under the panel: the words at its start corner, the buttons at its end corner, centred on one line.
+        float under = PANEL_Y + PANEL_H + PANEL_GAP;
         place(panelSide, Tokens.COURT_X, under, ViewGroup.LayoutParams.WRAP_CONTENT, 56);
 
         // Under the panel's end corner, as on LG: Full screen, the other mosque (switched here, without the card)
@@ -1587,7 +1643,7 @@ public class MainActivity extends Screen {
         float reach = FocusTile.REACH;   // each pill holds its own ring, so the row is that much larger all round
         for (int n : new int[] {FULL, OTHER, STOP}) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(n == STOP ? Ui.ipx(56 + 2 * reach) : -2, -1);
-            if (n != FULL) lp.setMarginStart(Ui.ipx(16 - 2 * reach));
+            if (n != FULL) lp.setMarginStart(Ui.ipx(32 - 2 * reach));   // clear of each other's ring, also when one grows
             panelButtons.addView(nodes[n], lp);
         }
         placeEnd(panelButtons, 1920 - (Tokens.COURT_X + Tokens.COURT_W) - reach, under - reach, ViewGroup.LayoutParams.WRAP_CONTENT, 56 + 2 * reach);
@@ -1783,6 +1839,13 @@ public class MainActivity extends Screen {
         flash(t.quality(live.height()), 2500);
     }
 
+    /** Back to the panel for good, also from the quality bar that full screen opened (that one returns to it by itself). */
+    private void leaveFullScreen() {
+        qualityFromFull = false;
+        closeQualityBar();
+        exitFullScreen();
+    }
+
     /** Back to the panel on Home, still playing, with focus on Full screen. */
     private void exitFullScreen() {
         if (!fullScreen) return;
@@ -1800,9 +1863,7 @@ public class MainActivity extends Screen {
         panel.setLayoutParams(panelPlace);
         panelSide.setVisibility(View.VISIBLE);
         panelButtons.setVisibility(View.VISIBLE);
-        boolean failed = live.state() == Live.FAILED;
-        nodes[FULL].setVisibility(failed ? View.INVISIBLE : View.VISIBLE);
-        nodes[failed ? PANEL : FULL].requestFocus();
+        nodes[shown(FULL) ? FULL : PANEL].requestFocus();
     }
 
     /** The prayer strip and the favourites and More rows: hidden under the live panel, back as they were after. */
@@ -2012,7 +2073,10 @@ public class MainActivity extends Screen {
     /** "Asr in 13 minutes" at the bottom end, over the apps; it takes focus until Got it, Today's prayers or Back. */
     private void showReminder() {
         if (card != null) dismissReminder();
-        exitFullScreen();
+        // Under the full screen the card couldn't be seen, and the quality bar would have taken its keys.
+        boolean full = fullScreen || qualityFromFull;
+        leaveFullScreen();
+        fullAfterCard = full;
         closeRadioCard(false);
         closeInputsPanel(false);
         cardFrom = root.findFocus();
@@ -2100,6 +2164,8 @@ public class MainActivity extends Screen {
         View from = cardFrom;
         cardFrom = null;
         if (from == null || !from.isAttachedToWindow() || !from.isShown() || !from.requestFocus()) nodes[ARCH].requestFocus();
+        if (fullAfterCard) enterFullScreen();
+        fullAfterCard = false;
     }
 
     @Override
@@ -2222,10 +2288,10 @@ public class MainActivity extends Screen {
             return super.dispatchKeyEvent(e);
         }
         if (k == KeyEvent.KEYCODE_BACK) {
-            // Back on Home stops the live video if it is on; otherwise it returns focus to the arch. It never
-            // leaves Home.
+            // Back on Home brings back a folded picture, else returns focus to the arch. It never leaves Home, and never stops
+            // the live video, which ended by accident that way: its Stop button does.
             if (e.getAction() == KeyEvent.ACTION_UP) {
-                if (nodes[PANEL] != null) live.stop();
+                if (folded) unfoldLive();
                 else nodes[ARCH].requestFocus();
             }
             return true;
@@ -2253,6 +2319,10 @@ public class MainActivity extends Screen {
         // While the live panel shows it stands for the favourites and More rows it covers.
         boolean panel = nodes[PANEL] != null;
         boolean fullShown = panel && nodes[FULL].getVisibility() == View.VISIBLE;
+        if (down && (from == FULL || from == OTHER || from == STOP)) {
+            foldLive();
+            return;
+        }
         switch (from) {
             case ARCH: if (right && !panel) fav = 0; else to = right ? PANEL : up ? LIVE : -1; break;
             // With the live panel, Down from Live goes straight to it; the fast chip is Up from the panel.
