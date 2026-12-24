@@ -97,12 +97,22 @@ export function prayerDay(now: Date, prefs: Prefs) {
     kahf: weekday === 5,
     weekday,
     ramadan: h.month === RAMADAN,
+    daysToRamadan: daysToRamadan(now, prefs.hijriOffset + eve),
     // The calendar day itself is fasted, and so is the next one.
     ramadanDay: hijriMonthOf(now, prefs.hijriOffset) === RAMADAN,
     ramadanTomorrow: hijriMonthOf(now, 1 + prefs.hijriOffset) === RAMADAN,
     hijri: h,
     qibla: Qibla(where) as number, // degrees clockwise from true north
   };
+}
+
+/** Hijri days until 1 Ramadan in Rajab and Sha'ban; -1 otherwise (PrayerDay.daysToRamadan). */
+function daysToRamadan(now: Date, offset: number) {
+  const month = hijriOf(now, offset).month;
+  if (month !== RAMADAN - 1 && month !== RAMADAN - 2) return -1;
+  let left = 0;
+  while (left < 70 && hijriOf(now, offset + left).month !== RAMADAN) left++;
+  return left;
 }
 
 export const secondsUntil = (when: Date, now: Date) => Math.max(0, Math.floor((when.getTime() - now.getTime() + 999) / 1000));
