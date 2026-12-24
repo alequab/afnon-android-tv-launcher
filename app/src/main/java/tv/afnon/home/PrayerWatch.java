@@ -1,6 +1,7 @@
 package tv.afnon.home;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
@@ -194,7 +195,8 @@ final class PrayerWatch {
     /** woke: Afnon turned the TV on for it, so the call screen puts it back to standby when it closes. */
     void openCall(int prayer, Date time, boolean woke) {
         hideBanner();
-        wakeScreen();
+        PowerManager pm = service.getSystemService(PowerManager.class);
+        if (pm != null && !pm.isInteractive()) wakeScreen(service);
         Intent i = new Intent(service, NowActivity.class)
             .putExtra("prayer", prayer)
             .putExtra("time", time.getTime())
@@ -207,10 +209,10 @@ final class PrayerWatch {
         }
     }
 
-    /** Turns the screen back on (from TCL Audio Only or sleep) so the call can be seen; a no-op when it is on. */
-    private void wakeScreen() {
-        PowerManager pm = service.getSystemService(PowerManager.class);
-        if (pm == null || pm.isInteractive()) return;
+    /** Turns the screen back on (from TCL Audio Only, sleep or the screensaver) so the call can be seen. */
+    static void wakeScreen(Context c) {
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        if (pm == null) return;
         try {
             @SuppressWarnings("deprecation")
             PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK

@@ -445,6 +445,9 @@ public class AfnonDream extends DreamService {
         // The call to prayer: wake the TV out of the screensaver so the call screen can open over what was on.
         if (day != null && Reminders.dueCall(this, day, now) >= 0) {
             running = false;
+            // A screensaver that ends by itself doesn't count as use: past the TV's idle time, Android would go straight
+            // to sleep instead of back to what was on, and PrayerWatch skips the call of a TV that is asleep.
+            PrayerWatch.wakeScreen(this);
             wakeUp();
             return;
         }

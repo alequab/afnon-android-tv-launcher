@@ -4,6 +4,10 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+### Fixed
+- The adhan while Afnon's screensaver shows: once the TV's idle time was over, closing the screensaver could put the TV to
+  sleep instead of opening the call. Afnon now wakes the TV first. Found and fixed by aazad01, in a PR to egyjs.
+
 ## [0.10.0.1] - 2026-12-23
 
 Only in this fork's TCL build (`tcl-features`, and `tcl-live` with the live player); everything else is in 0.10 or
