@@ -120,6 +120,7 @@ const { t, lang } = ctx;
     audio.addEventListener('error', () => { if (radioOn && audio.getAttribute('src')) { radioOn = false; rerender(); } });
 
     // ------------------------------------------------------------ chooser
+    let onMove: ((i: number) => void) | null = null;
     let chooser: { back?: () => void; row: number } | null = null;
     const items = () => [...chooserEl.querySelectorAll<HTMLElement>('[data-item]')];
     const focusItem = (i: number) => {
@@ -127,11 +128,18 @@ const { t, lang } = ctx;
       const el = all[Math.max(0, Math.min(all.length - 1, i))];
       if (!el) return;
       el.focus({ preventScroll: true });
+      onMove?.(all.indexOf(el));
       const list = el.parentElement!;
       if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop - 10;
       else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight + 10;
     };
     let onPick: (i: number) => void = () => {};
+    /** The colours: each one on the whole screen as the focus reaches it, saved only by OK (SettingsActivity.showColours). */
+    const look = (theme: string | null) => {
+      if (theme == null) stage.removeAttribute('data-look');
+      else stage.setAttribute('data-look', theme);
+      update();
+    };
     const open = (title: string, list: { label: string; chosen: boolean }[], picked: (i: number) => void, back?: () => void) => {
       const row = chooser?.row ?? focusedRow();
       chooser = { back, row };
@@ -145,6 +153,8 @@ const { t, lang } = ctx;
       const { back, row } = chooser;
       if (runBack && back) { back(); return; }
       chooser = null;
+      onMove = null;
+      if (stage.hasAttribute('data-look')) look(null);
       chooserEl.hidden = true;
       chooserEl.innerHTML = '';
       focusRow(row);
@@ -230,7 +240,8 @@ const { t, lang } = ctx;
           open(ctx.t.s('remind'), ctx.t.list('remindChoices').map((s, k) => ({ label: ctx.t.d(s), chosen: k === r.selected })),
             (k) => save({ ...p(), remind: REMIND[k] }));
         } else if (r.id === 'theme') {
-          // Every colour changes, as for night mode (live.ts puts the scheme on the stage).
+          // Every colour changes as the focus reaches it (live.ts puts the scheme on the stage); OK keeps it.
+          onMove = (k) => look(THEMES[k]);
           open(ctx.t.s('themeRow'), ctx.t.list('themes').map((s, k) => ({ label: s, chosen: k === themeOf(ctx.prefs), swatch: THEME_SWATCHES[k] })),
             (k) => save({ ...p(), theme: THEMES[k] }));
         } else if (r.id === 'saver') {

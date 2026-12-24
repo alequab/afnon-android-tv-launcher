@@ -99,7 +99,7 @@ class Text {
     String clockSet() { return ar ? "ضبط التاريخ والوقت" : "Set date & time"; }
     String kahf() { return ar ? "سورة الكهف اليوم" : "Surat Al-Kahf today"; }
     /** Beside something else on the arch's line (Screen.dayNote), which has no room for both in full in English. */
-    String kahfShort() { return ar ? kahf() : "Al-Kahf today"; }
+    String kahfShort() { return ar ? "سورة الكهف اليوم" : "Al-Kahf today"; }
     /** Home's countdown to Ramadan, from 1 Rajab: one and two in words, 3-10 أيام, 11 and up يومًا. */
     String ramadanIn(int days) {
         if (!ar) return days == 1 ? "Ramadan tomorrow" : d("Ramadan in " + days + " days");

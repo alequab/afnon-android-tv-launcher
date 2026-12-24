@@ -43,9 +43,11 @@ export function live(model: (c: Ctx) => Model, onTick?: (c: Ctx) => void) {
   const render = () => {
     const c = makeCtx(lang, prefs, new Date(Date.now() + shift), mode);
     // Night mode: tokens.css's night palette on the stage (Tokens.use(night)).
-    stage.toggleAttribute('data-night', !!prefs.night);
+    // data-look: a colour only looked at in Settings, by day even at night, over the saved one.
+    const look = stage.dataset.look, theme = look ?? prefs.theme;
+    stage.toggleAttribute('data-night', !!prefs.night && !look);
     // The colour scheme (Settings → Display → Colours): tokens.css's block for it; lapis is the stage's own.
-    if (prefs.theme && prefs.theme !== 'lapis') stage.setAttribute('data-theme', prefs.theme);
+    if (theme && theme !== 'lapis') stage.setAttribute('data-theme', theme);
     else stage.removeAttribute('data-theme');
     // Favourites as icons only (Prefs.favIconsOnly): Home's tiles show the icon alone.
     stage.toggleAttribute('data-fav-icons', !!prefs.favIcons);
