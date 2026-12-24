@@ -129,6 +129,7 @@ public class SettingsActivity extends Screen {
         // A rebuild (the text size saved) starts from a new root: the live view's views went with the old one.
         sizeViews.clear();
         sizePanel = null;
+        colour = -1;
         // First run (MainActivity.sizeSetupOnce): open on the screen-size row, the first of the size rows.
         boolean sizeSetup = getIntent() != null && getIntent().getBooleanExtra(EXTRA_SIZE_SETUP, false);
         if (sizeSetup) {
@@ -514,16 +515,8 @@ public class SettingsActivity extends Screen {
                     String label() { return t.themeRow(); }
                     String help() { return t.themeHelp(); }
                     String value() { return t.themes()[Prefs.theme(c)]; }
-                    // Every colour changes, as for night mode: rebuild this screen where it is, in the new scheme.
-                    void open() {
-                        // Each scheme's sample: its ground, with its raised colour in the middle.
-                        int[][] samples = new int[Tokens.THEMES.length][];
-                        for (int i = 0; i < samples.length; i++) {
-                            samples[i] = new int[] {Tokens.Schemes.LAPIS_900[i], Tokens.Schemes.LAPIS_700[i]};
-                        }
-                        openChooser(t.themeRow(), t.themes(), samples, Prefs.theme(c),
-                            i -> { Prefs.setTheme(c, i); relaunch(); }, null);
-                    }
+                    String hint() { return t.hintOpen(); }
+                    void open() { showColours(); }
                 },
                 new Row(TOGGLE) {
                     String label() { return t.nightRow(); }
@@ -678,6 +671,8 @@ public class SettingsActivity extends Screen {
 
     @Override
     protected void onPause() {
+        // Left with a colour only looked at: Home and the banners keep the saved one.
+        if (colour >= 0) closeColours(false);
         Updates.listen(null);
         stopPreview();
         super.onPause();
@@ -915,6 +910,7 @@ public class SettingsActivity extends Screen {
         dDist = indexOf(DISTANCES, prefs().getInt("size_distance", 3));
         dText = indexOf(Ui.TEXT_STEPS, prefs().getInt("text_size", Ui.TEXT_STEPS[0]));
         sizeLine = 0;
+        setRowsFocusable(false);   // the focused row is drawn over its neighbours, and would be over this view too
         renderSizePanel();
     }
 
@@ -1024,7 +1020,7 @@ public class SettingsActivity extends Screen {
         card.addView(archName);
         card.addView(sample(ui400, 26, Tokens.MIST_400,
             t.d(t.adhanAt() + " " + time(day.times[next], 1f) + t.sep() + t.city()), k, true));
-        String sub2 = day.kahf ? t.kahf() : day.daysToRamadan > 0 ? t.ramadanIn(day.daysToRamadan) : "";
+        String sub2 = t.d(dayNote(t, day, new Date(), time(day.suhoorEnd, 1f)));
         if (!sub2.isEmpty()) {
             LinearLayout.LayoutParams s2 = new LinearLayout.LayoutParams(-1, -2);
             s2.topMargin = Ui.ipx(8);
@@ -1049,6 +1045,7 @@ public class SettingsActivity extends Screen {
         if (k == KeyEvent.KEYCODE_BACK) {
             if (!down) {
                 clearSizePanel();
+                setRowsFocusable(true);
                 focusRow(rowIndex);
             }
             return true;
@@ -1078,6 +1075,201 @@ public class SettingsActivity extends Screen {
             return true;
         }
         return true;
+    }
+
+    // ---------------------------------------------------------------- colours
+
+    /** The scheme on screen in the colours' live view; -1 while it is closed. */
+    private int colour = -1;
+
+    private void showColours() {
+        colour = Prefs.theme(this);
+        setRowsFocusable(false);
+        renderColours();
+    }
+
+    /**
+     * The colours' live view, beside Home in miniature as the size view is: ▲▼ put each scheme on the whole screen as they
+     * reach it, so none has to be saved, and Home opened, just to see it. OK keeps the one on screen, Back returns to the saved
+     * one. They are the day's colours; while night mode is on, with its own, the line under the title says so.
+     */
+    private void renderColours() {
+        clearSizePanel();
+        Tokens.use(colour, false);
+        View ground = new View(this);
+        ground.setBackgroundColor(Tokens.LAPIS_900);
+        ground.setClickable(true);
+        sizePanel = sizeView(ground, 0, 0, 1920, 1080);
+
+        TextView title = text(displayBold, 52, Tokens.PLASTER_100);
+        title.setText(t.themeRow());
+        sizeView(title, 96, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lineHeight(title, 1.1f);
+        TextView lead = text(ui400, 22, Tokens.MIST_400);
+        lead.setText(Prefs.night(this) ? t.themeNight() : t.themeLead());
+        sizeView(lead, 96, 140, 1728, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        int saved = Prefs.theme(this);
+        float r = FocusTile.REACH;
+        for (int i = 0; i < Tokens.THEMES.length; i++) {
+            final boolean here = i == colour;
+            // Only drawn as focused: this view is built again for every colour, and the keys come to colourKey.
+            FocusTile tile = new FocusTile(this, Tokens.RADIUS_ROW) {
+                @Override
+                public boolean isFocused() { return here; }
+            };
+            tile.setRest(0, 0, 0);
+            LinearLayout line = new LinearLayout(this);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPadding(Ui.ipx(24), 0, Ui.ipx(28), 0);
+            View sample = new View(this);
+            // Its ground, with its raised colour in the middle.
+            sample.setBackground(swatch(new int[] {Tokens.Schemes.LAPIS_900[i], Tokens.Schemes.LAPIS_700[i]}, 44));
+            line.addView(sample, new LinearLayout.LayoutParams(Ui.ipx(44), Ui.ipx(44)));
+            TextView name = text(i == saved ? ui500 : ui400, 28, here ? Tokens.FOCUS_TEXT : i == saved ? Tokens.GOLD_400 : Tokens.PLASTER_100);
+            name.setText(t.themes()[i]);
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, -2, 1);
+            nlp.setMarginStart(Ui.ipx(20));
+            line.addView(name, nlp);
+            if (i == saved) {
+                Icon check = new Icon(this, Icon.CHECK, 2.4f);
+                check.setColor(here ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
+                line.addView(check, new LinearLayout.LayoutParams(Ui.ipx(28), Ui.ipx(28)));
+            }
+            tile.addView(line, new FrameLayout.LayoutParams(-1, -1));
+            sizeView(tile, 96 - r, 208 + i * 98 - r, 600 + 2 * r, 78 + 2 * r);
+        }
+        float k = 0.55f;
+        sizeView(miniHome(k), 1824 - 1920 * k, 208, 1920 * k, 1080 * k);
+
+        TextView keys = text(ui400, 22, Tokens.MIST_400);
+        keys.setText(t.hintMove() + "    " + t.hintSave() + "    " + t.hintBackCancel());
+        sizeView(keys, 96, 976, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /**
+     * Home at k of its size, in the colours Tokens holds now: its own arch with the next prayer, the clock and dates, today's
+     * prayers, and tiles without their apps, the first one focused.
+     */
+    private View miniHome(float k) {
+        FrameLayout screen = root, home = new FrameLayout(this);
+        home.setBackground(Ui.starLattice(this));
+        root = home;   // buildArch and place put their views on it
+        Date now = new Date();
+        buildArch(488, 26, 12, Tokens.GOLD_200, 8);
+        String note = dayNote(t, day, now, time(day.suhoorEnd, 1f));
+        String[] names = t.prayerNames();
+        if (day.friday) names[PrayerDay.DHUHR] = t.jumuah();
+        archLabel.setText(t.nextPrayer());
+        archName.setText(names[day.nextIndex]);
+        archSub.setText(t.d(t.adhanAt() + " " + time(day.nextTime, 1f) + t.sep() + t.city()));
+        archSub2.setText(t.d(note));
+        archSub2.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
+        fit(archSub2, 24, 20, Ui.px(ARCH_INFO_W));
+        tightArch = !note.isEmpty();
+        renderCountdown(day, now, false, true);
+        TextView arch = text(ui400, 26, Tokens.PLASTER_100);
+        arch.setText(t.today());
+        arch.setGravity(Gravity.CENTER);
+        shape(arch, 0, Tokens.GOLD_400_60, 2, 36, 176, 904, 440, 72);
+
+        TextView clock = text(numbers, 88, Tokens.PLASTER_100);
+        clock.setText(displayTime(now, 0.4f));
+        clock.setIncludeFontPadding(false);
+        place(clock, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        TextView date = text(ui400, 26, Tokens.PLASTER_100);
+        date.setText(t.d(hijri(day) + t.sep() + t.city()));
+        place(date, Tokens.COURT_X, 152, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        TextView gdate = text(ui400, 24, Tokens.MIST_400);
+        gdate.setText(gregorian(now));
+        place(gdate, Tokens.COURT_X, 200, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        for (int i = 0; i < 3; i++) shape(new View(this), Tokens.LAPIS_800, Tokens.LINE_SOFT, 2, 36, Tokens.COURT_X + Tokens.COURT_W - 72 - i * 92, 56, 72, 72);
+
+        float cw = (Tokens.COURT_W - 5 * 12) / 6f;
+        for (int i = 0; i < 6; i++) {
+            boolean current = i == day.nowIndex, next = i == day.nextIndex;
+            int ink = current ? Tokens.CURRENT_TEXT : next ? Tokens.GOLD_400 : Tokens.PLASTER_100;
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_VERTICAL);
+            cell.setPadding(Ui.ipx(20), 0, Ui.ipx(20), 0);
+            TextView name = text(current || next ? ui600 : ui400, 26, ink), at = text(numbers, 40, ink);
+            name.setText(names[i]);
+            at.setText(displayTime(day.times[i], 0.5f));
+            fit(at, 40, 24, Ui.px(cw - 40));
+            cell.addView(name);
+            cell.addView(at);
+            shape(cell, current ? Tokens.CURRENT_FILL : next ? 0 : Tokens.LAPIS_800, next ? Tokens.GOLD_400 : 0, next ? 3 : 0,
+                Tokens.RADIUS_CELL, Tokens.COURT_X + i * (cw + 12), 290, cw, 146);
+        }
+        FocusTile first = new FocusTile(this, Tokens.RADIUS_TILE) {
+            @Override
+            public boolean isFocused() { return true; }
+        };
+        placeTile(first, Tokens.COURT_X, 520, 248, 150);
+        for (int i = 1; i < 4; i++) shape(new View(this), Tokens.LAPIS_800, 0, 0, Tokens.RADIUS_TILE, Tokens.COURT_X + i * 272, 520, 248, 150);
+        float mw = (Tokens.COURT_W - 5 * 20) / 6f;
+        for (int i = 0; i < 6; i++) shape(new View(this), Tokens.LAPIS_800, 0, 0, Tokens.RADIUS_CELL, Tokens.COURT_X + i * (mw + 20), 764, mw, 112);
+        root = screen;
+
+        // Drawn whole and scaled down, so every size and gap keeps Home's own proportions.
+        home.setPivotX(rtl ? Ui.ipx(1920) : 0);
+        home.setPivotY(0);
+        home.setScaleX(k);
+        home.setScaleY(k);
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(round(Tokens.LAPIS_900, 18));
+        frame.setClipToOutline(true);
+        frame.addView(home, new FrameLayout.LayoutParams(Ui.ipx(1920), Ui.ipx(1080), Gravity.TOP | Gravity.START));
+        GradientDrawable edge = round(0, 18);
+        edge.setStroke(Ui.ipx(2), Tokens.LINE_SOFT);
+        frame.setForeground(edge);
+        return frame;
+    }
+
+    /** v on root as a rounded box: its fill and outline (0 for none). */
+    private void shape(View v, int fill, int line, float lineWidth, float radius, float x, float y, float w, float h) {
+        GradientDrawable box = round(fill, radius);
+        if (line != 0) box.setStroke(Ui.ipx(lineWidth), line);
+        v.setBackground(box);
+        place(v, x, y, w, h);
+    }
+
+    /** Keys while the colours show: ▲▼ the next one, OK keeps it, Back (on release, as on the rest of this screen) leaves it. */
+    private boolean colourKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (!down) closeColours(false);
+            return true;
+        }
+        if (!down) return true;
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            if (e.getRepeatCount() == 0) closeColours(true);
+        } else if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            int to = Math.max(0, Math.min(Tokens.THEMES.length - 1, colour + (k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1)));
+            if (to != colour) {
+                colour = to;
+                renderColours();
+            }
+        }
+        return true;
+    }
+
+    /** Keeps the scheme on screen and rebuilds in it, or goes back to the saved one. */
+    private void closeColours(boolean keep) {
+        int shown = colour;
+        colour = -1;
+        clearSizePanel();
+        if (keep && shown != Prefs.theme(this)) {
+            Prefs.setTheme(this, shown);
+            relaunch();
+            showSaved();
+            return;
+        }
+        Prefs.usePalette(this);
+        setRowsFocusable(true);
+        focusRow(rowIndex);
     }
 
     /** Leaves editing; save keeps the draft if it differs from what is saved. */
@@ -1115,7 +1307,7 @@ public class SettingsActivity extends Screen {
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (chooser != null) return chooserKey(e);
-        if (sizePanel != null) return sizeKey(e);
+        if (sizePanel != null) return colour >= 0 ? colourKey(e) : sizeKey(e);
         if (k == KeyEvent.KEYCODE_BACK) {
             if (!down) {
                 if (editing != null) stopEditing(false);

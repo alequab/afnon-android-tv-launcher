@@ -283,7 +283,7 @@ abstract class Screen extends Activity {
     }
 
     /** The arch's info column, and the countdown's text before its last two digits when its start was set. */
-    private static final float ARCH_INFO_W = 520;
+    static final float ARCH_INFO_W = 520;
     private String countHead;
     /** The seconds the countdown shows now, with what its look depends on; good only while {@link #countHead} is set. */
     private long countLook;
@@ -380,6 +380,22 @@ abstract class Screen extends Activity {
     /** The fast's weekday for Text.fastHome: empty once the Hijri date shown beside it has turned to that day. */
     static String fastWeekday(Text t, PrayerDay day, Fasts.Due fast) {
         return day.weekday == fast.weekday ? "" : weekday(t, fast.weekday);
+    }
+
+    /**
+     * The arch's second line: all that the day brings, side by side. Al-Kahf on a Friday, the days to Ramadan from 1 Rajab, and
+     * in Ramadan the suhoor: tonight's at night, by day tomorrow's, and none on the last day. Empty when there is nothing.
+     */
+    static String dayNote(Text t, PrayerDay day, Date now, CharSequence suhoor) {
+        List<String> notes = new java.util.ArrayList<>();
+        if (day.daysToRamadan > 0) notes.add(t.ramadanIn(day.daysToRamadan));
+        if (day.ramadan) {
+            boolean fasting = !now.before(day.times[PrayerDay.FAJR]) && now.before(day.times[PrayerDay.MAGHRIB]);
+            if (!fasting) notes.add(t.suhoorEnds(suhoor.toString()));
+            else if (day.ramadanTomorrow) notes.add(t.suhoorTomorrow(suhoor.toString()));
+        }
+        if (day.kahf) notes.add(0, notes.isEmpty() ? t.kahf() : t.kahfShort());
+        return String.join(t.sep(), notes);
     }
 
     /** mm:ss under an hour; above it h:mm:ss, or h:mm without seconds. Western digits; pass through t.d(). */
@@ -688,7 +704,7 @@ abstract class Screen extends Activity {
 
     /** onFocus, if given, hears each item as focus reaches it (the adhan list plays that voice). */
     void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus) {
-        openChooser(title, items, null, selected, pick, onFocus, null);
+        openChooser(title, items, selected, pick, onFocus, null);
     }
 
     /**
@@ -697,19 +713,6 @@ abstract class Screen extends Activity {
      */
     void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus,
                      boolean[] checks) {
-        openChooser(title, items, null, selected, pick, onFocus, checks);
-    }
-
-    /**
-     * swatches, if given, puts a sample before each item (Settings → Display → Colours): a disc in the item's first
-     * colour, ringed in gold, with a smaller disc in its second in the middle.
-     */
-    void openChooser(String title, String[] items, int[][] swatches, int selected, IntConsumer pick, IntConsumer onFocus) {
-        openChooser(title, items, swatches, selected, pick, onFocus, null);
-    }
-
-    private void openChooser(String title, String[] items, int[][] swatches, int selected, IntConsumer pick,
-                             IntConsumer onFocus, boolean[] checks) {
         chooser = new FrameLayout(this);
         chooser.setBackgroundColor(Tokens.SCRIM_MENU);
         chooser.setClickable(true);
@@ -783,16 +786,6 @@ abstract class Screen extends Activity {
                 item.addView(box, blp);
             }
             Switch sw = box;
-            if (swatches != null) {
-                int size = 40;
-                View swatch = new View(this);
-                swatch.setBackground(swatch(swatches[i], size));
-                FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Ui.ipx(size), Ui.ipx(size),
-                    Gravity.START | Gravity.CENTER_VERTICAL);
-                sl.setMarginStart(Ui.ipx(24));
-                item.addView(swatch, sl);
-                v.setPaddingRelative(Ui.ipx(24 + size + 20), 0, Ui.ipx(chosen && checks == null ? 72 : 24), 0);
-            }
             item.setLook(f -> {
                 v.setTextColor(f ? Tokens.FOCUS_TEXT : (chosen ? Tokens.GOLD_400 : Tokens.PLASTER_100));
                 if (check != null) check.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
@@ -834,8 +827,8 @@ abstract class Screen extends Activity {
         hints.bringToFront();   // over the scrim: these are the list's own keys
     }
 
-    /** A chooser item's sample: a disc in colours[0] ringed in gold, and colours[1], if given, as a disc inside. */
-    private static Drawable swatch(int[] colours, int size) {
+    /** A colour scheme's sample (Settings → Display → Colours): a disc in colours[0] ringed in gold, colours[1] as a disc inside. */
+    static Drawable swatch(int[] colours, int size) {
         GradientDrawable outer = new GradientDrawable();
         outer.setShape(GradientDrawable.OVAL);
         outer.setColor(colours[0]);

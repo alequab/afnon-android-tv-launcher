@@ -92,6 +92,10 @@ public class MainActivity extends Screen {
     /** The reminder card (design/Home.dc.html, mode "approach") and the prayer it is for. */
     private LinearLayout card;
     private FocusTile cardOk, cardDay;
+    /** The card up is an update's, opened from its chip, not a prayer's reminder. */
+    private boolean updateCard;
+    /** What had the focus when the card came up: it goes back there. */
+    private View cardFrom;
     private Date cardFor;
     /** The chips under the header's end: a coming fast (its banner again on OK) and a newer release of this fork. */
     private Icon fastChipIcon;
@@ -145,8 +149,8 @@ public class MainActivity extends Screen {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // The Home key closes a fast's banner opened from its chip, and ends a test's wrong clock.
-        closePinnedFast();
+        // The Home key closes what was opened over Home, and ends a test's wrong clock.
+        closeOverlays();
         testWrongClock = false;
         boolean changed = loadSettings(intent);
         if (changed) build();
@@ -761,27 +765,20 @@ public class MainActivity extends Screen {
         // When the next prayer's adhan is off (all of them, or its own bell), the arch says so instead of
         // promising one: «4:53 ص · الأذان متوقف · قلقيلية».
         boolean adhanOn = Prefs.adhan(this) && Prefs.bell(this, day.nextIndex);
-        String sub = (adhanOn ? t.adhanAt() + " " + nextTime : nextTime + t.sep() + t.bell(false)) + t.sep() + t.city(), sub2 = "";
+        String sub = (adhanOn ? t.adhanAt() + " " + nextTime : nextTime + t.sep() + t.bell(false)) + t.sep() + t.city();
+        // Friday's Al-Kahf and the days to Ramadan, or the suhoor, share the arch's second line.
+        String sub2 = dayNote(t, day, now, time(day.suhoorEnd, 1f));
         if (day.friday && day.nextIndex == PrayerDay.DHUHR) label = t.jumuahLabel();
-        if (day.kahf) sub2 = t.kahf();
-        // From 1 Rajab: the days to Ramadan, on the arch's second line (Al-Kahf keeps it on Fridays).
-        else if (day.daysToRamadan > 0) sub2 = t.ramadanIn(day.daysToRamadan);
-        if (day.ramadan) {
-            // At night, tonight's suhoor; by day Friday keeps Al-Kahf, and the suhoor is tomorrow's: none on the last day.
-            boolean fasting = !now.before(day.times[PrayerDay.FAJR]) && now.before(day.times[PrayerDay.MAGHRIB]);
-            String until = time(day.suhoorEnd, 1f).toString();
-            if (!fasting) sub2 = t.suhoorEnds(until);
-            else if (!day.kahf) sub2 = day.ramadanTomorrow ? t.suhoorTomorrow(until) : "";
-            if (day.nextIndex == PrayerDay.MAGHRIB) {
-                label = t.iftarIn();
-                name = t.iftar();
-                sub = t.prayerNames()[PrayerDay.MAGHRIB] + " " + nextTime + t.sep() + t.city();
-            }
+        if (day.ramadan && day.nextIndex == PrayerDay.MAGHRIB) {
+            label = t.iftarIn();
+            name = t.iftar();
+            sub = t.prayerNames()[PrayerDay.MAGHRIB] + " " + nextTime + t.sep() + t.city();
         }
         archLabel.setText(label);
         archName.setText(name);
         archSub.setText(t.d(sub));
         archSub2.setText(t.d(sub2));
+        fit(archSub2, 24, 20, Ui.px(ARCH_INFO_W));
         archSub2.setVisibility(sub2.isEmpty() ? View.GONE : View.VISIBLE);
         tightArch = !sub2.isEmpty();
 
@@ -979,6 +976,17 @@ public class MainActivity extends Screen {
         if (n >= 0) onNodeFocused(n);
     }
 
+    /**
+     * What was opened over Home goes: a list, the radio's or an update's card, the inputs, a fast's banner. The Home key left them
+     * there. A prayer's reminder came by itself and stays until it is answered.
+     */
+    private void closeOverlays() {
+        closePinnedFast();
+        closeRadioCard(false);
+        closeInputsPanel(false);
+        if (card != null && updateCard) dismissReminder();
+    }
+
     private void closePinnedFast() {
         if (RemoteKeys.watch != null && RemoteKeys.watch.pinnedFast()) RemoteKeys.watch.hideBanner();
         pinnedGone();
@@ -1016,6 +1024,8 @@ public class MainActivity extends Screen {
         if (card != null) dismissReminder();
         closeRadioCard(false);
         closeInputsPanel(false);
+        cardFrom = root.findFocus();
+        updateCard = true;
         Prefs.of(this).edit().putString("update_seen", v).apply();
         updateUnread = false;
         styleChip(UPDATE, false);
@@ -1520,6 +1530,8 @@ public class MainActivity extends Screen {
         if (card != null) dismissReminder();
         closeRadioCard(false);
         closeInputsPanel(false);
+        cardFrom = root.findFocus();
+        updateCard = false;
         Date now = new Date();
         day = new PrayerDay(this, now);
         cardFor = day.nextTime;
@@ -1599,7 +1611,10 @@ public class MainActivity extends Screen {
         root.removeView(card);
         card = null;
         setNodesFocusable(true);
-        nodes[ARCH].requestFocus();
+        // Back to the tile or button the remote was on, not always to the arch; that is for one that has gone meanwhile.
+        View from = cardFrom;
+        cardFrom = null;
+        if (from == null || !from.isAttachedToWindow() || !from.isShown() || !from.requestFocus()) nodes[ARCH].requestFocus();
     }
 
     @Override
@@ -1628,11 +1643,17 @@ public class MainActivity extends Screen {
                 return true;
             }
         }
-        // A fast's banner opened from its chip stays until OK (pressed again) or Back closes it.
+        // A fast's banner opened from its chip: OK (pressed again) or Back closes it, and so does moving on with the arrows.
+        // It used to stay over Home while the remote moved under it, and the next OK, meant for an app, only closed it.
         boolean okKey = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
-        if ((k == KeyEvent.KEYCODE_BACK || okKey) && RemoteKeys.watch != null && RemoteKeys.watch.pinnedFast()) {
-            if (e.getAction() == KeyEvent.ACTION_UP) closePinnedFast();
-            return true;
+        if (RemoteKeys.watch != null && RemoteKeys.watch.pinnedFast()) {
+            if (k == KeyEvent.KEYCODE_BACK || okKey) {
+                if (e.getAction() == KeyEvent.ACTION_UP) closePinnedFast();
+                return true;
+            }
+            boolean arrow = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT
+                || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN;
+            if (arrow && e.getAction() == KeyEvent.ACTION_DOWN) closePinnedFast();
         }
         // The station list (from the radio card): Back steps back, Up/Down move through it.
         if (chooser != null) return chooserKey(e);

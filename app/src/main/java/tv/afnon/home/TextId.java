@@ -84,6 +84,7 @@ final class TextId extends Text {
     @Override String jumuahLabel() { return "SALAT JUMAT"; }
     @Override String jumuah() { return "Jumat"; }
     @Override String kahf() { return "Surah Al-Kahfi hari ini"; }
+    @Override String kahfShort() { return "Al-Kahfi hari ini"; }
     @Override String iftarIn() { return "BERBUKA DALAM"; }
     @Override String iftar() { return "Berbuka"; }
     @Override String iftarTag() { return "BERBUKA"; }
@@ -285,6 +286,8 @@ final class TextId extends Text {
     @Override String[] clocks() { return new String[] {"TV", "12 j", "24 j"}; }
     @Override String themeRow() { return "Warna"; }
     @Override String themeHelp() { return "Mode malam punya warnanya sendiri"; }
+    @Override String themeLead() { return "Pilih satu per satu untuk melihat warnanya di layar sebelum disimpan"; }
+    @Override String themeNight() { return "Mode malam sedang aktif dengan warnanya sendiri. Ini warna untuk siang hari"; }
     @Override String[] themes() {
         return new String[] {"Lazuardi", "Zamrud", "Zamrud tua", "Pirus", "Merah anggur", "Ungu plum", "Hitam kiswah"};
     }

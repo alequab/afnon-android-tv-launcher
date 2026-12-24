@@ -362,6 +362,14 @@ Mistakes made once on this launcher, each now a check before any UI change ships
   scrim.
 - **A pill in a row brings its ring.** A `FocusTile` holds 10px for its ring on every side: size the row and its gaps
   for it, with 20px or more between buttons.
+- **What opens can be left.** Back closes it, the Home key closes it, and the remote never moves under it: an arrow either
+  works inside it or closes it. Closed, the focus is back on what opened it (`WaysOutTest` in the local tests).
+- **Focus is on top.** A focused tile is raised (`FocusTile`, z 1) so the next one can't cover its ring. A view laid over a
+  screen takes the focus from the tiles under it, or stands higher itself (the room direction's picker, z 2).
+- **Show a choice where it counts.** A choice about looks (text size, colours) is seen on the whole screen beside Home in
+  miniature as the remote reaches it, and saved only by OK. Never save, leave and come back just to compare.
+- **Both things true, both shown.** When two lines want one place (Al-Kahf and the days to Ramadan), they share it
+  (`Screen.dayNote`), the longer one in a short form if it must.
 - **Icons say one thing.** A circle with one slash read as "not allowed"; draw the object (a compass needle).
 - **Nothing religious from memory.** Every hadith or verse is matched word for word in Shamela (with its diacritics)
   before it ships, with its source under it.

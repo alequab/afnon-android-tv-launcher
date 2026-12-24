@@ -88,6 +88,8 @@ class FocusTile extends FrameLayout {
     protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previous) {
         super.onFocusChanged(gained, direction, previous);
         float s = gained ? focusScale : 1f;
+        // Over its neighbours too: the next tile is drawn later, and covered this one's ring where the two meet.
+        if (focusScale > 1f) setTranslationZ(gained ? 1f : 0f);
         animate().scaleX(s).scaleY(s).setDuration(Tokens.DUR_FOCUS_MS).setInterpolator(Ui.EASE).start();
         if (look != null) look.apply(gained);
         invalidate();

@@ -98,6 +98,8 @@ class Text {
     }
     String clockSet() { return ar ? "ضبط التاريخ والوقت" : "Set date & time"; }
     String kahf() { return ar ? "سورة الكهف اليوم" : "Surat Al-Kahf today"; }
+    /** Beside something else on the arch's line (Screen.dayNote), which has no room for both in full in English. */
+    String kahfShort() { return ar ? kahf() : "Al-Kahf today"; }
     /** Home's countdown to Ramadan, from 1 Rajab: one and two in words, 3-10 أيام, 11 and up يومًا. */
     String ramadanIn(int days) {
         if (!ar) return days == 1 ? "Ramadan tomorrow" : d("Ramadan in " + days + " days");
@@ -634,6 +636,9 @@ class Text {
     // Colour schemes: Settings → Display → Colours. themes() names Tokens.THEMES, in the same order.
     String themeRow() { return ar ? "الألوان" : us("Colours"); }
     String themeHelp() { return ar ? "للوضع الليلي ألوانه الخاصة" : us("Night mode keeps its own colours"); }
+    /** Over the colours' live view: by day, and while night mode is on. */
+    String themeLead() { return ar ? "تنقّل بينها لترى كل لون على الشاشة قبل حفظه" : "Move through them to see each one on the screen before you save it"; }
+    String themeNight() { return ar ? "الوضع الليلي يعمل الآن بألوانه الخاصة، وهذه ألوان النهار" : us("Night mode is on, with its own colours. These are the colours for the day"); }
     String[] themes() {
         return ar ? new String[] {"لازوردي", "زمردي", "زمردي داكن", "فيروزي", "عنابي", "برقوقي", "أسود الكسوة"}
             : new String[] {"Lapis", "Emerald", "Deep emerald", "Turquoise", "Burgundy", "Plum", "Kiswa black"};
