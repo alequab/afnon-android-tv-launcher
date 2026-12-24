@@ -1685,6 +1685,10 @@ public class MainActivity extends Screen {
         View panel = nodes[PANEL];
         if (panel == null || fullScreen || live.state() == Live.FAILED) return;
         fullScreen = true;
+        // The remote stays on the video: the button that opened it hides below, and the focus went to one under the video, which
+        // was drawn over it, as every focused tile is raised. Higher than any of them, the video covers all of Home.
+        panel.requestFocus();
+        panel.setTranslationZ(2);
         panelPlace = panel.getLayoutParams();
         panel.setPadding(0, 0, 0, 0);
         panel.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
@@ -1701,6 +1705,7 @@ public class MainActivity extends Screen {
         // At the top: the channels put their captions (the reciter, the surah) along the bottom.
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         lp.topMargin = Ui.ipx(Tokens.SPACE_SAFE_BLOCK);
+        fullHint.setTranslationZ(3);
         root.addView(fullHint, lp);
         flash(t.fullScreenHint(), 4000);
     }
@@ -1860,6 +1865,7 @@ public class MainActivity extends Screen {
         if (panel == null) return;
         int r = Ui.ipx(FocusTile.REACH);
         panel.setPadding(r, r, r, r);
+        panel.setTranslationZ(0);
         panel.setLayoutParams(panelPlace);
         panelSide.setVisibility(View.VISIBLE);
         panelButtons.setVisibility(View.VISIBLE);

@@ -377,7 +377,8 @@ Mistakes made once on this launcher, each now a check before any UI change ships
 - **An extra OK costs nothing.** Every screen opens with something focused, and a double press lands on it. What it does there must
   be harmless, or open a list on the current choice; never switch something off.
 - **Focus is on top.** A focused tile is raised (`FocusTile`, z 1) so the next one can't cover its ring. A view laid over a
-  screen takes the focus from the tiles under it, or stands higher itself (the room direction's picker, z 2).
+  screen takes the focus from the tiles under it, or stands higher itself (the room direction's picker and full-screen video, z 2).
+  Open it every way it can be opened: from its own button the focus went to a tile underneath, which showed over the video.
 - **Show a choice where it counts.** A choice about looks (text size, colours) is seen on the whole screen beside Home in
   miniature as the remote reaches it, and saved only by OK. Never save, leave and come back just to compare.
 - **Both things true, both shown.** When two lines want one place (Al-Kahf and the days to Ramadan), they share it
