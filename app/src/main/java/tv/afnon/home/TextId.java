@@ -158,7 +158,26 @@ final class TextId extends Text {
     @Override String sectionRadio() { return "Radio"; }
     @Override String radioRowHelp(Radio.Station s) { return stationWhere(s) + " · perlu internet"; }
     @Override String afterAdhanRow() { return "Setelah azan"; }
-    @Override String afterAdhanHelp() { return "Radio dijeda selama azan, lalu…"; }
+    @Override String afterAdhanHelp() { return "Radio dan siaran langsung dijeda selama azan, lalu…"; }
+    // Live from Makkah and Madinah (local only).
+    @Override String live() { return "Langsung"; }
+    @Override String liveStatus(int s, boolean retrying) {
+        if (s == Live.CONNECTING && retrying) return "Terputus, menghubungkan lagi…";
+        switch (s) {
+            case Live.PLAYING: return "Mengudara";
+            case Live.FAILED: return "Gagal diputar · OK untuk coba lagi";
+            case Live.PAUSED: return "Dijeda untuk azan";
+            default: return "Menghubungkan…";
+        }
+    }
+    @Override String hintLive() { return "▶  Langsung"; }
+    @Override String hintLiveButtons() { return "▼  Tombol"; }
+    @Override String hintAppsDown() { return "▼  Aplikasi"; }
+    @Override String liveRetry() { return "Coba lagi"; }
+    @Override String fullScreen() { return "Layar penuh"; }
+    @Override String fullScreenHint() { return "Kembali untuk keluar dari layar penuh     ▲  Kualitas"; }
+    @Override String quality() { return "Kualitas"; }
+    @Override String perHour(long bitsPerSecond) { return super.perHour(bitsPerSecond).replace('.', ',').replace("/h", "/jam"); }
     @Override String[] afterAdhanChoices() { return new String[] {"Lanjut", "Tetap mati"}; }
     @Override String radioDarkRow() { return "Matikan layar saat mendengarkan"; }
     @Override String radioDarkHelp() {

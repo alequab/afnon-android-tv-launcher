@@ -562,6 +562,15 @@ final class Prefs {
         of(c).edit().putInt("live_quality", height).apply();
     }
 
+    /** The mosque the live video starts with (local only): the one last switched to, Makkah until then. */
+    static int livePlace(Context c) {
+        return of(c).getInt("live_place", Live.MAKKAH);
+    }
+
+    static void setLivePlace(Context c, int place) {
+        of(c).edit().putInt("live_place", place).apply();
+    }
+
     // ---------------------------------------------------------------- display
 
     /** "system" (the TV's own Date & time setting, the default), "12" or "24". */

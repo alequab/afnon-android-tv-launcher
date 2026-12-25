@@ -1487,12 +1487,12 @@ public class MainActivity extends Screen {
     }
 
     /**
-     * The pill's OK: Makkah on the panel when nothing plays (the other mosque and Stop are under it); the picture again when it
+     * The pill's OK: the mosque watched last when nothing plays (the other one and Stop are under the panel); the picture again when it
      * is folded away; else focus goes down to the other mosque's button. The radio stops.
      */
     private void onLivePill() {
         if (card != null || radioCard != null) return;
-        if (live.state() == Live.OFF) live.start(this, Live.MAKKAH);
+        if (live.state() == Live.OFF) live.start(this, Prefs.livePlace(this));
         else if (folded) unfoldLive();
         else if (nodes[OTHER] != null) nodes[OTHER].requestFocus();
     }
@@ -1636,7 +1636,9 @@ public class MainActivity extends Screen {
         fullLabel.setText(t.fullScreen());
         nodes[FULL] = panelPill(FULL, Icon.EXPAND, fullLabel, v -> enterFullScreen());
         nodes[OTHER] = panelPill(OTHER, Icon.LIVE, otherLabel, v -> {
-            if (live.place() >= 0) live.start(this, 1 - live.place());
+            if (live.place() < 0) return;
+            Prefs.setLivePlace(this, 1 - live.place());
+            live.start(this, 1 - live.place());
         });
         nodes[STOP] = panelPill(STOP, Icon.STOP, null, v -> live.stop());
         nodes[STOP].setContentDescription(t.radioStop());

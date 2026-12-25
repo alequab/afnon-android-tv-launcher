@@ -11,6 +11,7 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   apps, with the sound still on; the Live pill, which then names the mosque that is heard, or Back opens it again.
 - Live (local only): after the adhan it connects again, as the radio does (Settings → Radio → After the adhan). The call to prayer
   used to end it.
+- Live (local only) starts with the mosque watched last. It always started with Makkah.
 - Live (local only): more room under the picture (24 px, was 14) and between the buttons (32, was 16), clear of the key hints.
 - Settings → Display → Colours is a live view, as the text size is: each colour is on the whole screen, with Home in
   miniature beside the list, as soon as the remote reaches it. OK keeps it, Back returns to the saved one. Before, a list
@@ -47,6 +48,7 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 - A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.
 - Arabic: the titles of lists keep the marks above their letters, which the card cut off («القرّاء» had no shadda, «الأذان» no
   hamza), and the two arrows in the key hints point outward.
+- Live (local only) speaks Indonesian when Afnon does. Its words were in English.
 - Indonesian at the largest text: the Asr time under Settings' sections is whole. Its label took two lines and pushed it out.
 - The Home key closes what was opened over Home: the radio's card and its station list, the inputs and an update's card.
 - After a reminder's or an update's card closes, the remote is back on the tile it was on, not on the arch.
