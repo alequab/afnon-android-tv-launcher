@@ -15,7 +15,7 @@ android {
         // pre-releases) add -dev.N; a plain build is dev.0, and only -PafnonStable makes the release itself.
         // Code: egyjs's code × 1000 + ours × 10 for a release; ours − 1, then N, for its dev builds, so dev.1…dev.9
         // sit between the last release and the next, and that release replaces them (0.9.0.1 was 1501, before this).
-        def egyjsVersion = '0.10.0', egyjsCode = 16, ours = 2
+        def egyjsVersion = '0.10.0', egyjsCode = 16, ours = 3
         def dev = project.hasProperty('afnonStable') ? -1 : Integer.parseInt((project.findProperty('afnonDev') ?: '0').toString())
         if (dev > 9) throw new GradleException('At most 9 dev builds per release: raise ours')
         versionCode dev < 0 ? egyjsCode * 1000 + ours * 10 : egyjsCode * 1000 + (ours - 1) * 10 + dev
