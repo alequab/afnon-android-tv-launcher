@@ -587,8 +587,9 @@ public class MainActivity extends Screen {
             b.addView(icon, new FrameLayout.LayoutParams(Ui.ipx(72), Ui.ipx(72), Gravity.CENTER));
         } else {
             // Four as in the design; five and six a step smaller each, so names keep most of their letters. The
-            // icon is what an eye finds first from the sofa, the name under it (Arabic's dots need its room).
-            int step = count - Apps.FAVOURITE_SLOTS, pad = 24 - 4 * step;
+            // icon is what an eye finds first from the sofa, the name under it (Arabic's dots need its room). Six have 15 at the
+            // sides, not 16: on a 720p panel "Prime Video" and "Downloader" missed by half a pixel and ended in "…".
+            int step = count - Apps.FAVOURITE_SLOTS, pad = step == 2 ? 15 : 24 - 4 * step;
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(Ui.ipx(pad), Ui.ipx(16), Ui.ipx(pad), Ui.ipx(14));

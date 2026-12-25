@@ -33,6 +33,8 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 - A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.
 - Arabic: the titles of lists keep the marks above their letters, which the card cut off («القرّاء» had no shadda, «الأذان» no
   hamza), and the two arrows in the key hints point outward.
+- On a 720p TV: with six favourites "Prime Video" and "Downloader" are whole, and at the normal text size so are the dots of a
+  final ي in Settings. Both missed by a pixel or two.
 - Indonesian at the largest text: the Asr time under Settings' sections is whole. Its label took two lines and pushed it out.
 - The Home key closes what was opened over Home: the radio's card and its station list, the inputs and an update's card.
 - After a reminder's or an update's card closes, the remote is back on the tile it was on, not on the arch.
