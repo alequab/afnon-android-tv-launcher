@@ -39,15 +39,15 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)، وهو مع كل إصدار. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
 
 - **مع البث المباشر أو بدونه**: يثبّت `afnon-live.apk` أو `afnon.apk`.
-- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.2-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
+- **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.3-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
 
 وعلى التلفاز تُغيَّر القناة من الإعدادات ← الجهاز ← قناة التحديث:
 
 - **ثابتة**: الإصدارات المكتملة وحدها. رابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.
-- **تجريبية**: نسخ الاختبار أيضًا. يظهر رقمها في زر التحديث، مثل «تحديث 0.10.0.2 تجريبي 1».
+- **تجريبية**: نسخ الاختبار أيضًا. يظهر رقمها في زر التحديث، مثل «تحديث 0.10.0.3 تجريبي 1».
 - **العودة إلى الثابتة**: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيعرضه أفنون عليك ليحل محلها.
 
-نسخ الاختبار تسبق إصدارها: ‏0.10.0.2-dev.1 ثم dev.2، ثم 0.10.0.2 نفسه فوقها كلها.
+نسخ الاختبار تسبق إصدارها: ‏0.10.0.3-dev.1 ثم dev.2، ثم 0.10.0.3 نفسه فوقها كلها.
 
 </div>
 
@@ -86,16 +86,16 @@ with two choices:
 
 - **With or without live**: it installs `afnon-live.apk` or `afnon.apk`.
 - **Stable or Dev**: Stable installs the latest release. Dev installs the newest test build (a GitHub pre-release such
-  as `v0.10.0.2-dev.1`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
+  as `v0.10.0.3-dev.1`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
 
 On the TV, change the channel in Settings → Device → Update channel:
 
 - **Stable**: finished releases only. GitHub's "latest release" link never sees a test build.
-- **Dev**: test builds too. The update chip shows the build, as in "Update 0.10.0.2 dev 1".
+- **Dev**: test builds too. The update chip shows the build, as in "Update 0.10.0.3 dev 1".
 - **Back to Stable**: Android won't go back to a lower version, so a test build stays until the next stable release,
   which Afnon then offers in its place.
 
-Test builds come before their release: 0.10.0.2-dev.1, then dev.2, then 0.10.0.2 itself above them all.
+Test builds come before their release: 0.10.0.3-dev.1, then dev.2, then 0.10.0.3 itself above them all.
 
 ---
 

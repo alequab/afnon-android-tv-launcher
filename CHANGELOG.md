@@ -2,7 +2,7 @@
 
 All notable changes to Afnon. Versions match `versionName` in `app/build.gradle` and the `vX.Y` git tags.
 
-## [Unreleased]
+## [0.10.0.2] - 2026-12-25
 
 ### Changed
 - Live (local only) stays on while you use Afnon. Its sound goes on in Settings, All apps and Today & Qibla, and its picture is
