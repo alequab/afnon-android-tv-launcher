@@ -16,8 +16,8 @@ import java.util.Date;
 
 /**
  * The call to prayer (design/Home.dc.html, mode "now"): over whatever was on, the arch, حي على الصلاة, the prayer
- * and its time, and the adhan, which starts by itself (Settings → Adhan). The focused button stops or plays it
- * again; Back or Dismiss closes, and so does leaving the screen. It closes by itself 1, 5 or 10 minutes after it
+ * and its time, and the adhan, which starts by itself (Settings → Adhan). After a short pause ({@link #PAUSE_MS}) the
+ * focused button stops or plays it again; Back or Dismiss closes, and so does leaving the screen. It closes by itself 1, 5 or 10 minutes after it
  * opens, or when the adhan ends (Settings → Reminders → Close the call screen; 10 minutes by default). It runs in
  * its own task, so closing returns to the app that was playing.
  *
@@ -29,6 +29,11 @@ public class NowActivity extends Screen {
 
     /** A muted TV (or one at 0) still calls the adhan, at this volume on the TV's own 0–100 scale. */
     private static final int MUTED_VOLUME = 13;
+    /**
+     * As the call comes up, OK and Back do nothing for this long, and no button is lit: they were meant for the app that was on.
+     * Stop was lit at once, and such an OK ended the adhan as it began.
+     */
+    private static final long PAUSE_MS = 2_500;
 
     private int prayer;
     private Date time;
@@ -44,6 +49,14 @@ public class NowActivity extends Screen {
     private boolean woke, closed;
 
     private final Runnable autoClose = this::close;
+    /** The pause is over, and the buttons have the remote. */
+    private boolean ready;
+    /** The OK or Back being held was pressed after the pause. */
+    private boolean pressed;
+    private final Runnable takeKeys = () -> {
+        ready = true;
+        giveKeys();
+    };
 
     @Override
     void build() {
@@ -86,7 +99,7 @@ public class NowActivity extends Screen {
         // Marcellus tails (Fajr, Maghrib) reach the digits otherwise.
         if (!t.ar) ((LinearLayout.LayoutParams) when.getLayoutParams()).topMargin += Ui.ipx(12);
 
-        playButton = pill(Tokens.GOLD_400, 0);
+        playButton = pill(Tokens.GOLD_400, 2);
         playLabel = (TextView) playButton.getChildAt(0);
         playButton.setOnClickListener(v -> {
             if (player != null) stopAdhan();
@@ -116,13 +129,27 @@ public class NowActivity extends Screen {
         place(col, 640, 230, 640, ViewGroup.LayoutParams.WRAP_CONTENT);
         setContentView(root);
         updatePlayLabel();
-        playButton.requestFocus();
+        giveKeys();
 
         if (!started) {
             started = true;
             if (Prefs.adhan(this)) startAdhan();
             scheduleClose();
         }
+    }
+
+    /** The buttons can be focused, and Stop is, once the pause is over. */
+    private void giveKeys() {
+        for (FocusTile b : new FocusTile[] {playButton, dismissButton}) b.setFocusable(ready);
+        if (ready) playButton.requestFocus();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (ready) return;
+        tick.removeCallbacks(takeKeys);
+        tick.postDelayed(takeKeys, PAUSE_MS);
     }
 
     /**
@@ -142,7 +169,7 @@ public class NowActivity extends Screen {
         finish();
     }
 
-    /** A 420×76 pill: gold when focused; at rest the given fill, or a soft outline. */
+    /** A 420×76 pill: gold when focused; at rest a soft outline, which shows it is a button where its fill is the arch's own. */
     private FocusTile pill(int restFill, float border) {
         FocusTile b = new FocusTile(this, 38);
         b.setRest(restFill == 0 ? 0 : Tokens.LAPIS_800, Tokens.LINE_SOFT, border);
@@ -168,6 +195,7 @@ public class NowActivity extends Screen {
 
     private void startAdhan() {
         stopAdhan();
+        if (getIntent().getBooleanExtra("silent", false)) return;   // --es test call-silent: the screen and its keys, late at night
         AudioManager am = getSystemService(AudioManager.class);
         // Takes the sound from the video underneath, which pauses or ducks until the call is closed.
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -225,6 +253,14 @@ public class NowActivity extends Screen {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            // One that began before or in the pause doesn't count when it is let go after it either.
+            boolean up = e.getAction() == KeyEvent.ACTION_UP;
+            if (!up && e.getRepeatCount() == 0) pressed = ready;
+            boolean counts = pressed;
+            if (up) pressed = false;
+            if (!counts) return true;
+        }
         if (k == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP) close();
             return true;
@@ -247,6 +283,7 @@ public class NowActivity extends Screen {
     @Override
     protected void onDestroy() {
         tick.removeCallbacks(autoClose);
+        tick.removeCallbacks(takeKeys);
         stopAdhan();
         // After the adhan has stopped and the volume is back, so standby starts quiet.
         if (woke && closed) Wake.backToStandby();
