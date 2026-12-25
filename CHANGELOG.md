@@ -35,7 +35,8 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   hamza), and the two arrows in the key hints point outward.
 - On a 720p TV: with six favourites "Prime Video" and "Downloader" are whole, and at the normal text size so are the dots of a
   final ي in Settings. Both missed by a pixel or two.
-- Indonesian at the largest text: the Asr time under Settings' sections is whole. Its label took two lines and pushed it out.
+- Indonesian at the largest text: the Asr time under Settings' sections is whole (its label took two lines and pushed it out), and
+  so is the name under Home's night button.
 - The Home key closes what was opened over Home: the radio's card and its station list, the inputs and an update's card.
 - After a reminder's or an update's card closes, the remote is back on the tile it was on, not on the arch.
 - The adhan while Afnon's screensaver shows: once the TV's idle time was over, closing the screensaver could put the TV to
