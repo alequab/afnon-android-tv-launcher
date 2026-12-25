@@ -2,7 +2,7 @@
 
 All notable changes to Afnon. Versions match `versionName` in `app/build.gradle` and the `vX.Y` git tags.
 
-## [Unreleased]
+## [0.10.0.2] - 2026-12-25
 
 ### Changed
 - Settings → Display → Colours is a live view, as the text size is: each colour is on the whole screen, with Home in

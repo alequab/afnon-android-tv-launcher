@@ -166,7 +166,7 @@ export const PAGES: Page[] = [
           links: [{ label: 'مع البث المباشر', href: APK }, { label: 'دون البث المباشر', href: APK_PLAIN }, { label: 'الملف التمهيدي', href: REPO + '#readme' }] },
         { h: 'القناة التجريبية', items: [
           'الثابتة: الإصدارات المكتملة وحدها، ورابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.',
-          'التجريبية: نسخ الاختبار أيضًا، مثل \u20660.10.0.2-dev.1\u2069، ويظهر رقمها في زر التحديث: «تحديث \u20660.10.0.2\u2069 تجريبي 1».',
+          'التجريبية: نسخ الاختبار أيضًا، مثل \u20660.10.0.3-dev.1\u2069، ويظهر رقمها في زر التحديث: «تحديث \u20660.10.0.3\u2069 تجريبي 1».',
           'تُغيَّر القناة في التلفاز من الإعدادات ← الجهاز ← قناة التحديث، أو من بطاقة «أيّ أفنون» في مثبّت الهاتف.',
           'العودة إلى الثابتة: لا يرجع أندرويد إلى رقم إصدار أقدم، فتبقى نسخة الاختبار حتى يصدر الإصدار الثابت التالي، فيعرضه أفنون عليك ليحل محلها.',
         ] },
@@ -188,7 +188,7 @@ export const PAGES: Page[] = [
           links: [{ label: 'With live', href: APK }, { label: 'Without live', href: APK_PLAIN }, { label: 'README', href: REPO + '#readme' }] },
         { h: 'The dev channel', items: [
           'Stable: finished releases only. GitHub’s “latest release” link never sees a test build.',
-          'Dev: test builds too, such as 0.10.0.2-dev.1; the update chip shows it as “Update 0.10.0.2 dev 1”.',
+          'Dev: test builds too, such as 0.10.0.3-dev.1; the update chip shows it as “Update 0.10.0.3 dev 1”.',
           'Change it on the TV in Settings → Device → Update channel, or on the phone installer’s Which Afnon card.',
           'Back to Stable: Android won’t go back to a lower version, so a test build stays until the next stable release, which Afnon then offers in its place.',
         ] },
