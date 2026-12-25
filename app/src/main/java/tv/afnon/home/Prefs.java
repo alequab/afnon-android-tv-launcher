@@ -551,7 +551,7 @@ final class Prefs {
     }
 
     /**
-     * The live video's quality (local only), as a picture height: the stream's rendition of that height, or the
+     * The live video's quality (tcl-live only), as a picture height: the stream's rendition of that height, or the
      * nearest below it. 480 until one is picked in full screen.
      */
     static int liveQuality(Context c) {
@@ -562,7 +562,7 @@ final class Prefs {
         of(c).edit().putInt("live_quality", height).apply();
     }
 
-    /** The mosque the live video starts with (local only): the one last switched to, Makkah until then. */
+    /** The mosque the live video starts with (tcl-live only): the one last switched to, Makkah until then. */
     static int livePlace(Context c) {
         return of(c).getInt("live_place", Live.MAKKAH);
     }

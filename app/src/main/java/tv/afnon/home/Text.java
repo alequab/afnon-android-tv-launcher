@@ -313,7 +313,7 @@ class Text {
         return d(ar ? "الشاشة مطفأة والإذاعة تعمل · اضغط أي زر للعودة" : "Screen off, radio playing · press any key to come back");
     }
     String hintClose() { return ar ? "رجوع  إغلاق" : "Back  Close"; }
-    // Live from Makkah and Madinah (local only): Home's Live pill, its card and the video panel.
+    // Live from Makkah and Madinah (tcl-live only): Home's Live pill, its card and the video panel.
     String live() { return ar ? "مباشر" : "Live"; }
     String liveTitle() { return ar ? "الحرمان الشريفان" : "Makkah & Madinah"; }
     /** In the order of Live.MAKKAH, Live.MADINAH. */

@@ -159,7 +159,7 @@ final class TextId extends Text {
     @Override String radioRowHelp(Radio.Station s) { return stationWhere(s) + " · perlu internet"; }
     @Override String afterAdhanRow() { return "Setelah azan"; }
     @Override String afterAdhanHelp() { return "Radio dan siaran langsung dijeda selama azan, lalu…"; }
-    // Live from Makkah and Madinah (local only).
+    // Live from Makkah and Madinah (tcl-live only).
     @Override String live() { return "Langsung"; }
     @Override String liveStatus(int s, boolean retrying) {
         if (s == Live.CONNECTING && retrying) return "Terputus, menghubungkan lagi…";

@@ -61,7 +61,7 @@ public class MainActivity extends Screen {
     private static final int ARCH = 0, WIFI = 1, SETTINGS = 2, FAV = 3, M0 = 4, ALL = 9, RADIO = 10, NIGHT = 11, INPUTS = 12,
         LIVE = 13, PANEL = 14, FULL = 15, OTHER = 16, STOP = 17, FAST = 18, UPDATE = 19, NODES = 20;
     /**
-     * The live panel (local only): the courtyard's whole width at 16:9, from just under the dates, over the prayer strip and
+     * The live panel (tcl-live only): the courtyard's whole width at 16:9, from just under the dates, over the prayer strip and
      * the favourites and More rows. PANEL_GAP is the room under the picture, and between the words and the buttons there.
      */
     private static final float PANEL_Y = 264, PANEL_W = Tokens.COURT_W, PANEL_H = Tokens.COURT_W * 9 / 16, PANEL_GAP = 24;
@@ -126,7 +126,7 @@ public class MainActivity extends Screen {
     private final List<FocusTile> inputRows = new ArrayList<>();
     private final Radio.Listener onRadio = state -> styleRadio();
     /**
-     * Live from Makkah and Madinah (local only): the player, the header pill, its card while open, and the panel
+     * Live from Makkah and Madinah (tcl-live only): the player, the header pill, its card while open, and the panel
      * (nodes[PANEL]) with the place and its state beside it while one is on.
      */
     private final Live.Listener onLive = state -> styleLive();
@@ -1460,7 +1460,7 @@ public class MainActivity extends Screen {
         if (focusPill) nodes[RADIO].requestFocus();
     }
 
-    // ---------------------------------------------------------------- live from Makkah and Madinah (local only)
+    // ---------------------------------------------------------------- live from Makkah and Madinah (tcl-live only)
 
     /** The header pill: «مباشر» with a screen icon; a gold outline while it is on, and which one is heard while its picture is folded away. */
     private View livePill() {

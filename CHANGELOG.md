@@ -11,14 +11,14 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 ## [0.10.0.2] - 2026-12-25
 
 ### Changed
-- Live (local only) stays on while you use Afnon. Its sound goes on in Settings, All apps and Today & Qibla, and its picture is
+- Live (`afnon-live.apk`) stays on while you use Afnon. Its sound goes on in Settings, All apps and Today & Qibla, and its picture is
   back with Home; it used to stop whenever Home was left. Another app, the TV's own settings and standby still stop it.
-- Live (local only): Back no longer stops it, its Stop button does. Down from its buttons folds the picture away and shows the
+- Live (`afnon-live.apk`): Back no longer stops it, its Stop button does. Down from its buttons folds the picture away and shows the
   apps, with the sound still on; the Live pill, which then names the mosque that is heard, or Back opens it again.
-- Live (local only): after the adhan it connects again, as the radio does (Settings → Radio → After the adhan). The call to prayer
+- Live (`afnon-live.apk`): after the adhan it connects again, as the radio does (Settings → Radio → After the adhan). The call to prayer
   used to end it.
-- Live (local only) starts with the mosque watched last. It always started with Makkah.
-- Live (local only): more room under the picture (24 px, was 14) and between the buttons (32, was 16), clear of the key hints.
+- Live (`afnon-live.apk`) starts with the mosque watched last. It always started with Makkah.
+- Live (`afnon-live.apk`): more room under the picture (24 px, was 14) and between the buttons (32, was 16), clear of the key hints.
 - Settings → Display → Colours is a live view, as the text size is: each colour is on the whole screen, with Home in
   miniature beside the list, as soon as the remote reaches it. OK keeps it, Back returns to the saved one. Before, a list
   covered the screen, and each colour had to be saved and looked at on Home. While night mode is on it says that night mode
@@ -42,19 +42,19 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 - Today & Qibla: OK on a prayer opens its adhan's two choices, on the one it has now, so an extra OK never turns an adhan off.
   One OK used to, without a word, and the screen opens on the next prayer: a double press on Home's button cost its adhan.
   Sunrise, which has no adhan, no longer shows a bell to switch.
-- Live (local only): the screensaver no longer starts over the picture after the TV's idle time and ends it. With the picture
+- Live (`afnon-live.apk`): the screensaver no longer starts over the picture after the TV's idle time and ends it. With the picture
   folded away it may, and it names the mosque that is heard, as it does the radio's station.
-- Live (local only): when the stream dropped or couldn't play, its message ran into the buttons, and in full screen there was
+- Live (`afnon-live.apk`): when the stream dropped or couldn't play, its message ran into the buttons, and in full screen there was
   only a black picture. The words have the room now, and full screen says it is connecting again.
-- Live (local only): a prayer's reminder over a full-screen video gives the full screen back when it closes. With the quality bar
+- Live (`afnon-live.apk`): a prayer's reminder over a full-screen video gives the full screen back when it closes. With the quality bar
   open, the video came back over the card and hid it.
-- Live (local only): at 1080p, where the TV draws video over everything, the picture steps aside while a card is open over it.
+- Live (`afnon-live.apk`): at 1080p, where the TV draws video over everything, the picture steps aside while a card is open over it.
 - A fasting reminder opened from Home's chip closes as soon as the remote moves on, as well as with OK, Back and Home, and
   the card says how to close it. It stayed over Home while the remote moved under it, and the next OK only closed it.
 - A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.
 - Arabic: the titles of lists keep the marks above their letters, which the card cut off («القرّاء» had no shadda, «الأذان» no
   hamza), and the two arrows in the key hints point outward.
-- Live (local only) speaks Indonesian when Afnon does. Its words were in English.
+- Live (`afnon-live.apk`) speaks Indonesian when Afnon does. Its words were in English.
 - On a 720p TV: with six favourites "Prime Video" and "Downloader" are whole, and at the normal text size so are the dots of a
   final ي in Settings. Both missed by a pixel or two.
 - Indonesian at the largest text: the Asr time under Settings' sections is whole (its label took two lines and pushed it out), and
@@ -152,13 +152,13 @@ The fasting reminders and what came with them were in 0.9.0.1.
   the way back.
 
 ### Changed
-- Live (local only), reconnecting: an error, the stream ending, no picture within 20 s of connecting, or buffering
+- Live (`afnon-live.apk`), reconnecting: an error, the stream ending, no picture within 20 s of connecting, or buffering
   for 15 s while playing now connects again from a fresh address after 2, 5 and 10 s («انقطع البث، جارٍ إعادة
   الاتصال…»), instead of stopping at the first problem; only after the third does it say «تعذّر تشغيل البث», and OK on
   the panel then tries again (before, it did nothing). The quality bar waits 10 s for a key (was 5 s, then full screen
   came back by itself); full screen's hint is at the top, clear of the channels' captions; Down from «مباشر» goes
   straight to the panel; closing the panel no longer brings back Home's empty tiles.
-- Live (local only): under the small panel, as on LG, Full screen, the other mosque and a round Stop. The live
+- Live (`afnon-live.apk`): under the small panel, as on LG, Full screen, the other mosque and a round Stop. The live
   card is gone: the header's «مباشر» plays Makkah when nothing is on, and otherwise goes down to those buttons;
   OK on the panel fills the screen.
 - Home, from a design review (DESIGN.md, "The Lit Mihrab"): tiles only for real apps (an empty favourite slot is not
