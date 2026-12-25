@@ -599,7 +599,12 @@ abstract class Screen extends Activity {
     /** Only in a column: centred in a row, the negative margin would move the text. */
     static int tailRoom(TextView v) {
         boolean column = v.getParent() instanceof LinearLayout && ((LinearLayout) v.getParent()).getOrientation() == LinearLayout.VERTICAL;
-        return column && v.getBackground() == null ? Math.round(v.getTextSize() * 0.3f) : 0;
+        return column && v.getBackground() == null ? tail(v) : 0;
+    }
+
+    /** How far a ya's dots hang under the font's descent, and a shadda stands over its ascent, on a 720p panel's coarser pixels too. */
+    private static int tail(TextView v) {
+        return Math.round(v.getTextSize() * 0.4f);
     }
 
     /** The same room under the last line of a text that may wrap (lineHeightPx), already in its parent. */
@@ -779,7 +784,7 @@ abstract class Screen extends Activity {
         top.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
         lineHeight(head, 1.2f);
         // Marks above the title (القرّاء) and tails below it reach past its line, and its box cuts them: room for both, taken back around the row.
-        int tail = Math.round(head.getTextSize() * 0.3f);
+        int tail = tail(head);
         head.setPadding(0, tail, 0, tail);
         // More rows than show: where the focus is among them, or the list looks complete at its eighth row.
         TextView count = items.length > CHOOSER_ROWS ? text(ui400, 22, Tokens.MIST_400) : null;
