@@ -4,7 +4,7 @@ Thank you for helping. Afnon is a home screen people look at five times a day, a
 the bar is calm, correct and reliable. A wrong Fajr time matters more than a missing feature.
 
 <p dir="rtl">شكرًا لمساهمتك. أفنون شاشة ينظر إليها الناس خمس مرات في اليوم عند كل صلاة، لذلك نريدها
-هادئة ودقيقة ويُعتمد عليها؛ خطأ في وقت الفجر أهم من أي ميزة ناقصة. يمكنك فتح المشكلات وطلبات الدمج
+هادئة ودقيقة ويُعتمد عليها؛ خطأ في وقت الفجر أهم من أي ميزة ناقصة. يمكنك فتح المشكلات وطلبات السحب
 بالعربية أو الإنجليزية.</p>
 
 Issues and pull requests are welcome in Arabic or English.
@@ -24,8 +24,8 @@ calculation method used locally.
 ## 2. Add your TV
 
 Afnon is built and tested on a TCL 55P7K (Google TV, Android 12), and has also run on a Super General (CVTE,
-Android 9) and a Xiaomi MiTV-MOOQ0 (Android TV 10); the README has notes for each. If you run it on another TV,
-tell us how it went, even if everything worked:
+Android 9) and a Xiaomi MiTV-MOOQ0 (Android TV 10); the README has notes for each. This fork is built on a TCL C06
+(Android 11, 1280×720, 0.9 GB of RAM). If you run it on another TV, tell us how it went, even if everything worked:
 
 - Model, Android version and RAM.
 - Whether Home, the remote buttons service, the screensaver and the call screen survive a reboot.
@@ -42,18 +42,20 @@ Kotlin, no Compose. It has to stay smooth on a TV with under 2 GB of RAM, so:
 - **No blur, video backgrounds or shadows.** Animate with transform and opacity only.
 - **No new timers or background services.** Prayer checks share one 15-second timer in the
   accessibility service.
-- **No new network access.** The radio stream is the only connection, plus GitHub when someone presses
-  Settings → Device → Afnon updates (never on its own). No analytics, no ads, no feeds, no "recommended" rows.
+- **No new network access.** The radio stream is the only connection, plus GitHub for this fork's own releases: one check a
+  day, one when someone presses Settings → Device → Afnon updates, and a download only after OK. `afnon-live.apk` also plays the
+  live streams, only when asked. No analytics, no ads, no feeds, no "recommended" rows.
 - **Design tokens.** Colours, sizes and timings live in `afnon-mihrab/tokens.json`, night mode's colours
   in `tokens.night.json` and the other colour schemes' in `tokens.themes.json` (a colour added to one may need
   a value in the others). `Tokens.java`,
   `colors.xml` and the preview site's CSS are generated from it: edit the JSON, then run `npm run tokens`
   in `site/` (Node 24). Never edit the generated files; CI checks they match. Text comes from `Text.java`,
-  in both languages.
+  in Arabic and English, and its Indonesian from `TextId.java`.
 - **Arabic and English together.** Every string has both. Check the layout in RTL and in LTR.
   Arabic gets no letter-spacing. Quranic text uses Amiri.
 - **D-pad focus is explicit.** Each screen has a focus map, with Left and Right swapped in RTL. Test
   Up, Down, Left and Right from every edge, and Back from every screen.
+- **Test at 720p too.** Many TVs show 1280×720, where whole pixels are coarser and cut names that fit at 1080p.
 - **Verify on a real TV.** Use the test hooks in the README (`--es test friday|ramadan|call|…`) and
   `tools/shot.sh`. Put screenshots in the PR, one in Arabic and one in English if layout changed.
 
@@ -62,7 +64,7 @@ Kotlin, no Compose. It has to stay smooth on a TV with under 2 GB of RAM, so:
 new string or city shows up there by itself. If you change a screen's layout, change its component in
 `site/src/screens/` too: `cd site && npm install && npm run dev`.
 
-Good fits: more cities and methods, an Inputs screen, accessibility of the call screen, more
+Good fits: more cities and methods, the strings `TextId.java` doesn't have yet, accessibility of the call screen, more
 reciters with clear licences, other brands' screen-off modes.
 
 Not a fit: content feeds, ads, telemetry, account sign-ins, anything that phones home.

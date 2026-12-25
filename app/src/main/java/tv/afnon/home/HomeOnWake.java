@@ -14,7 +14,7 @@ import android.util.Log;
 import java.util.Date;
 
 /**
- * Settings → Display → Open Afnon when the TV turns on (on by default). The TCL goes back to the last app when it
+ * Settings → Device → Open Afnon when the TV turns on (on by default). The TCL goes back to the last app when it
  * leaves standby; this brings Home, with the next prayer, to the front instead, as cleanyourtv's "Open on wake"
  * add-on does for an app. Run by the remote buttons service, which is always on and may open screens: SCREEN_ON
  * only reaches receivers registered at run time, so no new service. It waits a moment for the TV to restore its

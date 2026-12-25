@@ -589,7 +589,7 @@ final class Prefs {
     }
 
     /** Saves night mode and switches {@link Tokens} to it; screens built from then on take the new colours. */
-    /** Settings → Display → Open Afnon when the TV turns on (HomeOnWake); on by default. */
+    /** Settings → Device → Open Afnon when the TV turns on (HomeOnWake); on by default. */
     static boolean homeOnWake(Context c) {
         return of(c).getBoolean("home_on_wake", true);
     }

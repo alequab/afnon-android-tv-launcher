@@ -22,6 +22,10 @@ Machine- and TV-specific details (TV address, adb path) live in `CLAUDE.local.md
   right), `HomeOnWake`, `WifiName`, the text size (`Ui.textPx`), the dev channel in `Updates`, `Live` (`tcl-live`).
 - `DESIGN.md` is the design system; its "TV checks" apply to every UI change. Time left without seconds goes through
   `Screen.durationUp`; a ° or sign in Arabic through `Text.ltr`.
+- Every list is `Screen.openChooser`. What comes up by itself (the call, Home's reminder) asks `Screen.stray` about each key and
+  lights nothing for `Screen.PAUSE_MS`.
+- Indonesian is `TextId.java`. Most of this fork's own strings aren't in it yet and show in English.
+- `docs/screenshots` are drawn by the app's own code on the maintainer's PC, with example apps and Cairo's times, not taken on the TV.
 
 ## Target device
 
@@ -54,7 +58,7 @@ drawn at 1080p, seen at 720p.
 export TV=<ip>:5555                 # the tools refuse to run without it
 bash tools/install.sh               # fetch adhans (first time), assembleRelease, install, set HOME, grants, a11y service
 bash tools/shot.sh home             # screenshot -> state/shots/home.png (look at it)
-adb -s $TV shell am start -n tv.afnon.home/.MainActivity --es test friday   # ramadan|now|reminder|call|banner|announce|radio|standby, wake --ei seconds N
+adb -s $TV shell am start -n tv.afnon.home/.MainActivity --es test friday   # ramadan|now|reminder|call|call-silent|banner|banner-silent|announce|radio|standby, wake --ei seconds N
 ```
 
 `tools/env.sh` finds adb itself (PATH, then `local.properties` sdk.dir, ANDROID_HOME, default SDK folders);
