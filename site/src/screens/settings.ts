@@ -245,9 +245,21 @@ export const citiesOf = (t: Text, country: string) => CITIES.filter((c) => (t.ar
 export const methodItems = (t: Text, p: Prefs): Item[] => METHODS.map((m) => ({ label: t.methodName(m), chosen: m === methodOf(p) }));
 export const stationsOf = (reciters: boolean) => STATIONS.filter((s) => !!s.reciter === reciters);
 
-export function chooserHtml(t: Text, title: string, items: Item[]) {
-  const hint = esc(JSON.stringify([t.s('hintMove'), t.s('hintChoose'), t.s('hintBackCancel')]));
-  return `<div class="ch-card"><div class="ch-title display-bold">${esc(title)}</div><div class="ch-list">`
+/** As many rows as a list shows; ◀▶ move a longer one by as many (Screen.pageChooser). */
+export const ROWS = 8;
+/** The stations' list (Screen.openStations): which of the two groups is open, and whether the radio plays (OK then keeps the list). */
+export type Groups = { open: number; playing: boolean };
+
+export function chooserHtml(t: Text, title: string, items: Item[], groups?: Groups) {
+  const names = t.list('stationGroups');
+  const hint = esc(JSON.stringify(groups
+    ? [t.s('hintMove'), t.hintSide(names[1 - groups.open]), groups.playing ? t.hintOk(t.s('radioPlay')) : t.s('hintChoose'),
+      t.s(groups.playing ? 'hintClose' : 'hintBackCancel')]
+    : [t.s('hintMove'), ...(items.length > ROWS ? [t.s('hintFaster')] : []), t.s('hintChoose'), t.s('hintBackCancel')]));
+  const head = groups
+    ? `<div class="ch-title ch-groups display-bold">${names.map((g, i) => `<span data-group="${i}"${i === groups.open ? ' class="on"' : ''}>${esc(g)}</span>`).join('')}</div>`
+    : `<div class="ch-title display-bold">${esc(title)}</div>`;
+  return `<div class="ch-card">${head}<div class="ch-list">`
     + items.map((it, i) => `<button class="ft ch-item${it.chosen ? ' chosen' : ''}" data-item="${i}" data-hints="${hint}">`
       + (it.swatch ? `<span class="ch-swatch" style="--a:${esc(it.swatch[0])};--b:${esc(it.swatch[1] ?? it.swatch[0])}"></span>` : '')
       + `${esc(it.label)}</button>`).join('')
