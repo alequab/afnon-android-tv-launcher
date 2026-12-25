@@ -144,7 +144,7 @@ final class Icon extends View {
                     {5.3f, 5.3f, 7, 7}, {17, 17, 18.7f, 18.7f}, {5.3f, 18.7f, 7, 17}, {17, 7, 18.7f, 5.3f}};
             for (float[] s : rays) c.drawLine(s[0] * k, s[1] * k, s[2] * k, s[3] * k, p);
         } else if (kind == LIVE) {
-            // Live video (local only): a screen on its stand with a filled dot.
+            // Live video (tcl-live only): a screen on its stand with a filled dot.
             r.set(3 * k, 4.5f * k, 21 * k, 16.5f * k);
             c.drawRoundRect(r, 2 * k, 2 * k, p);
             c.drawLine(8.5f * k, 20 * k, 15.5f * k, 20 * k, p);

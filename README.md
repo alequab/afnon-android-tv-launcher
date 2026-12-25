@@ -1,42 +1,59 @@
 <div align="center">
 
-# Afnon · أفنون
+<img src="docs/assets/opening-kufic.svg" width="560" alt="بسم الله الرحمن الرحيم، والصلاة والسلام على رسول الله">
 
-**An Android TV home screen built around the prayer day.**
+<h4 dir="rtl">أفنون · Afnon</h4>
 
 <p dir="rtl"><b>أفنون: شاشة رئيسية لتلفاز أندرويد، تدور حول يوم الصلاة: المواقيت والقبلة والأذان وإذاعة القرآن الكريم.</b></p>
 
+<p dir="rtl"><b><a href="https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk">⬇ مثبّت الهاتف</a></b> · <a href="https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-live.apk">ملف التثبيت مع البث المباشر</a> · <a href="https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon.apk">دون البث المباشر</a> · <a href="https://github.com/alequab/afnon-android-tv-launcher/releases">الإصدارات</a> · <b><a href="https://alequab.github.io/afnon-android-tv-launcher/">التجربة في المتصفح</a></b></p>
+
+**An Android TV home screen built around the prayer day.**
+
 Arabic first (RTL), English and Indonesian · Offline prayer times for 245 cities · 16 adhan voices · Qibla · 19 Quran radio stations and reciters
 
-**[⬇ Download the APK](https://github.com/egyjs/afnon-android-tv-launcher/releases/latest/download/afnon.apk)** · [Releases](https://github.com/egyjs/afnon-android-tv-launcher/releases) · **[Try it in your browser](https://egyjs.github.io/afnon-android-tv-launcher/)**
+**[⬇ Phone installer](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)** · [APK with live](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-live.apk) · [APK without live](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon.apk) · [Releases](https://github.com/alequab/afnon-android-tv-launcher/releases) · **[Try it in your browser](https://alequab.github.io/afnon-android-tv-launcher/)**
 
 ![Afnon home screen in Arabic](docs/screenshots/home-ar.png)
 
 </div>
 
-## هذا الفرع: أفنون لتلفاز TCL
-
 <div dir="rtl">
 
-هذا فرع [alequab](https://github.com/alequab/afnon-android-tv-launcher) من أفنون، مبنيّ على أفنون ‏0.10 من egyjs وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. وهذه الزيادات:
+## هذا الاشتقاق: أفنون لتلفاز TCL
+
+هذا اشتقاق [alequab](https://github.com/alequab/afnon-android-tv-launcher) من [أفنون](https://github.com/egyjs/afnon-android-tv-launcher) الذي أنشأه egyjs. وهو مبنيّ على أفنون ‏0.10 وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. وهذه الزيادات:
 
 - **تذكير الصيام بعد كل صلاة** من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه. يذكر التذكير أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة) واسم يومه من الأسبوع، ووقت انتهاء السحور. الاثنين والخميس تذكير هادئ واحد بعد المغرب، ومعه حديثه.
-- **إذا وافق الصيامُ يومَ الاثنين أو الخميس** ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير» (فتاوى نور على الدرب ١٦/٤٣٤).
-- **زر تذكير الصيام في الرئيسية** تحت أزرار الأعلى، لمن فاته التذكير: يعيد عرض التذكير حتى يُضغط رجوع، وعليه نقطة ذهبية حتى يُفتح.
-- **التحديث من إصدارات هذا الفرع**: يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث، فيظهر زر «تحديث» في الرئيسية وتذكير واحد، ولا يُثبَّت شيء إلا بعد «تحديث الآن» أو من الإعدادات ← الجهاز ← تحديث أفنون.
+- **إذا وافق الصيامُ يومَ الاثنين أو الخميس** ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير» (فتاوى نور على الدرب 16/434).
+- **زر تذكير الصيام في الرئيسية** بجانب التاريخ، لمن فاته التذكير: يعيد عرضه حتى يُضغط أي زر، وعليه إطار ذهبي حتى يُفتح.
+- **التحديث من إصدارات هذا الاشتقاق**: يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث، فيظهر زر «تحديث» في الرئيسية وتذكير واحد، ولا يُثبَّت شيء إلا بعد «تحديث الآن» أو من الإعدادات ← الجهاز ← تحديث أفنون.
 - **تفاصيل اليوم**: أوقات النهي، ووقت الاختيار ووقت الضرورة للعصر والعشاء، والضحى، والثلث الآخر من الليل، بثلاثة أشكال، ولكل وقت حديثه ومصدره.
-- **العدّ إلى رمضان**: من أول رجب يذكر المحراب الأيام الباقية.
+- **العدّ إلى رمضان**: من أول رجب يذكر المحراب الأيام الباقية، ومعها في يوم الجمعة تذكير سورة الكهف.
 - **حجم الخط المناسب**: يُقترح من حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية.
+- **الألوان قبل حفظها**: يظهر كل لون على الشاشة كلها عند الانتقال إليه، ولا يُحفظ إلا بزر OK.
+- **محطات الإذاعة**: تُفتح القائمة على محطتك، والقرّاء بجانبها. وتبقى مفتوحة ما دامت الإذاعة تعمل، فتجرّب محطة بعد أخرى.
+- **الضغطة العابرة لا توقف الأذان**: شاشة الأذان وبطاقة التذكير لا تستجيبان لزر OK ولا لزر الرجوع في أول ثانيتين ونصف، لأن الضغطة حينها تكون لما كان على الشاشة قبلهما.
+- **البث المباشر من مكة والمدينة**، في `afnon-live.apk` وحده: على الرئيسية أو بملء الشاشة. يستمر صوته في شاشات أفنون الأخرى، ويعود بعد الأذان، ويبدأ بالمسجد الذي شاهدته آخر مرة.
 - **أسرع وأخفّ**: على تلفاز TCL الذي جُرّب عليه يفتح في 0.6 ثانية بدل ثانيتين، ويستهلك ذاكرة أقل بنسبة 21٪.
 - **ساعة التلفاز غير المضبوطة**: يقول أفنون ذلك بدل عرض مواقيت خاطئة.
-- **شاشة التوقف** أكبر بالخُمس، ولا يغلقها خيار «فتح أفنون عند تشغيل التلفاز».
+- **شاشة التوقف** أكبر بالخُمس، ولا يغلقها خيار «افتح أفنون عند تشغيل التلفاز».
 - وقبلها: تشغيل التلفاز للأذان، و«أوشك وقت الصلاة على الانتهاء» بصوت لطفي خميس، واسم شبكة الواي فاي دون تشغيل الموقع.
 
-للتنزيل نسختان في [إصدارات هذا الفرع](https://github.com/alequab/afnon-android-tv-launcher/releases/latest): ‏`afnon-live.apk` فيها البث المباشر من مكة والمدينة، و`afnon.apk` من دونه. وكلتاهما تتحدّث من هذا الفرع وحده، ولا تثبّت إصدارات egyjs فوقها.
+هذه الزيادات بالعربية والإنجليزية. وفي الإندونيسية يظهر أكثرها بالإنجليزية، ما عدا البث المباشر.
+
+| | |
+|---|---|
+| ![تذكير أول الأيام البيض فوق الرئيسية](docs/screenshots/fasting.png) | ![تفاصيل اليوم في نصف دائرة، والوقت الآن وقت الاختيار للعصر](docs/screenshots/day-details.png) |
+| **تذكير الصيام**: اليوم وحديثه ومصدره ووقت انتهاء السحور. | **تفاصيل اليوم**: من الفجر إلى الفجر. |
+| ![قائمة محطات الإذاعة، والقرّاء بجانبها](docs/screenshots/stations.png) | ![معاينة اللون الفيروزي على الشاشة كلها قبل حفظه](docs/screenshots/colours-live.png) |
+| **محطات الإذاعة**: القرّاء في القائمة المجاورة. | **الألوان**: يُرى اللون قبل حفظه. |
+
+للتنزيل نسختان في [إصدارات هذا الاشتقاق](https://github.com/alequab/afnon-android-tv-launcher/releases/latest): ‏`afnon-live.apk` فيها البث المباشر من مكة والمدينة، و`afnon.apk` من دونه. وكلتاهما تتحدّث من هذا الاشتقاق وحده، ولا تثبّت إصدارات egyjs فوقها.
 
 ### التثبيت من الهاتف، والقناة التجريبية
 
-مثبّت الهاتف الخاص بهذا الفرع هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)، وهو مع كل إصدار. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
+مثبّت الهاتف الخاص بهذا الاشتقاق هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)، وهو مع كل إصدار. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
 
 - **مع البث المباشر أو بدونه**: يثبّت `afnon-live.apk` أو `afnon.apk`.
 - **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.10.0.3-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
@@ -51,27 +68,74 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 </div>
 
-**This fork** ([alequab](https://github.com/alequab/afnon-android-tv-launcher)) is Afnon 0.10 and later from egyjs with
-these additions, tried on a TCL TV:
+<div dir="rtl">
+
+## عن أفنون
+
+**أفنون** شاشة رئيسية لتلفاز أندرويد، تبدأ من يوم الصلاة. الصلاة القادمة والعدّ التنازلي في قلب
+محراب، ومواقيت اليوم الستة في الأعلى، وتطبيقاتك المفضلة تحتها. ويأتي الأذان إلى التلفاز وحده في وقته.
+
+- **مواقيت بلا إنترنت**: تُحسب على التلفاز نفسه، مع 245 مدينة في 45 دولة تُختار بالمنطقة ثم الدولة ثم المدينة، وعدة طرق حساب، والمذهب الشافعي أو الحنفي في
+  العصر، وتعديل التاريخ الهجري. التاريخ الهجري ووضع رمضان يعتمدان دائمًا على تقويم أم القرى، فإن اختلفت رؤية الهلال
+  المحلية (كما في الولايات المتحدة) فاضبط التعديل.
+- **القبلة واتجاه الغرفة**: اتجاه القبلة من مدينتك، وإعداد لمرة واحدة لاتجاه التلفاز، فتقول لك الشاشة
+  «القبلة خلفك».
+- **الأذان**: 16 صوتًا وأذان خاص للفجر. إن كان الصوت مكتومًا يرتفع للأذان ثم يعود كما كان.
+- **التنبيهات**: بطاقة على الرئيسية، أو شريط فوق التطبيقات الأخرى، قبل كل صلاة.
+- **الجمعة ورمضان**: تتغير الشاشة وحدها؛ الجمعة مكان الظهر مع تذكير بسورة الكهف، والإفطار والسحور في رمضان.
+- **إذاعة القرآن الكريم**: من القاهرة (98.2 إف إم) افتراضيًا، بث مباشر، وأعمدة تتحرك مع صوت التلاوة نفسه. تتوقف
+  للأذان ثم تُستأنف، ويمكن إطفاء الشاشة أثناء الاستماع لتوفير الكهرباء. ومن الإعدادات ← الإذاعة ← المحطة:
+  إذاعات القرآن الكريم من نابلس وشباب إف إم وقطر وعُمان والأردن والسعودية، أو قناة أحد القرّاء العشرة على مدار الساعة.
+- **أزرار جهاز التحكم**: أزرار التطبيقات والإعدادات والمدخلات تعمل مع أفنون. والخدمة نفسها تأتي بالأذان، فإن
+  أوقف أحد تطبيقات التنظيف أفنون أعادت الشاشة الرئيسية تشغيلها.
+- **مصادر الإدخال**: زر في الرئيسية بجانب زر الوضع الليلي يفتح قائمة المصادر في التلفاز كما يفعل زر المصدر، لأجهزة التحكم التي ليس فيها هذا الزر. وإن لم تكن للتلفاز قائمة خاصة، يعرض أفنون المصادر بنفسه: قنوات التلفاز (جهاز الاستقبال المدمج) أولًا ثم منافذ HDMI.
+- **العربية أولًا**: من اليمين إلى اليسار، مع الإنجليزية والإندونيسية، والأرقام عربية أو لاتينية.
+- **بلا حسابات ولا إعلانات ولا تتبّع**. ولا يتصل بالإنترنت إلا للإذاعة، والبث المباشر، والسؤال عن إصدار أحدث مرة في اليوم.
+
+أسهل طريقة للتثبيت مثبّت الهاتف [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk). ولمن عنده حاسوب: ملف [`afnon-live.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-live.apk) مع البث المباشر أو [`afnon.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon.apk) من دونه، أو البناء من المصدر كما في قسم [Install](#install) أدناه. وللعودة إلى الشاشة الأصلية شغّل `tools/restore.sh` ثم أعد تشغيل
+التلفاز. وبعد الانتهاء أغلق «تصحيح الأخطاء عبر الشبكة» في خيارات المطوّرين.
+
+</div>
+
+## This fork: Afnon for a TCL TV
+
+**This fork** ([alequab](https://github.com/alequab/afnon-android-tv-launcher)) is built on [egyjs's Afnon](https://github.com/egyjs/afnon-android-tv-launcher),
+0.10 and later, with these additions, tried on a TCL TV:
 
 - **Fasting reminders after each prayer** of the five before a fast's suhoor: Fajr, Dhuhr and Asr of the day before,
   then its Maghrib and Isha. Each says which day it is (first, second or last White Day, the day of Dhul-Hijjah), its
   weekday and when suhoor ends. Mondays and Thursdays get one quiet reminder after Maghrib, with its hadith.
 - **A fast that falls on a Monday or Thursday** shows a line on joining both intentions, with Ibn Baz's «وافق خيرًا
   على خير» (Fatawa Nur ala al-Darb 16/434).
-- **A fasting chip on Home**, under the header, for a reminder you missed: OK shows it again until Back, with a gold
-  dot until it is opened.
+- **A fasting chip on Home**, beside the date, for a reminder you missed: OK shows it again until the next key, and the chip
+  has a gold outline until it is opened.
 - **Updates from this fork's releases**: once a day Afnon asks GitHub for a newer release; Home then shows an update
   chip and one banner, and nothing installs until you press Update now (or Settings → Device → Afnon updates).
 - **The day in detail**: the forbidden times, the chosen and necessity times for Asr and Isha, Duha and the last
   third of the night, in three looks, each with its hadith and source.
-- **Days to Ramadan**: from 1 Rajab the arch counts the days left.
+- **Days to Ramadan**: from 1 Rajab the arch counts the days left, and on Fridays shows them with the Al-Kahf reminder.
 - **A text size that fits**: suggested from the screen's size and how far you sit, with a preview of Home.
+- **Colours before you save them**: each one is on the whole screen as the remote reaches it, and only OK saves it.
+- **Radio stations**: the list opens on your station, with the reciters beside it. It stays open while the radio plays, so you
+  can try one station after another.
+- **A stray OK doesn't stop the adhan**: the call to prayer and Home's reminder card ignore OK and Back for their first two and
+  a half seconds, because a press then was meant for what was on the screen before them.
+- **Live from Makkah and Madinah**, in `afnon-live.apk` only: on Home or full screen. Its sound goes on in Afnon's other screens,
+  it comes back after the adhan, and it starts with the mosque you watched last.
 - **Faster and lighter**: on the TCL TV it was tested on, it opens in 0.6 seconds instead of 2 and uses 21% less memory.
 - **A TV clock that isn't set**: Afnon says so instead of showing wrong prayer times.
 - **The screensaver** is a fifth larger, and Open Afnon when the TV turns on no longer closes it.
 - Earlier: turning the TV on for the adhan, the spoken «أوشك» before a prayer's time ends (Lutfi Khamis's voice),
   and the Wi-Fi name without Location.
+
+These additions are in Arabic and English. When Afnon is in Indonesian, most of them still show in English. Live is translated.
+
+| | |
+|---|---|
+| ![A reminder of the first White Day, over Home](docs/screenshots/fasting.png) | ![The day in detail as a half circle, now in Asr's chosen time](docs/screenshots/day-details.png) |
+| **A fasting reminder**: the day, its hadith and source, and when suhoor ends. | **The day in detail**: from Fajr to Fajr. |
+| ![The list of radio stations, with the reciters beside it](docs/screenshots/stations.png) | ![The turquoise colours on the whole screen, before they are saved](docs/screenshots/colours-live.png) |
+| **Radio stations**: the reciters are the next list. | **Colours**: seen before they are saved. |
 
 Two downloads in [this fork's releases](https://github.com/alequab/afnon-android-tv-launcher/releases/latest):
 `afnon-live.apk` with the live Makkah and Madinah player, and `afnon.apk` without it. Both update from this fork only,
@@ -99,15 +163,16 @@ Test builds come before their release: 0.10.0.3-dev.1, then dev.2, then 0.10.0.3
 
 ---
 
-> إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا · النساء ١٠٣
->
-> *Indeed, prayer has been decreed upon the believers at fixed times.* (An-Nisa 4:103)
+<p align="center" dir="rtl">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا · النساء ١٠٣</p>
+
+<p align="center"><em>Indeed, prayer has been decreed upon the believers at fixed times.</em> (An-Nisa 4:103)</p>
 
 Afnon replaces the stock launcher on an Android TV with one quiet screen. The next prayer and a live
 countdown sit inside a mihrab arch. The day's six times run across the top, your favourite apps sit
-below, and the call to prayer comes to the TV by itself. Built and tested on a **TCL 55P7K (Google
-TV, Android 12)**, driven only by the remote's D-pad, and also run on a Super General (CVTE) and a Xiaomi
-Mi TV (see the notes below, and [Tested TVs](docs/tested-tvs.md) for every TV so far).
+below, and the call to prayer comes to the TV by itself. egyjs builds and tests it on a **TCL 55P7K (Google
+TV, Android 12)**, this fork on a smaller TCL C06 (Android 11, 1280×720, 0.9 GB of RAM), both driven only by the remote's
+D-pad. It has also run on a Super General (CVTE) and a Xiaomi Mi TV (see the notes below, and
+[Tested TVs](docs/tested-tvs.md) for every TV so far).
 
 ### How it started
 
@@ -116,7 +181,7 @@ Afnon started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv):
 1. **Debloat.** cleanyourtv's prompt cleared the TCL's ads and bloat, reversibly, with a backup and a restore script.
 2. **Launcher.** cleanyourtv's Apple TV-style home took over from the stock one.
 3. **Design.** A new direction, *Mihrab*, was designed around the prayer day: lapis and gold, with an arch for the next prayer.
-4. **Build.** [Claude Code](https://claude.com/claude-code) built it on the real TV over ADB, one screen at a time, checking each with a screenshot.
+4. **Build.** It was built on the real TV over ADB, one screen at a time, each checked with a screenshot.
 
 <p dir="rtl">بدأ أفنون من مشروع <a href="https://github.com/Gathin23/cleanyourtv">cleanyourtv</a>: تنظيف التلفاز من الإعلانات، ثم شاشة رئيسية بسيطة، ثم تصميم «محراب» حول يوم الصلاة، ثم بناؤه على التلفاز نفسه شاشةً شاشة.</p>
 
@@ -127,15 +192,15 @@ Afnon started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv):
 | | |
 |---|---|
 | ![Home in English](docs/screenshots/home-en.png) | ![Today's prayers and Qibla](docs/screenshots/prayer-day.png) |
-| **Home (English).** The clock follows the TV's 12/24-hour setting. Gregorian and Hijri dates, six prayer times with the next one marked, favourites and more apps. | **Today's prayers.** Every time with its countdown, an adhan on/off bell per prayer, and the Qibla bearing from your city. |
+| **Home (English).** The clock follows the TV's 12/24-hour setting. Hijri and Gregorian dates, six prayer times with the current and the next one marked, favourites and more apps. | **Today's prayers.** Every time with its countdown, an adhan on/off bell per prayer, and the Qibla bearing from your city. |
 | ![Quran Radio card](docs/screenshots/radio.png) | ![Call to prayer](docs/screenshots/call.png) |
 | **Quran Radio.** A header pill opens the station card. The bars follow the live recitation. | **The call.** At prayer time the screen comes up over whatever is playing and the adhan plays by itself. |
 | ![Reminder before the prayer](docs/screenshots/reminder.png) | ![Screensaver](docs/screenshots/screensaver.png) |
-| **Reminder.** A card a few minutes before the prayer (a banner when another app is open). | **Screensaver.** A dim, drifting arch with the clock and the next prayer, plus the radio when it plays. |
+| **Reminder.** A card a few minutes before the prayer (a banner when another app is open). | **Screensaver.** A dim, drifting arch with the clock and the next prayer, plus the radio when it plays. It can show the Quran's verses instead. |
 | ![Friday](docs/screenshots/friday.png) | ![Ramadan](docs/screenshots/ramadan.png) |
 | **Friday.** Jumu'ah replaces Dhuhr, with a Surat al-Kahf reminder. | **Ramadan.** Iftar and suhoor take over the countdown. |
 | ![All apps](docs/screenshots/all-apps.png) | ![Settings, radio section](docs/screenshots/settings-radio.png) |
-| **All apps.** Every launchable app. Hold OK to put one in favourites or uninstall it. | **Settings on the TV.** Prayer times, reminders and adhan, radio, display and language. |
+| **All apps.** Every launchable app. Hold OK to put one in favourites or uninstall it. | **Settings on the TV.** Prayer times, reminders and adhan, radio, display and language, network, device. |
 | ![Six favourites](docs/screenshots/favourites-six.png) | ![Favourites as icons only](docs/screenshots/favourites-icons.png) |
 | **Six favourites.** Four to six, all in view; the tiles narrow to fit. | **Icons only.** Settings → Display; the focused app's name is in the hints. |
 
@@ -143,6 +208,9 @@ Afnon started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv):
 
 **Colours.** Settings → Display → Colours: lapis (the default), emerald, deep emerald, turquoise, burgundy, plum
 and kiswa black, with the same gold and text; the last is burgundy in Arabic.
+
+The pictures are drawn by the app's own code on a PC, with example apps and Cairo's times. The Live button in the header is in
+`afnon-live.apk` only.
 
 ## Features
 
@@ -160,13 +228,14 @@ and kiswa black, with the same gold and text; the last is burgundy in Arabic.
 - **Qibla and room direction.** The Qibla bearing from your city, and a one-time "which way does
   the TV face" setting, so the screen can say *"Qibla is behind you"*.
 - **The adhan.** 16 voices to choose from, plus a separate Fajr adhan. If the TV is muted or at
-  zero, the volume comes up for the adhan and goes back afterwards.
+  zero, the volume comes up for the adhan and goes back afterwards. It comes over the screensaver too. In Settings,
+  each voice plays as you move to it in the list.
 - **Reminders.** A card on Home, or a banner over other apps, 5 to 30 minutes before each prayer. It can
-  also say «اقترب موعد صلاة …», and when a prayer's adhan is off, «حان الآن موعد صلاة …» as its time begins
-  (both lower whatever is playing for a moment instead of pausing it; see `tools/fetch-announce.sh` below).
+  also say «حان الآن موعد صلاة …», as can the start of a prayer whose adhan is off, and «أوشك وقت صلاة … على الانتهاء» before a
+  prayer's time ends. Each lowers whatever is playing for a moment instead of pausing it.
 - **Friday and Ramadan.** Both modes switch themselves on from the date.
 - **Quran Radio.** إذاعة القرآن الكريم from Cairo (98.2 FM) by default, streamed live. Station, on Home's
-  radio card or in Settings → Radio, picks another:
+  radio card or in Settings → Radio, picks another. While the radio plays its list stays open, to try one after another:
   - Quran radios: Nablus, Shabab FM Quran (Nablus), Qatar 1 and 2, Oman, Jordan, and from the Saudi Broadcasting
     Authority (Saudi Radio+) its Holy Quran Radio and Nida Al-Islam Radio.
   - Ten reciters' 24/7 channels from mp3quran.net (Alafasy, Abdul Basit, Al-Minshawi, Al-Husary, Al-Muaiqly,
@@ -184,19 +253,22 @@ and kiswa black, with the same gold and text; the last is burgundy in Arabic.
   TV channels (the built-in receiver) first, then the HDMI ports.
 - **Favourites.** Four to six apps first on Home, all in view, the tiles narrowing to fit. Add, remove and
   reorder them from All apps (hold OK), and show them as icons only in Settings → Display.
+- **Long lists.** The left and right arrows move eight rows at a time, in the surahs for example.
 - **Arabic, English and Indonesian.** RTL and LTR layouts. Language follows the TV or is set in Afnon. Digits
   are Arabic-Indic or Latin. English follows your city: American spelling and dates ("Favorites",
   "December 21, 2026") for a city in the US, British everywhere else.
 - **Night mode.** Calmer, dimmer, warmer colours on every screen, from the moon button beside Home's Settings
   gear or Settings → Display.
 - **Colours.** Settings → Display → Colours: lapis (the default), emerald, deep emerald, turquoise, burgundy,
-  plum or kiswa black on every screen, with the same gold and text. Night mode keeps its own colours.
+  plum or kiswa black on every screen, with the same gold and text. Each is shown on the whole screen before you save it.
+  Night mode keeps its own colours.
 - **Quran on the screensaver.** Settings → Display → Screensaver shows the Quran's verses one after another instead
   of the next prayer, first surah to last or in the order of revelation, carrying on from where it stopped or from a
-  surah you pick, or one verse a day. With the Saheeh International translation in English, and a line with the time
-  and the next prayer (which can be turned off).
-- **Light on the TV.** Plain Java and Views, with no AndroidX, Kotlin or Compose. No blur, no
-  video, no shadows. It runs smoothly on a 1.8 GB TV.
+  surah you pick, or one verse a day, with a line for the time and the next prayer (which can be turned off). This fork's
+  releases show the Arabic only; a build of your own can add the Saheeh International translation
+  (`tools/fetch-translation.sh`).
+- **Light on the TV.** Plain Java and Views, with no AndroidX, Kotlin or Compose. No blur, no shadows, and no
+  video but the live player's. It runs smoothly on a TV with 0.9 GB of RAM.
 
 ## Privacy
 
@@ -208,13 +280,14 @@ reciters). The list is in `Radio.STATIONS`. In this fork's `afnon-live.apk`, Liv
 Madinah also connects to Aloula (`aloula.faulio.com` and the video addresses it gives), only while it plays. The only
 other connection is **Afnon updates**, from this
 fork's releases: once a day, while the screen is on, Afnon asks `api.github.com` for the latest release (its version
-and notes), and pressing OK on Settings → Device → Afnon updates asks `github.com` at once. Only when you then choose
+and notes), and pressing OK on Settings → Device → Afnon updates asks `github.com` at once (`api.github.com` on the Dev
+channel). Only when you then choose
 to update does it download the release's APK from GitHub (`github.com`, which hands the file over from
 `*.githubusercontent.com`). It sends nothing about you or the TV. Afnon makes no other network requests, and its
 [network security config](app/src/main/res/xml/network_security.xml) allows plain HTTP for the Cairo stream only.
 Your city and settings stay on the TV.
 
-The [web preview](https://egyjs.github.io/afnon-android-tv-launcher/) is a separate static site, not the app. It loads
+The [web preview](https://alequab.github.io/afnon-android-tv-launcher/) is a separate static site, not the app. It loads
 nothing from other sites except the station's stream when you press Play, and keeps your settings in your browser.
 
 | Permission | Why |
@@ -232,37 +305,40 @@ nothing from other sites except the station's stream when you press Play, and ke
 
 ### Easiest: from your phone
 
-No computer needed. Install [`afnon-installer.apk`](https://github.com/egyjs/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)
+No computer needed. Install [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)
 on an Android phone (8 or later) on the same Wi-Fi as the TV, open it and follow the screens:
 
-1. **Prepare.** How to turn on Developer options and USB debugging (or Wireless debugging) on the TV.
+1. **Prepare.** How to turn on Developer options and USB debugging (or Wireless debugging) on the TV, and which Afnon to
+   install: with or without live, stable or dev.
 2. **Connect.** TVs on the Wi-Fi appear by themselves (mDNS for classic debugging, Wireless debugging's random
    port and the pairing port, and a sweep for port 5555); or type the address, with or without a port. Then accept
    "Allow USB debugging?" on the TV, or type the six-digit pairing code it shows.
-3. **Install.** The latest `afnon.apk` from this repo's releases (skipped when the TV already has it), then the
-   steps in [`tools/setup-steps.txt`](tools/setup-steps.txt) at that release's tag, the same file
+3. **Install.** The latest `afnon-live.apk` or `afnon.apk` from this fork's releases (skipped when the TV already has it),
+   then the steps in [`tools/setup-steps.txt`](tools/setup-steps.txt) at that release's tag, the same file
    `tools/install.sh` runs.
 4. **Make it yours.** The city and prayer settings, up to six favourites (with the TV's own app icons) and a
    cleanup: ads, tracking and preloaded apps, turned off (never uninstalled) from
    [`tools/clean-catalog.tsv`](tools/clean-catalog.tsv), with an undo.
 
-The installer keeps no copies of what can change: the APK, the setup steps and the cleanup list come from GitHub,
-and the cities and apps from Afnon on the TV (`SetupProvider`), so a new Afnon release needs no new
-installer. Source in `installer/` (plain Java, an ADB client library and Conscrypt for TLS).
+The installer keeps no copies of what can change. The APK and the setup steps come from this fork, the cleanup list from
+egyjs's repo, which refreshes it every week, and the cities and apps from Afnon on the TV (`SetupProvider`). So a new Afnon
+release needs no new installer. Source in `installer/` (plain Java, an ADB client library and Conscrypt for TLS).
 
 ### Quick: the APK
 
-Download [`afnon.apk`](https://github.com/egyjs/afnon-android-tv-launcher/releases/latest/download/afnon.apk) from the latest release, then:
+Download [`afnon-live.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-live.apk), with the live Makkah and Madinah player, or
+[`afnon.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon.apk), without it, from the latest release. Then, with the name of the one you took:
 
 ```bash
 export TV=192.168.1.50:5555
 adb connect $TV
-adb -s $TV install -r afnon.apk
+adb -s $TV install -r afnon-live.apk
 adb -s $TV shell cmd package set-home-activity tv.afnon.home/.MainActivity
 adb -s $TV shell settings put secure screensaver_components tv.afnon.home/.AfnonDream
 adb -s $TV shell pm grant tv.afnon.home android.permission.RECORD_AUDIO
 adb -s $TV shell pm grant tv.afnon.home android.permission.WRITE_SECURE_SETTINGS
 adb -s $TV shell pm grant tv.afnon.home android.permission.ACCESS_FINE_LOCATION
+adb -s $TV shell appops set tv.afnon.home REQUEST_INSTALL_PACKAGES allow   # so Afnon can install its updates
 ```
 
 Then turn on **Afnon remote buttons** in the TV's Settings → Accessibility. The APK includes the adhan recordings.
@@ -277,7 +353,7 @@ You need a computer with **adb**, **JDK 17**, the Android SDK (platform 34), and
 **Developer options → USB / Network debugging** on.
 
 ```bash
-git clone https://github.com/egyjs/afnon-android-tv-launcher.git
+git clone -b tcl-live https://github.com/alequab/afnon-android-tv-launcher.git   # or -b tcl-features, without live
 cd afnon-android-tv-launcher
 export TV=192.168.1.50:5555          # your TV's address
 adb connect $TV                      # accept the prompt on the TV
@@ -289,11 +365,11 @@ from [abodehq/Athan-MP3](https://github.com/abodehq/Athan-MP3) (and two from
 [meypod/audio_files](https://github.com/meypod/audio_files)). They aren't in this repo because
 those collections have no licence.
 
-The spoken reminder and «حان الآن موعد صلاة …» are 12 short clips made on your machine: `install.sh` runs
+The spoken lines in this fork's releases are Lutfi Khamis's recordings, which aren't in this repo. A build of your own says
+«حان الآن موعد صلاة …» in a computer voice, and has no «أوشك» unless you record it: `install.sh` runs
 `tools/fetch-announce.sh` the first time, which reads `tools/announce-lines.txt` with a Microsoft neural Arabic voice
 through [edge-tts](https://github.com/rany2/edge-tts) (`pip install edge-tts`; `VOICE=` picks another) into
-`app/src/main/assets/announce/`. They aren't in this repo; the release APK includes them. Without them
-those two stay silent and everything else works.
+`app/src/main/assets/announce/`. Without them the spoken lines stay silent and everything else works.
 
 **Close network debugging when you're done.** Port 5555 is plain text, and on some firmware any
 device on your network can get a shell through it. Switch USB debugging and Network debugging off
@@ -320,6 +396,8 @@ adb shell am start -n tv.afnon.home/.MainActivity --es test friday    # or ramad
 adb shell am start -n tv.afnon.home/.MainActivity --es test reminder  # Home's reminder card, spoken
 adb shell am start -n tv.afnon.home/.MainActivity --es test call      # the call screen, 8 s later
 adb shell am start -n tv.afnon.home/.MainActivity --es test banner    # the banner and its voice, 8 s later (open another app)
+adb shell am start -n tv.afnon.home/.MainActivity --es test call-silent    # the call screen without the adhan (late at night)
+adb shell am start -n tv.afnon.home/.MainActivity --es test banner-silent  # the banner without its voice
 adb shell am start -n tv.afnon.home/.MainActivity --es test announce  # «حان الآن موعد صلاة …», 8 s later
 adb shell am start -n tv.afnon.home/.MainActivity --es test radio     # radio on / off
 adb shell am start -n tv.afnon.home/.MainActivity --es test wake --ei seconds 120  # turn the TV on for the coming prayer
@@ -393,66 +471,44 @@ app/src/main/java/tv/afnon/home/
   ScreenOffActivity   Screen off while listening (TCL Audio Only, or a black fallback)
   Announce            The spoken reminder and «حان الآن موعد صلاة …»
   Wake, WakeReceiver  Turning the TV on from standby for the adhan (one alarm, for the next picked prayer)
+  Updates             This fork's releases: the daily check, the two channels, the install on OK
+  Fasts               The voluntary fasts it reminds of, and when
+  DayTimesActivity    The day in detail: forbidden, chosen and necessity times, with their hadiths
+  Clock, HomeOnWake   A TV clock that can't be right; opening Afnon when the TV turns on
+  Live                The live player from Makkah and Madinah (only on the tcl-live branch)
+  Screen              What the screens share: fonts, layout, the lists, the pause before a stray key counts
   PrayerDay, Prefs, Reminders, Adhans, Text, Tokens, Ui …
 installer/            The phone app that installs and sets up Afnon over ADB (Finder, Adb, Tv, Setup, Personalise)
 tools/setup-steps.txt What Afnon needs after install: one list for install.sh and the phone installer
 tools/clean-catalog.tsv  The cleanup list, built weekly from cleanyourtv by tools/gen-clean-catalog.py
 tools/pack-sounds.py  Packs the spoken lines for a release without changing a sample
 tools/                install, restore, disable/enable, fetch-adhans, fetch-announce, screenshot
-docs/screenshots/     the images above, all from the real TV
+docs/screenshots/     the images above, drawn by the app's own code on a PC
 ```
-
----
-
-<div dir="rtl">
-
-## بالعربية
-
-**أفنون** شاشة رئيسية لتلفاز أندرويد، تبدأ من يوم الصلاة. الصلاة القادمة والعدّ التنازلي في قلب
-محراب، ومواقيت اليوم الستة في الأعلى، وتطبيقاتك المفضلة تحتها. ويأتي الأذان إلى التلفاز وحده في وقته.
-
-- **مواقيت بلا إنترنت**: تُحسب على التلفاز نفسه، مع ٢٤٥ مدينة في ٤٥ دولة تُختار بالمنطقة ثم الدولة ثم المدينة، وعدة طرق حساب، والمذهب الشافعي أو الحنفي في
-  العصر، وتعديل التاريخ الهجري. التاريخ الهجري ووضع رمضان يعتمدان دائمًا على تقويم أم القرى، فإن اختلفت رؤية الهلال
-  المحلية (كما في الولايات المتحدة) فاضبط التعديل.
-- **القبلة واتجاه الغرفة**: اتجاه القبلة من مدينتك، وإعداد لمرة واحدة لاتجاه التلفاز، فتقول لك الشاشة
-  «القبلة خلفك».
-- **الأذان**: ١٦ صوتًا وأذان خاص للفجر. إن كان الصوت مكتومًا يرتفع للأذان ثم يعود كما كان.
-- **التنبيهات**: بطاقة على الرئيسية، أو شريط فوق التطبيقات الأخرى، قبل كل صلاة.
-- **الجمعة ورمضان**: تتغير الشاشة وحدها؛ الجمعة مكان الظهر مع تذكير بسورة الكهف، والإفطار والسحور في رمضان.
-- **إذاعة القرآن الكريم**: من القاهرة (٩٨٫٢ إف إم) افتراضيًا، بث مباشر، وأعمدة تتحرك مع صوت التلاوة نفسه. تتوقف
-  للأذان ثم تُستأنف، ويمكن إطفاء الشاشة أثناء الاستماع لتوفير الكهرباء. ومن الإعدادات ← الإذاعة ← المحطة:
-  إذاعات القرآن الكريم من نابلس وشباب إف إم وقطر وعُمان والأردن والسعودية، أو قناة أحد القرّاء العشرة على مدار الساعة.
-- **أزرار الريموت**: أزرار التطبيقات والإعدادات والمدخلات تعمل مع أفنون. والخدمة نفسها تأتي بالأذان، فإن
-  أوقف أحد تطبيقات التنظيف أفنون أعادت الشاشة الرئيسية تشغيلها.
-- **مصادر الإدخال**: زر في الرئيسية بجانب زر الوضع الليلي يفتح قائمة المصادر في التلفاز كما يفعل زر المصدر، لأجهزة التحكم التي ليس فيها هذا الزر. وإن لم تكن للتلفاز قائمة خاصة، يعرض أفنون المصادر بنفسه: قنوات التلفاز (الريسيفر المدمج) أولًا ثم منافذ HDMI.
-- **العربية أولًا**: من اليمين إلى اليسار، مع الإنجليزية، والأرقام عربية أو لاتينية.
-- **بلا حسابات ولا إعلانات ولا تتبّع**. الإذاعة وحدها تستخدم الإنترنت.
-
-للتثبيت حمّل ملف [`afnon.apk`](https://github.com/egyjs/afnon-android-tv-launcher/releases/latest/download/afnon.apk) من صفحة الإصدارات، أو ابنِه من المصدر كما في قسم **Install** أعلاه. وللعودة إلى الشاشة الأصلية شغّل `tools/restore.sh` ثم أعد تشغيل
-التلفاز. وبعد الانتهاء أغلق «تصحيح الأخطاء عبر الشبكة» في خيارات المطوّرين.
-
-</div>
 
 ---
 
 ## Credits
 
+- Afnon is [egyjs's](https://github.com/egyjs/afnon-android-tv-launcher). This fork follows it and adds to it.
 - Prayer times: [adhan-java](https://github.com/batoulapps/adhan-java) (MIT) by Batoul Apps.
 - Adhan recordings: [abodehq/Athan-MP3](https://github.com/abodehq/Athan-MP3). They are not in the
   source; `fetch-adhans.sh` downloads them, and the release APK includes them with this credit. If you
   hold the rights to a recording and want it removed, open an issue.
+- The spoken lines «حان الآن موعد صلاة …» and «أوشك وقت صلاة … على الانتهاء» in this fork's releases: Lutfi Khamis.
 - Radio: إذاعة القرآن الكريم, Cairo; Holy Quran Radio, Nablus; Shabab FM; Qatar's, Oman's and Jordan's Quran radios;
   the Saudi Broadcasting Authority's Holy Quran Radio and Nida Al-Islam Radio; and
   [mp3quran.net](https://mp3quran.net)'s reciter channels, each via its own public stream. Afnon is not
   affiliated with any of them.
-- The screensaver's verses: [Tanzil](https://tanzil.net) Quran text (CC BY 3.0), unchanged, and Saheeh International's
-  English translation, which `tools/fetch-translation.sh` downloads from Tanzil (non-commercial use only, so it isn't in
-  the source) and the release APK includes with this credit.
+- Live from Makkah and Madinah: [Aloula](https://aloula.sba.sa), the Saudi Broadcasting Authority's platform. Afnon is not
+  affiliated with it.
+- The screensaver's verses: [Tanzil](https://tanzil.net) Quran text (CC BY 3.0), unchanged. Saheeh International's English
+  translation isn't in this fork's releases or the source; `tools/fetch-translation.sh` downloads it from Tanzil for your own
+  build (non-commercial use only).
 - Fonts: [Amiri](https://github.com/aliftype/amiri), [Alexandria](https://fonts.google.com/specimen/Alexandria)
   and [Marcellus](https://fonts.google.com/specimen/Marcellus), all under the SIL Open Font Licence.
   See [THIRD_PARTY.md](THIRD_PARTY.md).
-- Started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv). Built with
-  [Claude Code](https://claude.com/claude-code) on the real TV, screenshot by screenshot.
+- Started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv).
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Released under the
 [MIT licence](LICENSE).

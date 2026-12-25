@@ -2,6 +2,12 @@
 
 All notable changes to Afnon. Versions match `versionName` in `app/build.gradle` and the `vX.Y` git tags.
 
+## [Unreleased]
+
+### Documentation
+- The README opens in Arabic, its links download this fork's files, and its pictures are drawn again from 0.10.0.2. The website,
+  the tested TVs, the credits, the design system and the contributor guide follow 0.10.0.2 too.
+
 ## [0.10.0.2] - 2026-12-25
 
 ### Changed
@@ -601,7 +607,8 @@ First public release.
 - Screensaver, on-TV settings and remote button mapping.
 - Arabic (RTL) first, with English.
 
-[Unreleased]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.1...tcl-live
+[Unreleased]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.2...tcl-live
+[0.10.0.2]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.1...v0.10.0.2
 [0.10.0.1]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.9.0.1...v0.10.0.1
 [0.10]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.9...v0.10
 [0.9]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.8.2...v0.9

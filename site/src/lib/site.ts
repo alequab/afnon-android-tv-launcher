@@ -4,6 +4,8 @@ import type { Lang } from './text';
 // This fork (alequab): its releases carry afnon-live.apk (with the live Makkah and Madinah player), afnon.apk
 // (without it) and afnon-installer.apk (the phone installer). egyjs's own site links to his releases.
 export const REPO = 'https://github.com/alequab/afnon-android-tv-launcher';
+/** Where this fork's code and its README are: its default branch still shows egyjs's. */
+export const SOURCE = `${REPO}/tree/tcl-live`;
 export const UPSTREAM = 'https://github.com/egyjs/afnon-android-tv-launcher';
 export const RELEASES = `${REPO}/releases`;
 export const APK = `${REPO}/releases/latest/download/afnon-live.apk`;
@@ -67,9 +69,9 @@ export const PAGES: Page[] = [
     },
     body: {
       ar: ['الاشتقاق نسخة من مشروع في حساب آخر على GitHub، تُبنى عليها زيادات. وهذه الزيادات في هذا الاشتقاق وحده، وجُرّبت على تلفاز TCL. والمعاينة تحتها هي الرئيسية نفسها.',
-        'تفاصيل اليوم، والعدّ إلى رمضان، وحجم الخط المناسب، وقناتا التحديث: في الإصدار \u20660.10.0.1\u2069 وما بعده.'],
+        'تفاصيل اليوم، والعدّ إلى رمضان، وحجم الخط المناسب، وقناتا التحديث: في الإصدار \u20660.10.0.1\u2069 وما بعده. وتجربة المحطات، ومعاينة الألوان، واستمرار البث المباشر: من \u20660.10.0.2\u2069.'],
       en: ['A fork is a copy of a project in another GitHub account, with additions built on it. These additions are in this fork only, tried on a TCL TV. The preview below is Home itself.',
-        'The day in detail, the Ramadan countdown, the suggested text size and the two update channels are in 0.10.0.1 and later.'],
+        'The day in detail, the Ramadan countdown, the suggested text size and the two update channels are in 0.10.0.1 and later. Trying stations, seeing colours first and live that goes on are in 0.10.0.2 and later.'],
     },
     sections: {
       ar: [
@@ -90,6 +92,15 @@ export const PAGES: Page[] = [
           'حجم الخط يناسب حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية قبل الحفظ.',
           'إذا كانت ساعة التلفاز غير مضبوطة بعد انقطاع الكهرباء، توقفت المواقيت والأذان حتى تُضبط، بدل أن تظهر مواقيت خاطئة.',
         ] },
+        { h: 'الأذان والإذاعة والألوان', items: [
+          'شاشة الأذان وبطاقة التذكير لا تستجيبان لزر OK ولا لزر الرجوع في أول ثانيتين ونصف، فلا توقف الأذانَ ضغطة عابرة.',
+          'قائمة محطات الإذاعة تبقى مفتوحة ما دامت الإذاعة تعمل، والقرّاء بجانبها، فتُجرَّب محطة بعد أخرى.',
+          'يظهر كل لون على الشاشة كلها قبل حفظه.',
+        ] },
+        { h: 'البث المباشر من مكة والمدينة', items: [
+          'في الملف \u2066afnon-live.apk\u2069 وحده: على الرئيسية أو بملء الشاشة.',
+          'يستمر صوته في شاشات أفنون الأخرى، ويعود بعد الأذان، ويبدأ بالمسجد الذي شُوهد آخر مرة.',
+        ] },
         { h: 'التحديث', items: [
           'يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث من إصدارات هذا الاشتقاق وحده، ولا يثبّت إصدارات egyjs فوقه.',
           'لا يُثبَّت شيء إلا بعد «تحديث الآن» في الرئيسية، أو من الإعدادات ← الجهاز ← تحديث أفنون.',
@@ -100,7 +111,6 @@ export const PAGES: Page[] = [
           '«أوشك وقت الصلاة على الانتهاء» بصوت لطفي خميس.',
           'المحراب والوقت في شاشة التوقف أكبر بالخُمس.',
           'اسم شبكة الواي فاي دون تشغيل خدمة الموقع.',
-          'البث المباشر من مكة والمدينة، في الملف \u2066afnon-live.apk\u2069 وحده.',
         ], links: [{ label: 'التثبيت', href: 'page:install', primary: true }] },
       ],
       en: [
@@ -121,6 +131,15 @@ export const PAGES: Page[] = [
           'Text size suits the screen size and how far away you sit, with a preview of Home before saving.',
           'If the TV’s clock is wrong after a power cut, prayer times and the adhan pause until it is set, instead of showing wrong times.',
         ] },
+        { h: 'The adhan, the radio and colours', items: [
+          'The call to prayer and the reminder card ignore OK and Back for their first two and a half seconds, so a stray press never stops the adhan.',
+          'The list of radio stations stays open while the radio plays, with the reciters beside it, to try one after another.',
+          'Every colour is shown on the whole screen before it is saved.',
+        ] },
+        { h: 'Live from Makkah and Madinah', items: [
+          'In afnon-live.apk only: on Home or full screen.',
+          'Its sound goes on in Afnon’s other screens, it comes back after the adhan, and it starts with the mosque watched last.',
+        ] },
         { h: 'Updates', items: [
           "Once a day Afnon asks GitHub for a newer release of this fork only, so egyjs's releases never install over it.",
           'Nothing installs until Update now on Home, or Settings → Device → Afnon updates.',
@@ -131,7 +150,6 @@ export const PAGES: Page[] = [
           'The spoken «أوشك» (“nearly over”) before a prayer’s time ends, in Lutfi Khamis’s voice.',
           'The screensaver’s arch and clock a fifth larger.',
           'The Wi-Fi name without turning on Location.',
-          'The live Makkah and Madinah player, in afnon-live.apk only.',
         ], links: [{ label: 'Install', href: 'page:install', primary: true }] },
       ],
     },
@@ -163,7 +181,7 @@ export const PAGES: Page[] = [
           'إذا حذّر Play Protect من تطبيق غير معروف، فذلك لأن المثبّت لا يأتي من المتجر؛ ويمكن عرض تفاصيله ثم التثبيت.',
         ] },
         { h: 'تنزيل الملف بأداة adb', p: ['لمن عنده حاسوب وأداة adb: الملف \u2066afnon-live.apk\u2069 أو \u2066afnon.apk\u2069 من آخر إصدار، ثم خطوات الإعداد في الملف التمهيدي على GitHub.'],
-          links: [{ label: 'مع البث المباشر', href: APK }, { label: 'دون البث المباشر', href: APK_PLAIN }, { label: 'الملف التمهيدي', href: REPO + '#readme' }] },
+          links: [{ label: 'مع البث المباشر', href: APK }, { label: 'دون البث المباشر', href: APK_PLAIN }, { label: 'الملف التمهيدي', href: SOURCE + '#readme' }] },
         { h: 'القناة التجريبية', items: [
           'الثابتة: الإصدارات المكتملة وحدها، ورابط «آخر إصدار» على GitHub لا يرى نسخ الاختبار أبدًا.',
           'التجريبية: نسخ الاختبار أيضًا، مثل \u20660.10.0.3-dev.1\u2069، ويظهر رقمها في زر التحديث: «تحديث \u20660.10.0.3\u2069 تجريبي 1».',
@@ -185,7 +203,7 @@ export const PAGES: Page[] = [
           'If Play Protect warns about an unknown app, that is because the installer is not from the store; open its details and install.',
         ] },
         { h: 'The APK with adb', p: ['With a computer and adb: afnon-live.apk or afnon.apk from the latest release, then the setup steps in the README on GitHub.'],
-          links: [{ label: 'With live', href: APK }, { label: 'Without live', href: APK_PLAIN }, { label: 'README', href: REPO + '#readme' }] },
+          links: [{ label: 'With live', href: APK }, { label: 'Without live', href: APK_PLAIN }, { label: 'README', href: SOURCE + '#readme' }] },
         { h: 'The dev channel', items: [
           'Stable: finished releases only. GitHub’s “latest release” link never sees a test build.',
           'Dev: test builds too, such as 0.10.0.3-dev.1; the update chip shows it as “Update 0.10.0.3 dev 1”.',
@@ -223,8 +241,8 @@ export const PAGES: Page[] = [
       en: 'Minutes before each prayer a card appears on Home, or a banner over whatever app is open, so you never miss a prayer while watching.',
     },
     body: {
-      ar: ['تختار في الإعدادات متى يظهر التذكير: قبل الصلاة بـ 10 دقائق أو 15 دقيقة، أو إيقافه. ويتحوّل إطار المحراب إلى الذهبي الفاتح في آخر ربع ساعة.'],
-      en: ['Settings picks when the reminder comes: 10 or 15 minutes before the prayer, or off. The arch outline turns light gold in the last quarter hour.'],
+      ar: ['تختار في الإعدادات متى يظهر التذكير: من 5 دقائق إلى 30 دقيقة قبل الصلاة، أو إيقافه. ويتحوّل إطار المحراب إلى الذهبي الفاتح في آخر ربع ساعة.'],
+      en: ['Settings picks when the reminder comes: 5 to 30 minutes before the prayer, or off. The arch outline turns light gold in the last quarter hour.'],
     },
   },
   {
@@ -232,8 +250,8 @@ export const PAGES: Page[] = [
     nav: { ar: 'الأذان', en: 'The call' },
     title: { ar: 'الأذان على التلفاز في وقته · أفنون', en: 'The adhan on your TV, on time · Afnon' },
     description: {
-      ar: 'في وقت الصلاة تظهر شاشة الأذان فوق أي شيء يُعرض ويُرفع الأذان وحده، بـ 14 صوتًا وأذان خاص للفجر.',
-      en: 'At prayer time the call comes up over whatever is playing and the adhan plays by itself, with 14 voices and a separate Fajr adhan.',
+      ar: 'في وقت الصلاة تظهر شاشة الأذان فوق أي شيء يُعرض، حتى شاشة التوقف، ويُرفع الأذان وحده، بـ 16 صوتًا وأذان خاص للفجر.',
+      en: 'At prayer time the call comes up over whatever is on the screen, the screensaver too, and the adhan plays by itself, with 16 voices and a separate Fajr adhan.',
     },
     body: {
       ar: ['إذا كان التلفاز صامتًا أو صوته صفرًا يرتفع الصوت للأذان ثم يعود كما كان. وتُغلق الشاشة بزر الرجوع أو وحدها بعد 10 دقائق. (المعاينة على الويب لا تشغّل صوت الأذان.)'],
@@ -271,8 +289,8 @@ export const PAGES: Page[] = [
     nav: { ar: 'كل التطبيقات', en: 'All apps' },
     title: { ar: 'كل التطبيقات · أفنون', en: 'All apps · Afnon' },
     description: {
-      ar: 'كل التطبيقات المثبتة على التلفاز في شبكة واحدة، مع الصلاة القادمة في الأعلى. اضغط OK مطولًا لوضع تطبيق في المفضلة.',
-      en: 'Every app on the TV in one grid, with the next prayer at the top. Hold OK to put an app in favourites.',
+      ar: 'كل التطبيقات المثبتة على التلفاز في شبكة واحدة، مع الصلاة القادمة في الأعلى. الضغط المطوّل على OK يضع تطبيقًا في المفضلة أو يلغي تثبيته.',
+      en: 'Every app on the TV in one grid, with the next prayer at the top. Hold OK to put an app in favourites or uninstall it.',
     },
     body: {
       ar: ['المعاينة تعرض أسماء تطبيقات للتوضيح؛ على التلفاز تظهر تطبيقاتك أنت.'],
@@ -301,8 +319,8 @@ export const PAGES: Page[] = [
       en: 'A dim screensaver: a slowly drifting arch with the clock and the next prayer, plus the radio when it plays.',
     },
     body: {
-      ar: ['تتحرك كل دقيقة لتحمي الشاشة، وتبقى خافتة لتناسب الغرفة ليلًا.'],
-      en: ['It moves every minute to protect the panel and stays dim for a dark room.'],
+      ar: ['تتحرك كل دقيقة لتحمي الشاشة، وتبقى خافتة لتناسب الغرفة ليلًا. ويمكن من الإعدادات أن تعرض آيات القرآن بدل الصلاة القادمة.'],
+      en: ['It moves every minute to protect the panel and stays dim for a dark room. In Settings it can show the Quran’s verses instead of the next prayer.'],
     },
   },
 ];

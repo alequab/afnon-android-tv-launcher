@@ -196,7 +196,7 @@ rule below holds in each. Night mode replaces them all. Mist must keep 4.5:1 on 
 **The Still Room Rule.** Home is always on in a living room: nothing on it changes every second until the last 15
 minutes before a prayer, when the arch turns Dawn Gold and the countdown shows its seconds.
 
-**The One Lamp Rule. Gold marks what matters now: the next prayer, the focused control, the sacred text. If a
+**The One Lamp Rule.** Gold marks what matters now: the next prayer, the focused control, the sacred text. If a
 second thing on the screen glows gold without being one of these, it is wrong.
 
 **The Plaster Is Now Rule.** A plaster fill means "current": the prayer whose time it is, the chosen segment, the
@@ -248,7 +248,7 @@ drawn at 1080p and scales down whole on a 720p panel.
 ### Named Rules
 **The No Empty Box Rule.** Every tile on Home opens something; a slot with nothing to open is not drawn.
 
-**The Courtyard Order Rule. Information that qualifies something sits beside it: the coming fast's chip on the date's
+**The Courtyard Order Rule.** Information that qualifies something sits beside it: the coming fast's chip on the date's
 line, a release's chip under Settings. Nothing floats free of what it is about.
 
 ## Elevation & Depth
@@ -299,9 +299,19 @@ line, its crown kept free for the verse. Outlines are 2px at rest (3px for the n
   never takes focus. Opened again from a chip it has no bar and stays until OK, Back or Home.
 
 ### Reminder card
-- **Style:** a Plaster card (24px corners, 6px lapis border) at the bottom end of Home, Night Lapis words; it takes
-  focus with two buttons (Got it, Today's prayers) until one is pressed or Back. On plaster the focus ring takes the
-  card's ink: a plaster ring would vanish.
+- **Style:** a Plaster card (24px corners, 6px lapis border) at the bottom end of Home, Night Lapis words; after a pause of
+  two and a half seconds with nothing lit it takes focus with two buttons (Got it, Today's prayers) until one is pressed or
+  Back. On plaster the focus ring takes the card's ink: a plaster ring would vanish.
+
+### Lists
+- **Style:** a Lapis Surface card (900px wide, 24px corners, 2px Gold Line outline) over a scrim, its title in Lamp Gold, up to
+  eight 68px rows. The focused row is the gold tile; the current choice has gold words and a check at its end, never a fill.
+- **Behaviour:** opens on the current choice. OK picks and closes, Back closes or goes a step back. With more than eight rows it
+  shows the position, and ◀▶ move it by eight.
+- **Two lists side by side** (the stations and the reciters): both names in the title, the open one gold, the other Mist; ◀▶ go
+  across, and the hints name the other one.
+- **What can be heard** is tried in the list: a voice plays as the remote moves to it, a station on OK while the radio plays, and
+  the list stays open.
 
 ### The Arch (signature)
 The arch is always there: its crown holds Qur'an 4:103 in Amiri, then the next prayer, its countdown and its adhan time.
