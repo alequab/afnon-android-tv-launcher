@@ -1212,6 +1212,7 @@ public class MainActivity extends Screen {
                 lp.setMarginEnd(Ui.ipx(1920 - (Tokens.COURT_X + Tokens.COURT_W) + step * (72 + 20) - 104));
                 iconName.setLayoutParams(lp);
                 iconName.setText(nodeLabel[n]);
+                fit(iconName, 22, 20, Ui.px(280));   // "Nyalakan mode malam" at the largest text
             }
             iconName.setVisibility(named ? View.VISIBLE : View.INVISIBLE);
         }
