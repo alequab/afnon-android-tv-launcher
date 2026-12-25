@@ -349,28 +349,33 @@ Mistakes made once on this launcher, each now a check before any UI change ships
   switch is plaster. When focus stops being the default, check the ink on current.fill (it was dark on dark).
 - **Amiri needs room.** Its tall line squeezes small boxes; compact cells set Eastern digits in Alexandria.
 - **Arabic tails need a box.** A final ي hangs its dots below the font's descent and the text view clips them;
-  `Screen.lineHeight` and `Screen.tails` leave room. Look at «في», «الليلي», «الهجري».
+  `Screen.lineHeight` and `Screen.tails` leave room. Look at «في», «الليلي», «الهجري». Marks above need it too, and a card with
+  padding cuts what reaches into it (`setClipToPadding(false)`): look at «القرّاء», «القرآن» at full size.
 - **Ramadan is its own layout.** SUHOOR is the longest tag, the date the longest date, and the arch gains a line under
   its largest countdown: render it (`shiftTo("ramadan")`) in both languages after any Home change.
 - **One format per thing.** Time left is h:mm everywhere; large Western digits are Marcellus everywhere; an estimate
   carries ≈ and says whose estimate it is.
 - **Two places, one number.** A time left without seconds rounds up everywhere (`Screen.durationUp`), and a fast's
   weekday is left out once the Hijri date beside it has turned to that day (`Screen.fastWeekday`).
-- **Signs beside Arabic.** A °, + or − in an Arabic line changes sides unless its number is isolated (`Text.ltr`); a
-  hint that starts with "OK" needs its direction set (`Screen.setHints` does).
-- **A longer list says so.** More than eight rows show where the focus is («3 / 12»), and a list's hints sit over its
-  scrim.
+- **Signs beside Arabic.** A °, + or − in an Arabic line changes sides unless its number is isolated (`Text.ltr`), and so do
+  the two arrows of ◀▶; a hint that starts with "OK" needs its direction set (`Screen.setHints` does).
+- **A longer list says so.** More than eight rows show where the focus is («3 / 12»), ◀▶ move it by eight
+  (`Screen.pageChooser`), and a list's hints sit over its scrim.
+- **Nine rows to a section at most.** A tenth leaves the largest text no room between a label and its row's edge. Move the row
+  that fits best elsewhere.
 - **A pill in a row brings its ring.** A `FocusTile` holds 10px for its ring on every side: size the row and its gaps
   for it, with 20px or more between buttons.
 - **What opens can be left.** Back closes it, the Home key closes it, and the remote never moves under it: an arrow either
   works inside it or closes it. Closed, the focus is back on what opened it (`WaysOutTest` in the local tests).
 - **An extra OK costs nothing.** Every screen opens with something focused, and a double press lands on it. What it does there must
-  be harmless, or open a list on the current choice; never switch something off. A screen that comes up by itself waits before it
-  takes OK and Back, with nothing lit: they were meant for what was on (`NowActivity.PAUSE_MS`).
+  be harmless, or open a list on the current choice; never switch something off. What comes up by itself (the call to
+  prayer, Home's reminder) waits before it takes OK and Back, with nothing lit: they were meant for what was on (`Screen.PAUSE_MS`).
+- **Nothing sounds by being opened.** A list whose rows are heard plays what the remote moves to, not the row it opens on.
 - **Focus is on top.** A focused tile is raised (`FocusTile`, z 1) so the next one can't cover its ring. A view laid over a
   screen takes the focus from the tiles under it, or stands higher itself (the room direction's picker, z 2).
 - **Show a choice where it counts.** A choice about looks (text size, colours) is seen on the whole screen beside Home in
-  miniature as the remote reaches it, and saved only by OK. Never save, leave and come back just to compare.
+  miniature as the remote reaches it, and saved only by OK. Never save, leave and come back just to compare. A radio station is
+  tried in its list: while the radio plays, OK plays it and the list stays.
 - **Both things true, both shown.** When two lines want one place (Al-Kahf and the days to Ramadan), they share it
   (`Screen.dayNote`), the longer one in a short form if it must.
 - **Icons say one thing.** A circle with one slash read as "not allowed"; draw the object (a compass needle).

@@ -283,6 +283,7 @@ public class MainActivity extends Screen {
     void build() {
         newRoot();
         card = null;   // a reminder card went with the old root
+        tick.removeCallbacks(cardKeys);
         clockCard.clear();   // and the wrong clock's card, which render puts back on this one while it is needed
         clockButton = null;
         radioCard = null;
@@ -1090,6 +1091,7 @@ public class MainActivity extends Screen {
         lp.bottomMargin = Ui.ipx(56);
         root.addView(card, lp);
         setNodesFocusable(false);
+        ready = true;   // opened with OK, so it takes the next one
         cardOk.requestFocus();
         List<String> h = new ArrayList<>();
         // Only Back: OK does what the focused button says, and the card leaves the line little room.
@@ -1214,7 +1216,7 @@ public class MainActivity extends Screen {
 
     /**
      * The card under the pill: the station, its state and live bars; Play/Stop (focused), Station and Screen off.
-     * Station opens Settings' station list over Home (groups, then stations); playing radio moves to the pick. Back
+     * Station opens Settings' station list over Home; playing radio moves to each pick. Back
      * closes the card and the radio carries on. Built like the reminder card, in the lapis of the header.
      */
     private void showRadioCard() {
@@ -1525,7 +1527,18 @@ public class MainActivity extends Screen {
 
     // ---------------------------------------------------------------- reminder card
 
-    /** "Asr in 13 minutes" at the bottom end, over the apps; it takes focus until Got it, Today's prayers or Back. */
+    /** The reminder's pause is over: its buttons can be focused, and Got it is. */
+    private final Runnable cardKeys = () -> {
+        ready = true;
+        cardOk.setFocusable(true);
+        cardDay.setFocusable(true);
+        cardOk.requestFocus();
+    };
+
+    /**
+     * "Asr in 13 minutes" at the bottom end, over the apps; after a short pause ({@link #PAUSE_MS}) it takes focus until Got it,
+     * Today's prayers or Back.
+     */
     private void showReminder() {
         if (card != null) dismissReminder();
         closeRadioCard(false);
@@ -1584,9 +1597,14 @@ public class MainActivity extends Screen {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.ipx(680), -2, Gravity.BOTTOM | Gravity.END);
         lp.setMarginEnd(Ui.ipx(96));
         lp.bottomMargin = Ui.ipx(56);
+        // It came by itself: an OK pressed just now was meant for the tile the remote was on. Its buttons are off before the tiles
+        // are, or the focus would go to the first of them.
+        ready = false;
+        cardOk.setFocusable(false);
+        cardDay.setFocusable(false);
+        tick.postDelayed(cardKeys, PAUSE_MS);
         root.addView(card, lp);
         setNodesFocusable(false);
-        cardOk.requestFocus();
         List<String> h = new ArrayList<>();
         h.add(t.hintOk(t.apOk()));
         h.add(t.hintBackHome().replace(t.home(), t.dismiss()));
@@ -1608,6 +1626,7 @@ public class MainActivity extends Screen {
 
     private void dismissReminder() {
         if (card == null) return;
+        tick.removeCallbacks(cardKeys);
         root.removeView(card);
         card = null;
         setNodesFocusable(true);
@@ -1690,6 +1709,7 @@ public class MainActivity extends Screen {
             return super.dispatchKeyEvent(e);
         }
         if (card != null) {
+            if (stray(e)) return true;
             if (k == KeyEvent.KEYCODE_BACK) {
                 if (e.getAction() == KeyEvent.ACTION_UP) dismissReminder();
                 return true;

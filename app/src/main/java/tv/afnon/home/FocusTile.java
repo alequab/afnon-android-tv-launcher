@@ -84,6 +84,11 @@ class FocusTile extends FrameLayout {
         return this;
     }
 
+    /** What the look shows changed, not the focus. */
+    void restyle() {
+        if (look != null) look.apply(isFocused());
+    }
+
     @Override
     protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previous) {
         super.onFocusChanged(gained, direction, previous);

@@ -11,16 +11,29 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   has colours of its own.
 - Home's arch: on a Friday Al-Kahf and the days to Ramadan show together, and in Ramadan Al-Kahf and the suhoor. One used to
   hide the other.
+- Radio stations are quicker to try. Station opens on the list that has the current one, with the other list beside it (◀▶).
+  While the radio plays, OK plays a station and the list stays open for the next one; OK on the one that plays, or Back, closes
+  it. Each try took three steps and closed the list.
+- ◀▶ move a list longer than eight rows by eight: the surahs, the adhan voices, the methods, the cities.
+- Settings: Open Afnon when the TV turns on is in Device settings. It was the tenth row of Display & language, and at the
+  largest text the labels there touched the edges of their rows.
 
 ### Fixed
 - The call to prayer: as its screen comes up, OK and Back do nothing for two and a half seconds, and no button is lit. They were
   meant for the app that was on, and an OK pressed there just then stopped the adhan as it began. Then Stop is lit, as before.
+- The reminder before a prayer on Home: as it comes up, OK and Back do nothing for two and a half seconds, as on the call to
+  prayer. An OK pressed just then, meant for an app, closed it unread.
+- The adhan voices: the list opens in silence, and a voice plays when the remote moves to it. It used to play the current adhan
+  aloud as it opened, at any hour. The hints say that moving plays them.
 - Today & Qibla: OK on a prayer opens its adhan's two choices, on the one it has now, so an extra OK never turns an adhan off.
   One OK used to, without a word, and the screen opens on the next prayer: a double press on Home's button cost its adhan.
   Sunrise, which has no adhan, no longer shows a bell to switch.
 - A fasting reminder opened from Home's chip closes as soon as the remote moves on, as well as with OK, Back and Home, and
   the card says how to close it. It stayed over Home while the remote moved under it, and the next OK only closed it.
 - A focused row or tile is drawn over its neighbours. The next one covered the lower edge of its ring.
+- Arabic: the titles of lists keep the marks above their letters, which the card cut off («القرّاء» had no shadda, «الأذان» no
+  hamza), and the two arrows in the key hints point outward.
+- Indonesian at the largest text: the Asr time under Settings' sections is whole. Its label took two lines and pushed it out.
 - The Home key closes what was opened over Home: the radio's card and its station list, the inputs and an update's card.
 - After a reminder's or an update's card closes, the remote is back on the tile it was on, not on the arch.
 - The adhan while Afnon's screensaver shows: once the TV's idle time was over, closing the screensaver could put the TV to

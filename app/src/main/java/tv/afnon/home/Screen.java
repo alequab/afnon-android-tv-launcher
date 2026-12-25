@@ -18,6 +18,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TypefaceSpan;
 import android.util.TypedValue;
@@ -31,10 +32,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
@@ -682,12 +685,44 @@ abstract class Screen extends Activity {
         return designPx < 0 ? (int) designPx : Ui.ipx(designPx);
     }
 
+    // ---------------------------------------------------------------- what comes up by itself
+
+    /**
+     * The call to prayer and Home's reminder come up by themselves. For this long OK and Back do nothing there and no button is
+     * lit: they were meant for what was on. An OK pressed just then ended the adhan as it began, or closed the reminder unread.
+     */
+    static final long PAUSE_MS = 2_500;
+    /** The pause is over, and the buttons have the remote. */
+    boolean ready;
+    /** The OK or Back being held was pressed after the pause. */
+    private boolean pressed;
+
+    /** An OK or Back that began before or in the pause; it doesn't count when it is let go after it either. */
+    boolean stray(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k != KeyEvent.KEYCODE_BACK && k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER
+            && k != KeyEvent.KEYCODE_NUMPAD_ENTER) return false;
+        boolean up = e.getAction() == KeyEvent.ACTION_UP;
+        if (!up && e.getRepeatCount() == 0) pressed = ready;
+        boolean counts = pressed;
+        if (up) pressed = false;
+        return !counts;
+    }
+
     // ---------------------------------------------------------------- list chooser
 
     /** The list open over the screen (Settings' lists, the station from Home's radio card), or null. */
     FrameLayout chooser;
     /** What Back in the open chooser goes back to (the city list returns to the countries); null closes it. */
     Runnable chooserBack;
+    /** What ◀▶ in the open chooser do, true toward the end (the stations: the other group); null moves a long list faster. */
+    private Consumer<Boolean> chooserSide;
+    /** OK keeps the open chooser open and moves its check (the stations while the radio plays); on the checked row it closes. */
+    private boolean chooserStays;
+    /** The open chooser's row with the check; -1 for none. */
+    private int chooserChecked;
+    /** As many rows as a chooser shows; ◀▶ move a longer one by as many. */
+    private static final int CHOOSER_ROWS = 8;
 
     /** The screen's key hints, which an open chooser takes over; null for none. */
     LinearLayout hintLine() {
@@ -698,12 +733,15 @@ abstract class Screen extends Activity {
     void onChooser(boolean open) {}
 
     /** A list over the screen (cities, methods, stations): OK picks, Back cancels. Up/Down are the system's own. */
-    void openChooser(String title, String[] items, int selected, IntConsumer pick) {
+    void openChooser(CharSequence title, String[] items, int selected, IntConsumer pick) {
         openChooser(title, items, selected, pick, null);
     }
 
-    /** onFocus, if given, hears each item as focus reaches it (the adhan list plays that voice). */
-    void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus) {
+    /**
+     * onFocus, if given, hears each item the focus moves to (the adhan list plays that voice), but not the one the list opens on:
+     * a list plays nothing by being opened.
+     */
+    void openChooser(CharSequence title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus) {
         openChooser(title, items, selected, pick, onFocus, null);
     }
 
@@ -711,8 +749,12 @@ abstract class Screen extends Activity {
      * checks, if given, makes it a list of switches showing those values (Turn the TV on: the prayers): OK hands
      * the focused item to pick, which flips and saves it, and the list stays open; Back closes it.
      */
-    void openChooser(String title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus,
+    void openChooser(CharSequence title, String[] items, int selected, IntConsumer pick, IntConsumer onFocus,
                      boolean[] checks) {
+        chooserSide = null;
+        chooserStays = false;
+        chooserChecked = selected;
+        boolean[] opened = {false};
         chooser = new FrameLayout(this);
         chooser.setBackgroundColor(Tokens.SCRIM_MENU);
         chooser.setClickable(true);
@@ -725,8 +767,9 @@ abstract class Screen extends Activity {
         bg.setCornerRadius(Ui.px(24));
         bg.setStroke(Ui.ipx(2), Tokens.GOLD_400_60);
         card.setBackground(bg);
-        // The title's marks and tails reach past its row; the list clips its own rows.
+        // The title's marks and tails reach past its row, into the card's padding; the list clips its own rows.
         card.setClipChildren(false);
+        card.setClipToPadding(false);
 
         TextView head = text(displayBold, Tokens.FONT_SIZE_DISPLAY_S, Tokens.GOLD_400);
         head.setText(title);
@@ -735,10 +778,15 @@ abstract class Screen extends Activity {
         top.setClipChildren(false);
         top.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
         lineHeight(head, 1.2f);
+        // Marks above the title (القرّاء) and tails below it reach past its line, and its box cuts them: room for both, taken back around the row.
+        int tail = Math.round(head.getTextSize() * 0.3f);
+        head.setPadding(0, tail, 0, tail);
         // More rows than show: where the focus is among them, or the list looks complete at its eighth row.
-        TextView count = items.length > 8 ? text(ui400, 22, Tokens.MIST_400) : null;
+        TextView count = items.length > CHOOSER_ROWS ? text(ui400, 22, Tokens.MIST_400) : null;
         if (count != null) top.addView(count, new LinearLayout.LayoutParams(-2, -2));
-        card.addView(top, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
+        hlp.topMargin = hlp.bottomMargin = -tail;
+        card.addView(top, hlp);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -757,26 +805,16 @@ abstract class Screen extends Activity {
         FocusTile first = null;
         for (int i = 0; i < items.length; i++) {
             final int index = i;
-            boolean chosen = i == selected;
             FocusTile item = new FocusTile(this, 14);
             item.setFocusScale(1f);   // the list scrolls, so a grown tile would be clipped at its edges
             // Only focus fills a row: the current choice is gold words and a check at the end, so a list never shows
             // two highlighted rows at once.
             item.setRest(0, 0, 0);
-            TextView v = text(chosen ? ui500 : ui400, 26, Tokens.PLASTER_100);
+            TextView v = text(ui400, 26, Tokens.PLASTER_100);
             v.setText(items[i]);
             v.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            v.setPaddingRelative(Ui.ipx(24), 0, Ui.ipx(chosen && checks == null ? 72 : 24), 0);
             item.addView(v, new FrameLayout.LayoutParams(-1, -1));
-            Icon tick = null;
-            if (chosen && checks == null) {
-                tick = new Icon(this, Icon.CHECK, 2.4f);
-                FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(Ui.ipx(28), Ui.ipx(28),
-                    Gravity.CENTER_VERTICAL | Gravity.END);
-                tlp.setMarginEnd(Ui.ipx(28));
-                item.addView(tick, tlp);
-            }
-            Icon check = tick;
+            Icon[] check = {null};   // made for a row once it is the current choice: the surahs' list has 115
             Switch box = null;
             if (checks != null) {
                 box = new Switch(this, checks[i], false);
@@ -787,25 +825,43 @@ abstract class Screen extends Activity {
             }
             Switch sw = box;
             item.setLook(f -> {
+                boolean chosen = index == chooserChecked;
+                if (chosen && check[0] == null) {
+                    check[0] = new Icon(this, Icon.CHECK, 2.4f);
+                    FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(Ui.ipx(28), Ui.ipx(28),
+                        Gravity.CENTER_VERTICAL | Gravity.END);
+                    clp.setMarginEnd(Ui.ipx(28));
+                    item.addView(check[0], clp);
+                }
+                if (check[0] != null) {
+                    check[0].setVisibility(chosen ? View.VISIBLE : View.GONE);
+                    check[0].setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
+                }
+                v.setTypeface(chosen ? ui500 : ui400);
+                v.setPaddingRelative(Ui.ipx(24), 0, Ui.ipx(chosen ? 72 : 24), 0);
                 v.setTextColor(f ? Tokens.FOCUS_TEXT : (chosen ? Tokens.GOLD_400 : Tokens.PLASTER_100));
-                if (check != null) check.setColor(f ? Tokens.FOCUS_TEXT : Tokens.GOLD_400);
                 if (sw != null) sw.set(checks[index], f);
                 if (f && count != null) count.setText(t.d(Text.ltr((index + 1) + " / " + items.length)));
-                if (f && onFocus != null) onFocus.accept(index);
+                if (f && onFocus != null && opened[0]) onFocus.accept(index);
             });
             item.setOnClickListener(x -> {
+                int was = chooserChecked;
                 pick.accept(index);
                 if (sw != null) sw.set(checks[index], item.isFocused());
-                else closeChooser();
+                else if (chooserStays && index != was) {
+                    chooserChecked = index;
+                    if (was >= 0) ((FocusTile) list.getChildAt(was)).restyle();
+                    item.restyle();
+                } else closeChooser();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, itemH);
             if (i > 0) lp.topMargin = gap;
             list.addView(item, lp);
-            if (chosen || first == null) first = item;
+            if (i == selected || first == null) first = item;
         }
         scroll.addView(list);
         // Up to eight whole tiles, rings included, in the same screen px as the tiles (no rounding gap).
-        int shown = Math.max(1, Math.min(items.length, 8));
+        int shown = Math.max(1, Math.min(items.length, CHOOSER_ROWS));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, shown * itemH + (shown - 1) * gap);
         slp.topMargin = Ui.ipx(20);
         slp.setMarginStart(-reach);
@@ -816,11 +872,15 @@ abstract class Screen extends Activity {
         onChooser(true);
         root.addView(chooser, new FrameLayout.LayoutParams(-1, -1));
         FocusTile start = first;
-        if (start != null) root.post(start::requestFocus);
+        if (start != null) root.post(() -> {
+            start.requestFocus();
+            opened[0] = true;
+        });
         LinearLayout hints = hintLine();
         if (hints == null) return;
         List<String> h = new java.util.ArrayList<>();
-        h.add(t.hintMove());
+        h.add(onFocus != null ? t.hintListen() : t.hintMove());
+        if (items.length > CHOOSER_ROWS) h.add(t.hintFaster());
         h.add(checks != null ? t.hintSwitch() : t.hintChoose());
         h.add(checks != null ? t.hintClose() : t.hintBackCancel());
         setHints(hints, h);
@@ -850,7 +910,7 @@ abstract class Screen extends Activity {
         onChooser(false);
     }
 
-    /** Keys while a chooser is open: Back goes back a step (or closes it), ◀▶ do nothing, the rest are the system's. */
+    /** Keys while a chooser is open: Back goes back a step (or closes it), ◀▶ move faster, the rest are the system's. */
     boolean chooserKey(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_BACK) {
@@ -861,21 +921,41 @@ abstract class Screen extends Activity {
             }
             return true;
         }
-        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            boolean toEnd = (k == KeyEvent.KEYCODE_DPAD_RIGHT) != rtl;   // Left in Arabic, as in the rest of Afnon
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                if (chooserSide != null) chooserSide.accept(toEnd);
+                else pageChooser(toEnd);
+            }
+            return true;
+        }
         return super.dispatchKeyEvent(e);
     }
 
     /**
-     * Station (Settings → Radio, and Home's radio card): the broadcast stations or the reciters, then one of them.
-     * Playing radio moves to the pick at once (Radio.switchTo); picked runs after it.
+     * As many rows as a list shows, on or back, no further than its ends. The list moves with the focus, which stays at its height.
+     * It moves the way ▲▼ move it: a scroll of theirs that still runs would otherwise carry it away from the focus.
      */
-    void chooseStation(Runnable picked) {
-        int sel = Radio.station(this).reciter ? 1 : 0;
-        // The station list opens once this chooser has closed (closeChooser runs after the pick).
-        openChooser(t.stationRow(), t.stationGroups(), sel, i -> root.post(() -> openStations(i == 1, picked)));
+    private void pageChooser(boolean on) {
+        View item = chooser.findFocus();
+        if (item == null || !(item.getParent() instanceof LinearLayout)) return;
+        LinearLayout list = (LinearLayout) item.getParent();
+        int rows = list.getChildCount(), to = list.indexOfChild(item) + (on ? CHOOSER_ROWS : -CHOOSER_ROWS);
+        if (rows <= CHOOSER_ROWS) return;
+        View next = list.getChildAt(Math.max(0, Math.min(rows - 1, to)));
+        ((ScrollView) list.getParent()).smoothScrollBy(0, next.getTop() - item.getTop());
+        next.requestFocus();
     }
 
-    /** Station's second step: one group's stations. Back returns to the groups. */
+    /**
+     * Station (Settings → Radio, and Home's radio card): the broadcast stations or the reciters, whichever has the current one,
+     * with the other group beside it (◀▶). Playing radio moves to the pick at once (Radio.switchTo) and the list stays, to try the
+     * next; OK on the one that plays, or Back, closes it. With the radio off a pick closes it. picked runs after each pick.
+     */
+    void chooseStation(Runnable picked) {
+        openStations(Radio.station(this).reciter, picked);
+    }
+
     private void openStations(boolean reciters, Runnable picked) {
         List<Integer> found = new java.util.ArrayList<>();
         for (int i = 0; i < Radio.STATIONS.length; i++) if (Radio.STATIONS[i].reciter == reciters) found.add(i);
@@ -887,10 +967,26 @@ abstract class Screen extends Activity {
             names[k] = t.stationChoice(Radio.STATIONS[found.get(k)]);
             if (found.get(k) == current) sel = k;
         }
-        openChooser(t.stationGroups()[reciters ? 1 : 0], names, sel, k -> {
-            Radio.switchTo(this, found.get(k));
+        // Both groups' names, side by side: the open one gold, the other quiet.
+        String[] groups = t.stationGroups();
+        int first = groups[0].length();
+        SpannableString title = new SpannableString(groups[0] + "\u2003\u2003" + groups[1]);
+        title.setSpan(new RelativeSizeSpan(Tokens.FONT_SIZE_DISPLAY_XS / Tokens.FONT_SIZE_DISPLAY_S), 0, title.length(), 0);
+        title.setSpan(new ForegroundColorSpan(Tokens.MIST_400), reciters ? 0 : first, reciters ? first : title.length(), 0);
+        openChooser(title, names, sel, k -> {
+            // OK on the one it has: done with the list, and a stream that plays isn't connected again.
+            if (found.get(k) != Radio.stationIndex(this)) Radio.switchTo(this, found.get(k));
             picked.run();
         });
-        chooserBack = () -> chooseStation(picked);
+        boolean on = Radio.on();
+        chooserStays = on;
+        chooserSide = toEnd -> {
+            if (toEnd == reciters) return;
+            closeChooser();
+            openStations(toEnd, picked);
+        };
+        LinearLayout hints = hintLine();
+        if (hints != null) setHints(hints, Arrays.asList(t.hintMove(), t.hintSide(groups[reciters ? 0 : 1]),
+            on ? t.hintOk(t.radioPlay()) : t.hintChoose(), on ? t.hintClose() : t.hintBackCancel()));
     }
 }
