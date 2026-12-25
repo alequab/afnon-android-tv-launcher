@@ -58,6 +58,7 @@ export function makeText(lang: Lang, eastern = lang === 'ar') {
     ampm: (am: boolean) => (ar ? (am ? 'ص' : 'م') : am ? 'AM' : 'PM'),
     all: (n: number) => d((ar ? 'كل التطبيقات' : 'All apps') + '\n' + n),
     hintOk: (what: string) => 'OK  ' + what,
+    hintSide: (what: string) => '\u2066◀▶\u2069  ' + what,
     inMinutes,
     in: (duration: string) => d(ar ? 'بعد ' + duration : 'in ' + duration),
     apTitle: (prayer: string, minutes: number, hoursAndMinutes: string) =>

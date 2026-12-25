@@ -169,6 +169,8 @@ public class SettingsActivity extends Screen {
         TextView pl = text(ui400, 20, Tokens.MIST_400);
         pl.setText(t.preview());
         previewValue = text(numbers, Tokens.FONT_SIZE_DISPLAY_XS, Tokens.GOLD_400);
+        // One line: a second one (Indonesian, at the largest text) pushed the time out of the box.
+        fit(pl, 20, 20, Ui.px(424 - 2 * 24));
         preview.addView(pl);
         preview.addView(previewValue);
         lineHeight(previewValue, 1.2f);
@@ -248,7 +250,8 @@ public class SettingsActivity extends Screen {
         if (section == NETWORK) sectionLabel.setText(t.sectionNetwork(null));
         for (int i = 0; i < SECTIONS; i++) styleNav(i);
         rows.addAll(rowsFor(section));
-        // A long section (Reminders has nine rows) steps its rows closer so the last one stays clear of the hint line.
+        // A long section (Reminders, and Display with verses on the screensaver, have nine rows, the most that keep their labels off
+        // their edges) steps its rows closer so the last one stays clear of the hint line.
         rowStep = Math.min(ROW_H + ROW_GAP, (ROWS_END - ROWS_TOP + ROW_GAP) / Math.max(1, rows.size()));
         for (int i = 0; i < rows.size(); i++) addRow(rows.get(i), i);
         if (newsPage != null) root.removeView(newsPage);
@@ -525,12 +528,6 @@ public class SettingsActivity extends Screen {
                     // Every colour changes: rebuild this screen where it is, in the new palette.
                     void set(boolean on) { Prefs.setNight(c, on); relaunch(); }
                 },
-                new Row(TOGGLE) {
-                    String label() { return t.homeOnWakeRow(); }
-                    String help() { return t.homeOnWakeHelp(); }
-                    boolean on() { return Prefs.homeOnWake(c); }
-                    void set(boolean on) { Prefs.setHomeOnWake(c, on); }
-                },
                 new Row(VALUE) {
                     String label() { return t.saverRow(); }
                     String help() {
@@ -582,6 +579,12 @@ public class SettingsActivity extends Screen {
                     String hint() { return t.hintOpen(); }
                     void open() { startSafely(new Intent(Settings.ACTION_SETTINGS)); }
                 },
+                new Row(TOGGLE) {
+                    String label() { return t.homeOnWakeRow(); }
+                    String help() { return t.homeOnWakeHelp(); }
+                    boolean on() { return Prefs.homeOnWake(c); }
+                    void set(boolean on) { Prefs.setHomeOnWake(c, on); }
+                },
                 // Updates from this fork's releases (Updates.REPO), never egyjs's: his would replace this build.
                 new Row(VALUE) {
                     String label() { return t.updateRow(); }
@@ -625,7 +628,7 @@ public class SettingsActivity extends Screen {
         };
     }
 
-    /** The adhan recording for every prayer but Fajr, or for Fajr: a list that plays each voice as focus reaches it. */
+    /** The adhan recording for every prayer but Fajr, or for Fajr: a list that plays each voice as focus moves to it. */
     private Row voiceRow(boolean fajr) {
         return new Row(VALUE) {
             String label() { return fajr ? t.fajrVoiceRow() : t.voiceRow(); }
@@ -722,9 +725,7 @@ public class SettingsActivity extends Screen {
         line.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        // Ten rows (Display with verses on the screensaver) leave each less height: a smaller label keeps off its help.
-        float labelSize = rowStep - ROW_GAP < 78 ? 24 : 26;
-        r.label = text(ui500, labelSize, Tokens.PLASTER_100);
+        r.label = text(ui500, 26, Tokens.PLASTER_100);
         r.help = text(ui400, 20, Tokens.PLASTER_100);
         r.help.setSingleLine(true);
         r.help.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -734,7 +735,7 @@ public class SettingsActivity extends Screen {
         lineHeight(r.help, 1.35f);
         // Whatever height the row has to spare goes partly between the two lines: the label's dots and the help's marks
         // (الليلي over أهدأ وأخفت) otherwise touch.
-        float spare = rowStep - ROW_GAP - Ui.textScale * (labelSize * 1.25f + 20 * 1.35f);
+        float spare = rowStep - ROW_GAP - Ui.textScale * (26 * 1.25f + 20 * 1.35f);
         ((LinearLayout.LayoutParams) r.help.getLayoutParams()).topMargin += Ui.ipx(Math.max(0, Math.min(6, spare / 2)));
         line.setClipChildren(false);   // the help's Arabic tails reach just under the words' box
         line.addView(words, new LinearLayout.LayoutParams(0, -2, 1));

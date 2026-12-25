@@ -343,6 +343,8 @@ final class TextId extends Text {
         }
     }
     @Override String hintMove() { return "▲▼  Pindah"; }
+    @Override String hintListen() { return "▲▼  Dengarkan"; }
+    @Override String hintFaster() { return "◀▶  Pindah lebih cepat"; }
     @Override String hintChange() { return "◀▶  Ubah nilai"; }
     @Override String hintChoose() { return "OK  Pilih"; }
     @Override String hintBackMenu() { return "Kembali  Menu"; }

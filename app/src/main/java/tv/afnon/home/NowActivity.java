@@ -29,11 +29,6 @@ public class NowActivity extends Screen {
 
     /** A muted TV (or one at 0) still calls the adhan, at this volume on the TV's own 0–100 scale. */
     private static final int MUTED_VOLUME = 13;
-    /**
-     * As the call comes up, OK and Back do nothing for this long, and no button is lit: they were meant for the app that was on.
-     * Stop was lit at once, and such an OK ended the adhan as it began.
-     */
-    private static final long PAUSE_MS = 2_500;
 
     private int prayer;
     private Date time;
@@ -49,10 +44,6 @@ public class NowActivity extends Screen {
     private boolean woke, closed;
 
     private final Runnable autoClose = this::close;
-    /** The pause is over, and the buttons have the remote. */
-    private boolean ready;
-    /** The OK or Back being held was pressed after the pause. */
-    private boolean pressed;
     private final Runnable takeKeys = () -> {
         ready = true;
         giveKeys();
@@ -252,15 +243,8 @@ public class NowActivity extends Screen {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (stray(e)) return true;
         int k = e.getKeyCode();
-        if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
-            // One that began before or in the pause doesn't count when it is let go after it either.
-            boolean up = e.getAction() == KeyEvent.ACTION_UP;
-            if (!up && e.getRepeatCount() == 0) pressed = ready;
-            boolean counts = pressed;
-            if (up) pressed = false;
-            if (!counts) return true;
-        }
         if (k == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP) close();
             return true;

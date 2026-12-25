@@ -768,7 +768,13 @@ class Text {
         }
     }
     String hintMove() { return ar ? "▲▼  تنقل" : "▲▼  Move"; }
-    String hintChange() { return ar ? "◀▶  تغيير القيمة" : "◀▶  Change value"; }
+    /** The adhan voices: moving plays them. */
+    String hintListen() { return ar ? "▲▼  استماع" : "▲▼  Listen"; }
+    /** A list longer than it shows: as many rows at a time. */
+    String hintFaster() { return ar ? "\u2066◀▶\u2069  تنقل أسرع" : "◀▶  Move faster"; }
+    /** What lies beside the open list (the stations' other group). */
+    String hintSide(String what) { return "\u2066◀▶\u2069  " + what; }
+    String hintChange() { return ar ? "\u2066◀▶\u2069  تغيير القيمة" : "◀▶  Change value"; }
     String hintChoose() { return ar ? "OK  اختيار" : "OK  Choose"; }
     String hintBackMenu() { return ar ? "رجوع  القائمة" : "Back  Menu"; }
     String hintEdit() { return ar ? "OK  تعديل" : "OK  Edit"; }
@@ -821,7 +827,7 @@ class Text {
         return ar ? "قف مواجهًا للتلفاز، وافتح تطبيق البوصلة في هاتفك وأمسكه مستويًا أمامك، ثم اضبط الرقم هنا على ما تقرؤه. يكفي ذلك مرة واحدة ما دام التلفاز في مكانه."
                   : "Stand facing the TV, open the compass app on your phone and hold it flat in front of you, then set the number here to what it reads. Once is enough while the TV stays where it is.";
     }
-    String roomKeys() { return ar ? d("◀ ▶  \u20665°\u2069     ▲ ▼  \u206645°\u2069     OK  حفظ     رجوع  إلغاء") : "◀ ▶  5°     ▲ ▼  45°     OK  Save     Back  Cancel"; }
+    String roomKeys() { return ar ? d("\u2066◀ ▶\u2069  \u20665°\u2069     ▲ ▼  \u206645°\u2069     OK  حفظ     رجوع  إلغاء") : "◀ ▶  5°     ▲ ▼  45°     OK  Save     Back  Cancel"; }
     String hintQibla() { return ar ? "◀  القبلة" : "▶  Qibla"; }
     String hintTimes() { return ar ? "▶  المواقيت" : "◀  Times"; }
 
@@ -948,8 +954,8 @@ class Text {
             {"look1", "صلاة بصلاة", "One prayer at a time"},
             {"look2", "شريط اليوم", "Day band"},
             {"hintLook", "OK  الشكل التالي: %s", "OK  Next look: %s"},
-            {"hintMoveLR", "◀ ▶  التنقّل", "◀ ▶  Move"},
-            {"hintPrayer", "◀ ▶  الصلاة السابقة والتالية", "◀ ▶  Previous and next prayer"},
+            {"hintMoveLR", "\u2066◀ ▶\u2069  التنقّل", "◀ ▶  Move"},
+            {"hintPrayer", "\u2066◀ ▶\u2069  الصلاة السابقة والتالية", "◀ ▶  Previous and next prayer"},
             {"hintBack", "رجوع  مواقيت اليوم", "Back  Today's prayers"},
             {"hintNow", "رجوع  الآن", "Back  Now"},
             {"hintDetails", "تفاصيل اليوم: أوقات النهي والاختيار", "Day in detail: forbidden and chosen times"},
