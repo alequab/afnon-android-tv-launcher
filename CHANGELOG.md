@@ -13,6 +13,8 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   hide the other.
 
 ### Fixed
+- The call to prayer: as its screen comes up, OK and Back do nothing for two and a half seconds, and no button is lit. They were
+  meant for the app that was on, and an OK pressed there just then stopped the adhan as it began. Then Stop is lit, as before.
 - Today & Qibla: OK on a prayer opens its adhan's two choices, on the one it has now, so an extra OK never turns an adhan off.
   One OK used to, without a word, and the screen opens on the next prayer: a double press on Home's button cost its adhan.
   Sunrise, which has no adhan, no longer shows a bell to switch.

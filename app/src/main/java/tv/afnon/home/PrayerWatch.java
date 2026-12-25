@@ -533,6 +533,10 @@ final class PrayerWatch {
                     day.suhoorEnd, true, "test"), opts.contains("pinned"), opts.contains("compact"));
             } else if ("call".equals(kind)) {
                 openCall(day.nextIndex, day.nextTime, false);
+            } else if ("call-silent".equals(kind)) {
+                // The screen and its keys only, without the adhan (late at night).
+                service.startActivity(new Intent(service, NowActivity.class).putExtra("prayer", day.nextIndex)
+                    .putExtra("time", day.nextTime.getTime()).putExtra("silent", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else if ("standby".equals(kind)) {
                 Wake.backToStandby();
             } else if ("announce".equals(kind)) {
