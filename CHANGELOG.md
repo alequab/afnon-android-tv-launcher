@@ -4,6 +4,8 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+## [0.12.0.1] - 2026-12-27
+
 Built on egyjs's 0.12: everything under 0.12, 0.11.2, 0.11.1 and 0.11 below is in it. Much of that began in this fork. New to a TV
 that has 0.10.0.2:
 
@@ -25,8 +27,8 @@ that has 0.10.0.2:
 - Favourites as icons only: larger icons with rounded corners. With six, an icon that fills its square needs no tile.
 
 ### Documentation
-- The README opens in Arabic, its links download this fork's files, and its pictures are drawn again from 0.10.0.2. The website,
-  the tested TVs, the credits, the design system and the contributor guide follow 0.10.0.2 too.
+- The README opens in Arabic, its links download this fork's files, and its pictures are drawn by the app's own
+  code. The website, the tested TVs, the credits, the design system and the contributor guide follow this version too.
 
 ## [0.12] - 2026-12-25
 
@@ -735,7 +737,8 @@ First public release.
 - Screensaver, on-TV settings and remote button mapping.
 - Arabic (RTL) first, with English.
 
-[Unreleased]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.2...tcl-live
+[Unreleased]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.12.0.1...tcl-live
+[0.12.0.1]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.2...v0.12.0.1
 [0.12]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.11.2...v0.12
 [0.11.2]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.11...v0.11.1
