@@ -18,6 +18,8 @@ Machine- and TV-specific details (TV address, adb path) live in `CLAUDE.local.md
 - Speed: nothing that hasn't changed is set again on the once-a-second tick (`Screen.show`, `renderCountdown`), and Home asks
   other apps' names only when it must. Android opens each app's file for them.
 - PRs to egyjs start from `upstream/main`, never from these branches.
+- A merge from egyjs can bring his download links in without a clash: his QR code (`site/public/installer-qr.png`), his release
+  links, his Downloader code. Afterwards check that each leads to this fork.
 - Only here: `Fasts` (fasting reminders), `DayTimesActivity` (the day in detail), `Clock` (a TV clock that can't be
   right), `HomeOnWake`, `WifiName`, the text size (`Ui.textPx`), the dev channel in `Updates`, `Live` (`tcl-live`).
 - `DESIGN.md` is the design system; its "TV checks" apply to every UI change. Time left without seconds goes through
@@ -163,5 +165,5 @@ layout changes in the app, update its component. `npm run dev` / `npm run build`
 This fork's releases are the `release` build: not debuggable (Android never compiles a debuggable app; Home took 3 times
 as long to open), shrunk by R8 with names kept, and signed with `~/.android/debug.keystore` on the maintainer's machine:
 releases must keep that key or installed TVs can't upgrade. `run-as` works only on the debug build; `SetupProvider`'s
-`prefs` reads the settings on both. After recording a spoken line, run `tools/pack-sounds.py`. Steps in `gh.md`; record changes in `CHANGELOG.md`
+`prefs` reads the settings on both. After recording a spoken line, run `tools/pack-sounds.py`. Record changes in `CHANGELOG.md`
 under Unreleased as you go.
