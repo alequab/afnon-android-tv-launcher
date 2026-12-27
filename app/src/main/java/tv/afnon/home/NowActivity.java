@@ -93,7 +93,7 @@ public class NowActivity extends Screen {
         playButton = pill(Tokens.GOLD_400, 2);
         playLabel = (TextView) playButton.getChildAt(0);
         playButton.setOnClickListener(v -> {
-            if (player != null) stopAdhan();
+            if (player != null) adhanOver();
             else startAdhan();
             // "When the adhan ends": stopped by hand it ends now, so the silent close takes over; played again,
             // its end closes the screen.
@@ -198,7 +198,7 @@ public class NowActivity extends Screen {
         }
         player = Adhans.play(this, Prefs.voice(this, prayer == PrayerDay.FAJR));
         if (player != null) player.setOnCompletionListener(mp -> {
-            stopAdhan();
+            adhanOver();
             if (Prefs.callCloseMinutes(this) == 0) close();
         });
         updatePlayLabel();
@@ -212,6 +212,15 @@ public class NowActivity extends Screen {
         focus = null;
         if (am != null) restoreAfterAdhan(am);
         updatePlayLabel();
+    }
+
+    /**
+     * Stopped with OK, or at its end: from now on the button plays it again, so the remote moves to Dismiss. It used to stay, and
+     * a double press on Stop started the adhan again.
+     */
+    private void adhanOver() {
+        stopAdhan();
+        if (playButton.isFocused()) dismissButton.requestFocus();
     }
 
     /** Muted or at 0: unmute and set {@link #MUTED_VOLUME}, remembering how it was. Otherwise leave the volume alone. */
