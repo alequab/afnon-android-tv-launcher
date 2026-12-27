@@ -2,6 +2,7 @@ package tv.afnon.installer;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -56,6 +57,9 @@ final class Ui {
         t.setTypeface(face);
         t.setLineSpacing(0, 1.3f);
         t.setIncludeFontPadding(false);
+        // A text draws only inside its box, and Arabic reaches below the font's own line: the dots of a final «ي» were
+        // cut. An invisible shadow widens what it may draw, and nothing moves.
+        t.setShadowLayer(t.getTextSize() * 0.4f, 0, 0, Color.TRANSPARENT);
         return t;
     }
 
@@ -104,6 +108,7 @@ final class Ui {
     static LinearLayout column(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
+        letTextOut(l);
         return l;
     }
 
@@ -111,7 +116,14 @@ final class Ui {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
+        letTextOut(l);
         return l;
+    }
+
+    /** Arabic's tails and dots may leave their text's box ({@link #text}), and the box's padding. */
+    private static void letTextOut(LinearLayout l) {
+        l.setClipChildren(false);
+        l.setClipToPadding(false);
     }
 
     /** Pressable: a ripple over the given background. */

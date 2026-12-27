@@ -13,6 +13,7 @@ that has 0.10.0.2:
   back, and the next OK saved it.
 - Arranging the favourites keeps the saved apps that aren't installed just now.
 - TCL remote buttons: Afnon changes only its own. It used to clear the ones that the TV or other apps had set.
+- The phone installer in Arabic: the dots of a final «ي» and the tails under a line are no longer cut («في» read «فى»).
 
 ### Added
 - Home counts the days to Ramadan in Indonesian too, and the phone installer speaks Indonesian.
