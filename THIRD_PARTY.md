@@ -18,7 +18,6 @@ The MIT licence in `LICENSE` covers Afnon's own code. These parts belong to othe
 | Quran radio stations: إذاعة القرآن الكريم in Cairo, Nablus, Qatar (two channels), Oman and Jordan, and Shabab FM Quran (Nablus) | Played from each station's public stream, never stored | Belongs to each station. Afnon is not affiliated with any of them. |
 | The Saudi Broadcasting Authority's radios as [Saudi Radio+](https://radioplus.sba.sa) streams them: إذاعة القرآن الكريم and إذاعة نداء الإسلام | Played from the public stream, never stored | Belongs to the Saudi Broadcasting Authority. Afnon is not affiliated with it. |
 | Reciter channels from [mp3quran.net](https://mp3quran.net) (`backup.qurango.net`) | Played from the public stream, never stored | Belongs to mp3quran.net and the reciters. Afnon is not affiliated with it. |
-
 | Live video from Makkah and Madinah, from [Aloula](https://aloula.sba.sa), the Saudi Broadcasting Authority's platform | `afnon-live.apk` only (the `tcl-live` branch). Played from the public stream, never stored | Belongs to the Saudi Broadcasting Authority. Afnon is not affiliated with it. |
 
 The radio's addresses are in `Radio.STATIONS`. A station or reciter is removed on request from its rights holder.

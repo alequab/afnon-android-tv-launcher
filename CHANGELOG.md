@@ -4,6 +4,10 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+### Documentation
+- The README's Arabic list has every feature of the English one, and its permissions table the two for Wi-Fi. The documents say where
+  to open an issue. The website tells of the days to Ramadan and of a second OK on Stop.
+
 ## [0.12.0.1] - 2026-12-27
 
 Built on egyjs's 0.12: everything under 0.12, 0.11.2, 0.11.1 and 0.11 below is in it. Much of that began in this fork. New to a TV

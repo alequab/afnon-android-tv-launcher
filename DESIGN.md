@@ -287,6 +287,9 @@ line, its crown kept free for the verse. Outlines are 2px at rest (3px for the n
 - **Focus:** Lamp Gold fill with a plaster ring, scaled 1.06; held OK arranges favourites.
 - **Name:** under the icon, at the tile's start in either script («YouTube» sits right in Arabic, «شاهد» left in
   English). A long one shrinks to the 20px floor (`Screen.fit`) before it is cut.
+- **Icons only** (Settings → Display): the app's icon alone, 112px with 14px corners, in the middle of its tile. Six tiles are
+  squares, and an icon that fills its square is the tile itself, with the tile's 18px corners. The focused app's name is in the
+  hint line.
 
 ### Prayer cells
 - **Style:** 14px corners, Lapis Surface; past ones at 60%; the next prayer outlined 3px in Lamp Gold; the current one

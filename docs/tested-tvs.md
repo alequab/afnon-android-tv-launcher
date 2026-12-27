@@ -1,13 +1,13 @@
 # Tested TVs
 
 Which TVs Afnon has run on, and what is known to work on each. Only what was checked is listed; a dash
-means the source doesn't say. Ran it on another TV? Tell us in an issue (see
+means the source doesn't say. Ran it on another TV? Tell us in [an issue](https://github.com/egyjs/afnon-android-tv-launcher/issues) (see
 [CONTRIBUTING.md](../CONTRIBUTING.md#2-add-your-tv)), even if everything worked.
 
 | Brand | Model | Android | Chip / firmware | Status | Source |
 |---|---|---|---|---|---|
 | TCL | 55P7K | Google TV, Android 12 | TCL Google TV firmware | Main target: everything is built and checked here | [README](../README.md#tcl-notes) |
-| TCL | C06_2K_GB | Android TV 11 | MediaTek mt5867, TCL firmware (`com.tcl.settings`), 32", 1280×720, 0.9 GB RAM | This fork's main TV, checked with a test build of 0.12.0.1; the remote's app buttons not yet | [Below](#tcl) |
+| TCL | C06_2K_GB | Android TV 11 | MediaTek mt5867, TCL firmware (`com.tcl.settings`), 32", 1280×720, 0.9 GB RAM | This fork's main TV, on 0.12.0.1; the remote's app buttons not checked yet | [Below](#tcl) |
 | Super General | - | Android 9 | CVTE board | Tested on one set | [README](../README.md#other-brands-cvte) |
 | Xiaomi | Mi TV MiTV-MOOQ0 | Android TV 10 | MediaTek, 1.8 GB RAM | Tested, some parts not yet checked | [README](../README.md#other-brands-xiaomi), [#37](https://github.com/egyjs/afnon-android-tv-launcher/pull/37), [#39](https://github.com/egyjs/afnon-android-tv-launcher/pull/39) |
 | NVIDIA | SHIELD Android TV (`darcy`) | Android TV 11 | Tegra, 3 GB RAM | Tested, some parts not yet checked | [#46](https://github.com/egyjs/afnon-android-tv-launcher/pull/46), [#48](https://github.com/egyjs/afnon-android-tv-launcher/pull/48), [#52](https://github.com/egyjs/afnon-android-tv-launcher/pull/52) |
@@ -39,7 +39,8 @@ the radio and the remote are checked here, over ADB and with the real remote.
 `com.android.tv.settings`.
 
 It is the TV this fork (alequab) is built on: 32", MediaTek mt5867, 0.9 GB RAM, drawn at 1080p and shown at 1280×720.
-Checked there with a test build of 0.12.0.1, or with 0.10.0.1 and 0.10.0.2 where nothing has changed since:
+It has 0.12.0.1 since 27 December 2026. Checked there with that version's test build, or with 0.10.0.1 and 0.10.0.2 where
+nothing has changed since:
 
 - Home, Settings, All apps, the call, the screensaver, a spoken line, the radio with its level bars, the live player, and an
   update from Home's button. Android 11 asks once before it installs an update.
@@ -52,7 +53,8 @@ Checked there with a test build of 0.12.0.1, or with 0.10.0.1 and 0.10.0.2 where
 - It lacks TCL's remapping feature (`com.tcl.software.tinput_shortcut_config`), so the service filters keys there, unlike on the 55P7K.
 - It keeps no time through a power cut: the clock starts at 1 January until the internet sets it. Afnon says so.
 - Standby suspends the whole TV, so Afnon can't turn it on for the adhan.
-- Not checked yet: the remote's app buttons (YouTube, Settings, Inputs), holding Volume, favourites as icons only, and the day in detail.
+- Not checked yet: the remote's app buttons (YouTube, Settings, Inputs), holding Volume, a double press on the call's Stop,
+  favourites as icons only, and the day in detail.
 
 ## Super General (CVTE)
 
