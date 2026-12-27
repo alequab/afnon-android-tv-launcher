@@ -7,7 +7,8 @@ the bar is calm, correct and reliable. A wrong Fajr time matters more than a mis
 هادئة ودقيقة ويُعتمد عليها؛ خطأ في وقت الفجر أهم من أي ميزة ناقصة. يمكنك فتح المشكلات وطلبات السحب
 بالعربية أو الإنجليزية.</p>
 
-Issues and pull requests are welcome in Arabic or English.
+Issues and pull requests are welcome in Arabic or English. This fork (alequab) has no issues page of its own: open them in
+[egyjs's repo](https://github.com/egyjs/afnon-android-tv-launcher/issues).
 
 ## 1. Add your city
 
@@ -24,8 +25,9 @@ calculation method used locally.
 ## 2. Add your TV
 
 Afnon is built and tested on a TCL 55P7K (Google TV, Android 12), and has also run on a Super General (CVTE,
-Android 9) and a Xiaomi MiTV-MOOQ0 (Android TV 10); the README has notes for each. This fork is built on a TCL C06
-(Android 11, 1280×720, 0.9 GB of RAM). If you run it on another TV, tell us how it went, even if everything worked:
+Android 9), a Xiaomi MiTV-MOOQ0 (Android TV 10) and an NVIDIA SHIELD (Android TV 11). This fork is built on a TCL C06
+(Android 11, 1280×720, 0.9 GB of RAM). [Tested TVs](docs/tested-tvs.md) has notes for each. If you run it on another TV,
+tell us how it went, even if everything worked:
 
 - Model, Android version and RAM.
 - Whether Home, the remote buttons service, the screensaver and the call screen survive a reboot.

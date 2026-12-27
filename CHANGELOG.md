@@ -12,9 +12,13 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ### Fixed
 - The phone installer: what scrolls stays between the stages and the buttons. In 0.12.0.1 a long page, the first one too, showed
-  under the buttons.
+  under the buttons. The installer in that release was replaced with this one (1.2.0) the same evening.
 - The phone installer in Arabic: «مواقيت الصلاة في القاهرة» (it read «لـالقاهرة»), and the ticks on the last page stand clear of their
   words. In Indonesian the stage bars are level.
+
+### Documentation
+- The README's Arabic list has every feature of the English one, and its permissions table the two for Wi-Fi. The documents say where
+  to open an issue. The website tells of the days to Ramadan and of a second OK on Stop.
 
 ## [0.12.0.1] - 2026-12-27
 

@@ -172,7 +172,7 @@ export const PAGES: Page[] = [
           'تلفاز LG بعد الروت بنظام \u2066webOS 5\u2069 أو أحدث: أفنون LG، وهو الشاشة الرئيسية للتلفاز.',
           'يسأل مثبّت الهاتف أولًا عن نوع التلفاز، ثم يعرض الخطوات الخاصة به.',
         ], links: [{ label: 'هذا الاشتقاق', href: SOURCE }, { label: 'أفنون الأصلي من egyjs', href: UPSTREAM }, { label: 'أفنون LG لايت', href: LG_LITE }, { label: 'أفنون LG', href: LG }] },
-        { h: 'التثبيت من الهاتف', p: ['أسهل طريقة، بلا حاسوب: يُثبَّت مثبّت الهاتف على هاتف أندرويد (\u20668\u2069 أو أحدث) على شبكة الواي فاي نفسها التي عليها التلفاز، ثم تُتّبع شاشاته:'], ordered: true, items: [
+        { h: 'التثبيت من الهاتف', p: ['أسهل طريقة، بلا حاسوب. مثبّت الهاتف بالعربية والإنجليزية والإندونيسية، ويُثبَّت على هاتف أندرويد (\u20668\u2069 أو أحدث) على شبكة الواي فاي نفسها التي عليها التلفاز، ثم تُتّبع شاشاته:'], ordered: true, items: [
           'التحضير: تشغيل خيارات المطوّر في التلفاز (الإعدادات ← تفضيلات الجهاز ← حول، ثم الضغط على «الإصدار» سبع مرات)، ثم تشغيل تصحيح USB أو التصحيح اللاسلكي من خيارات المطوّر.',
           'اختيار النسخة: هذا الاشتقاق، مع البث المباشر أو بدونه، والقناة الثابتة أو التجريبية؛ أو أفنون الأصلي من egyjs.',
           'الاتصال: يظهر التلفاز وحده، ثم الموافقة على «السماح بتصحيح USB» فيه.',
@@ -200,7 +200,7 @@ export const PAGES: Page[] = [
           "A rooted LG TV with webOS 5 or newer: Afnon LG, the TV's home screen.",
           'The phone installer asks first which TV you have, then shows its steps.',
         ], links: [{ label: 'This fork', href: SOURCE }, { label: "egyjs's original", href: UPSTREAM }, { label: 'Afnon LG Lite', href: LG_LITE }, { label: 'Afnon LG', href: LG }] },
-        { h: 'From your phone', p: ['The easiest way, no computer: install the phone installer on an Android phone (8 or later) on the same Wi-Fi as the TV, then follow its screens:'], ordered: true, items: [
+        { h: 'From your phone', p: ['The easiest way, no computer. The phone installer is in Arabic, English and Indonesian. Install it on an Android phone (8 or later) on the same Wi-Fi as the TV, then follow its screens:'], ordered: true, items: [
           'Prepare: turn on Developer options on the TV (Settings → Device Preferences → About, then press Build seven times), then USB debugging or Wireless debugging in Developer options.',
           "Which Afnon: this fork's, with or without the live player, the Stable or Dev channel; or egyjs's original.",
           'Connect: the TV shows up by itself; accept “Allow USB debugging?” on it.',
@@ -264,8 +264,8 @@ export const PAGES: Page[] = [
       en: 'At prayer time the call comes up over whatever is on the screen, the screensaver too, and the adhan plays by itself, with 16 voices and a separate Fajr adhan.',
     },
     body: {
-      ar: ['إذا كان التلفاز صامتًا أو صوته صفرًا يرتفع الصوت للأذان ثم يعود كما كان. وتُغلق الشاشة بزر الرجوع أو وحدها بعد 10 دقائق. (المعاينة على الويب لا تشغّل صوت الأذان.)'],
-      en: ['If the TV is muted or at zero, the volume comes up for the adhan and goes back afterwards. Back dismisses it, or it closes by itself after 10 minutes. (The web preview does not play the adhan audio.)'],
+      ar: ['إذا كان التلفاز صامتًا أو صوته صفرًا يرتفع الصوت للأذان ثم يعود كما كان. وزر OK يوقف الأذان، والضغطة الثانية عليه تغلق الشاشة. وتُغلق أيضًا بزر الرجوع، أو وحدها بعد 10 دقائق. (المعاينة على الويب لا تشغّل صوت الأذان.)'],
+      en: ['If the TV is muted or at zero, the volume comes up for the adhan and goes back afterwards. OK stops the adhan, and a second OK closes the screen. Back closes it too, or it closes by itself after 10 minutes. (The web preview does not play the adhan audio.)'],
     },
   },
   {
@@ -290,8 +290,8 @@ export const PAGES: Page[] = [
       en: 'In Ramadan the arch counts down to iftar and shows when suhoor ends.',
     },
     body: {
-      ar: ['يبدأ وضع رمضان وحده من التاريخ الهجري (أم القرى)، ويمكن تعديل التاريخ يومًا أو يومين في الإعدادات حسب رؤية الهلال في بلدك.'],
-      en: ['Ramadan mode starts by itself from the Hijri date (Umm al-Qura), which Settings can shift a day or two to match the moon sighting where you live.'],
+      ar: ['من أول رجب تعدّ الرئيسية الأيام إلى رمضان. ثم يبدأ وضع رمضان وحده من التاريخ الهجري (أم القرى)، ويمكن تعديل التاريخ يومًا أو يومين في الإعدادات حسب رؤية الهلال في بلدك.'],
+      en: ['From 1 Rajab, Home counts the days to Ramadan. Ramadan mode then starts by itself from the Hijri date (Umm al-Qura), which Settings can shift a day or two to match the moon sighting where you live.'],
     },
   },
   {
