@@ -8,6 +8,60 @@
     <string name="stage_connect">Sambungkan</string>
     <string name="stage_install">Pasang</string>
 
+    <!-- The kind of TV -->
+    <string name="kind_title">TV apa yang Anda punya?</string>
+    <string name="kind_lead">Setiap jenis TV punya Afnon sendiri. Pilih TV Anda untuk melihat langkahnya.</string>
+    <string name="kind_android">Android TV atau Google TV</string>
+    <string name="kind_android_body">TCL, Xiaomi, Sony, dan lainnya. Afnon dipasang dari ponsel ini.</string>
+    <string name="kind_lg">TV LG</string>
+    <string name="kind_lg_body">Dengan webOS, sistem milik LG. Anda mendapat langkah-langkahnya.</string>
+    <string name="kind_help_title">Belum yakin?</string>
+    <string name="kind_help_body">Jika ada Google Play di TV, itu Android TV.</string>
+
+    <!-- An LG TV: which one, then its steps (Lg.java) -->
+    <string name="lg_title">TV LG yang mana?</string>
+    <string name="lg_lead">Afnon punya dua versi untuk LG. Jika Anda tidak tahu apa itu TV yang di-root, TV Anda yang pertama.</string>
+    <string name="lg_sold">TV LG biasa</string>
+    <string name="lg_sold_body">Afnon LG Lite: aplikasi yang Anda buka, dengan azan pada waktu salat.</string>
+    <string name="lg_rooted">TV LG yang di-root</string>
+    <string name="lg_rooted_body">Afnon LG: layar utama TV. TV memerlukan Homebrew Channel.</string>
+    <string name="lg_address">Alamat TV</string>
+    <string name="lg_send">Kirim langkahnya ke komputer</string>
+
+    <string name="lite_title">Afnon LG Lite</string>
+    <string name="lite_lead">Untuk TV LG dengan webOS 5 atau lebih baru. Selama belum ada di toko LG, pemasangannya memerlukan komputer.</string>
+    <string name="lite_store_title">Segera di toko LG</string>
+    <string name="lite_store_body">LG sedang meninjaunya. Setelah tersedia, cari Afnon LG Lite di LG Content Store di TV. Anda tidak memerlukan langkah di bawah.</string>
+    <string name="lite_1_title">Nyalakan Developer Mode</string>
+    <string name="lite_1_body">Di TV, pasang aplikasi ini dari LG Content Store:</string>
+    <string name="lite_1_account">Buat akun pengembang LG gratis di sini, dan masuk dengannya di aplikasi itu:</string>
+    <string name="lite_1_then">Lalu nyalakan ini di aplikasi itu. TV dimulai ulang:</string>
+    <string name="lite_2_title">Nyalakan server kunci</string>
+    <string name="lite_2_body">Buka lagi aplikasinya dan nyalakan ini. Catat alamat IP dan frasa sandi yang tampil:</string>
+    <string name="lite_3_title">Siapkan komputer</string>
+    <string name="lite_3_body">Di komputer pada jaringan yang sama dengan TV, pasang Node.js 20 atau lebih baru. Lalu unduh berkas .ipk dari rilis terbaru:</string>
+    <string name="lite_4_title">Pasang</string>
+    <string name="lite_4_body">Ketik alamat TV di sini. Lalu jalankan perintah ini di komputer, di folder berkas tersebut. Perintah ketiga meminta frasa sandi.</string>
+    <string name="lite_5_title">Agar tetap ada di TV</string>
+    <string name="lite_5_body">Saat Developer Mode berakhir, TV menghapus Afnon. Perpanjang waktunya di aplikasi Developer Mode.</string>
+
+    <string name="home_title">Afnon LG</string>
+    <string name="home_lead">Untuk TV LG yang di-root dengan webOS 5 atau lebih baru. Pemasangannya memerlukan komputer Windows, sekali saja.</string>
+    <string name="home_1_title">Root TV</string>
+    <string name="home_1_body">Jika belum di-root, cari model dan versinya di sini. Alat yang sesuai memasang Homebrew Channel. Risiko root Anda tanggung sendiri: ikuti langkah dan peringatan alat itu.</string>
+    <string name="home_2_title">Siapkan komputer</string>
+    <string name="home_2_body">Di komputer Windows pada jaringan yang sama dengan TV, pasang Node.js. Lalu jalankan perintah ini untuk alat LG:</string>
+    <string name="home_3_title">Unduh dua proyek</string>
+    <string name="home_3_body">Afnon LG, dan Afnon LG Lite untuk rekamannya. Ekstrak keduanya di komputer:</string>
+    <string name="home_4_title">Tambahkan azan</string>
+    <string name="home_4_body">Rekamannya tidak berlisensi, jadi tidak ada di unduhan. Buka PowerShell di folder Afnon LG Lite dan jalankan ini:</string>
+    <string name="home_4_then">Lalu salin folder app\\sounds-nya ke folder app milik Afnon LG. Tanpanya azan tidak bersuara.</string>
+    <string name="home_5_title">Pasang</string>
+    <string name="home_5_body">Ketik alamat TV di sini (di TV: Pengaturan › Jaringan). Lalu buka PowerShell di folder Afnon LG dan jalankan ini:</string>
+    <string name="home_5_then">Jika Windows bertanya apakah Node boleh melewati firewall, izinkan.</string>
+    <string name="home_6_title">Matikan lalu nyalakan TV</string>
+    <string name="home_6_body">Afnon terbuka lebih dulu. Setelah itu, setiap versi baru ditawarkan di TV. Jika Afnon LG Lite juga ada di TV, hapus, atau azan terdengar dua kali.</string>
+
     <string name="guide_title">Afnon di TV Anda</string>
     <string name="guide_lead">Pasang Afnon dari ponsel ini dalam beberapa menit, tanpa komputer. Pertama, empat langkah di TV dengan remote-nya.</string>
     <string name="g1_title">Buka Tentang</string>
@@ -62,7 +116,7 @@
     <string name="t_send">Kirim ke TV</string>
     <string name="mb_of">%1$s dari %2$s MB</string>
     <string name="old_signature_title">Ada salinan Afnon lain di TV</string>
-    <string name="old_signature_body">Salinan itu ditandatangani dengan kunci berbeda, jadi tidak bisa diperbarui di tempat. Menghapusnya juga menghapus setelannya (kota, favorit, pilihan azan). Hapus dan pasang yang terbaru?</string>
+    <string name="old_signature_body">Itu versi yang berbeda, jadi versi ini tidak bisa dipasang di atasnya. Menghapusnya juga menghapus setelannya (kota, favorit, pilihan azan). Hapus dan pasang yang Anda pilih?</string>
     <string name="remove_and_install">Hapus dan pasang</string>
     <string name="cancel">Batal</string>
 
@@ -157,6 +211,9 @@
     <string name="g3_wireless">Jika Anda juga melihat ini, nyalakan juga:</string>
 
     <string name="build_title">Afnon yang mana</string>
+    <string name="build_fork">Fork alequab</string>
+    <string name="build_original">Asli dari egyjs</string>
+    <string name="build_original_help">Afnon yang menjadi dasar fork ini, dari rilis terbaru egyjs. Tanpa siaran Makkah dan Madinah.</string>
     <string name="build_live">Dengan siaran Makkah &amp; Madinah</string>
     <string name="build_plain">Tanpa siaran</string>
     <string name="channel_stable">Stabil</string>

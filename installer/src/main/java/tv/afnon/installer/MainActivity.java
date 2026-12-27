@@ -36,13 +36,15 @@ import java.util.concurrent.TimeUnit;
 import io.github.muntashirakon.adb.AdbPairingRequiredException;
 
 /**
- * The installer, one screen at a time in three stages: Prepare (turning on debugging on the TV), Connect (finding
- * the TV, then "Allow debugging?" or a pairing code) and Install (download, install, the setup from
- * tools/install.sh). Every screen is the same frame: stage bar, arch, title, lead, content, and the actions pinned
- * to the bottom.
+ * The installer, one screen at a time. First the kind of TV: an LG has steps of its own ({@link Lg}). Android's goes on in
+ * three stages: Prepare (turning on debugging on the TV), Connect (finding the TV, then "Allow debugging?" or a pairing
+ * code) and Install (download, install, the setup from tools/install.sh). Every screen is the same frame: stage bar, arch,
+ * title, lead, content, and the actions pinned to the bottom.
  */
 public final class MainActivity extends Activity {
     static final int PREPARE = 0, CONNECT = 1, INSTALL = 2, PERSONAL = 3;
+    /** A screen outside those stages: no stage bar. */
+    static final int NONE = -1;
 
     final ExecutorService work = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -96,7 +98,7 @@ public final class MainActivity extends Activity {
         String demo = getIntent().getStringExtra("screen");
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (demo != null && debuggable) showDemo(demo);
-        else showGuide();
+        else showKinds();
     }
 
     @Override
@@ -113,6 +115,28 @@ public final class MainActivity extends Activity {
             new Thread(() -> { try { a.disconnect(); } catch (IOException ignored) { } }).start();
         }
         super.onDestroy();
+    }
+
+    // The kind of TV
+
+    void showKinds() {
+        stopFinders();
+        frame(NONE, Hero.Mode.TV, getString(R.string.kind_title), getString(R.string.kind_lead));
+        add(choice(R.string.kind_android, R.string.kind_android_body, this::showGuide), 20);
+        add(choice(R.string.kind_lg, R.string.kind_lg_body, () -> new Lg(this).start()), 12);
+        LinearLayout tip = Ui.card(this);
+        tip.addView(Ui.label(this, getString(R.string.kind_help_title)));
+        tip.addView(Ui.small(this, getString(R.string.kind_help_body)), Ui.wide(this, 8));
+        add(tip, 20);
+        back = this::finish;
+    }
+
+    /** A card to tap: a small TV, what it is, and what choosing it means. */
+    View choice(int title, int body, Runnable open) {
+        LinearLayout words = Ui.column(this);
+        words.addView(Ui.label(this, getString(title)));
+        words.addView(Ui.small(this, getString(body)), Ui.wide(this, 4));
+        return tvRow(words, open);
     }
 
     // Prepare
@@ -135,32 +159,46 @@ public final class MainActivity extends Activity {
         add(step(4, R.string.g4_title, R.string.g4_body), 10);
         add(buildCard(), 10);
         foot(Ui.primary(this, getString(R.string.guide_ready), v -> go(this::showFind)));
-        back = this::finish;
+        foot(Ui.secondary(this, getString(R.string.back), v -> go(this::showKinds)));
+        back = () -> go(this::showKinds);
     }
 
-    /** Which Afnon goes on the TV: with or without the live player, from the stable or the dev channel. Kept. */
+    /**
+     * Which Afnon goes on the TV: this fork's, with or without the live player, from the stable or the dev channel; or
+     * egyjs's own, which has neither choice. Kept.
+     */
     private View buildCard() {
-        LinearLayout card = Ui.card(this);
+        LinearLayout card = Ui.card(this), fork = Ui.column(this);
         card.addView(Ui.label(this, getString(R.string.build_title)));
-        card.addView(pick(R.string.build_live, R.string.build_plain, "live", true), Ui.wide(this, 10));
-        card.addView(pick(R.string.channel_stable, R.string.channel_dev, "dev", false), Ui.wide(this, 8));
-        TextView help = Ui.small(this, getString(R.string.channel_help));
+        TextView help = Ui.small(this, getString(R.string.build_original_help));
+        Runnable show = () -> {
+            boolean original = getPreferences(MODE_PRIVATE).getBoolean("original", false);
+            fork.setVisibility(original ? View.GONE : View.VISIBLE);
+            help.setVisibility(original ? View.VISIBLE : View.GONE);
+        };
+        card.addView(pick(R.string.build_fork, R.string.build_original, "original", false, show), Ui.wide(this, 10));
+        fork.addView(pick(R.string.build_live, R.string.build_plain, "live", true, null));
+        fork.addView(pick(R.string.channel_stable, R.string.channel_dev, "dev", false, null), Ui.wide(this, 8));
+        fork.addView(Ui.small(this, getString(R.string.channel_help)), Ui.wide(this, 8));
+        card.addView(fork, Ui.wide(this, 8));
         card.addView(help, Ui.wide(this, 8));
+        show.run();
         return card;
     }
 
     /** Two pills for one choice; the picked one in gold. The first pill means {@code key} = first. */
-    private View pick(int first, int second, String key, boolean firstMeans) {
+    private View pick(int first, int second, String key, boolean firstMeans, Runnable picked) {
         LinearLayout row = Ui.row(this);
         TextView a = Ui.chip(this, getString(first), false), b = Ui.chip(this, getString(second), false);
         Runnable paint = () -> {
             boolean on = getPreferences(MODE_PRIVATE).getBoolean(key, key.equals("live")) == firstMeans;
             for (TextView t : new TextView[] {a, b}) {
-                boolean picked = (t == a) == on;
-                t.setTextColor(picked ? Ui.GOLD_400 : Ui.PLASTER);
-                t.setBackground(Ui.round(picked ? Ui.GOLD_SOFT : Ui.LAPIS_700, 99, this));
-                t.setSelected(picked);
+                boolean lit = (t == a) == on;
+                t.setTextColor(lit ? Ui.GOLD_400 : Ui.PLASTER);
+                t.setBackground(Ui.round(lit ? Ui.GOLD_SOFT : Ui.LAPIS_700, 99, this));
+                t.setSelected(lit);
             }
+            if (picked != null) picked.run();
         };
         a.setOnClickListener(v -> { getPreferences(MODE_PRIVATE).edit().putBoolean(key, firstMeans).apply(); paint.run(); });
         b.setOnClickListener(v -> { getPreferences(MODE_PRIVATE).edit().putBoolean(key, !firstMeans).apply(); paint.run(); });
@@ -175,6 +213,13 @@ public final class MainActivity extends Activity {
 
     /** A numbered card: its title, then what to find on the TV (in both languages), with the detail after the first. */
     private View step(int n, int title, int body, View... tv) {
+        List<View> lines = new ArrayList<>(Arrays.asList(tv));
+        if (body != 0) lines.add(Math.min(1, tv.length), Ui.small(this, getString(body)));
+        return step(n, title, lines.toArray(new View[0]));
+    }
+
+    /** A numbered card: its title, then its lines. */
+    View step(int n, int title, View[] lines) {
         LinearLayout card = Ui.card(this);
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.TOP);
@@ -182,11 +227,7 @@ public final class MainActivity extends Activity {
         LinearLayout words = Ui.column(this);
         words.setPaddingRelative(dp(14), dp(3), 0, 0);
         words.addView(Ui.label(this, getString(title)));
-        for (int i = 0; i < tv.length; i++) {
-            words.addView(tv[i], Ui.wide(this, 8));
-            if (i == 0 && body != 0) words.addView(Ui.small(this, getString(body)), Ui.wide(this, 8));
-        }
-        if (tv.length == 0 && body != 0) words.addView(Ui.small(this, getString(body)), Ui.wide(this, 8));
+        for (View line : lines) words.addView(line, Ui.wide(this, 8));
         row.addView(words, Ui.fill(this));
         card.addView(row);
         return card;
@@ -246,15 +287,7 @@ public final class MainActivity extends Activity {
     }
 
     private View tvCard(Finder.Tv t) {
-        LinearLayout card = Ui.row(this);
-        GradientDrawable bg = Ui.round(Ui.LAPIS_800, 18, this);
-        bg.setStroke(dp(1), 0x66d8b46a);
-        Ui.pressable(card, bg, 0x33d8b46a);
-        card.setPadding(dp(14), dp(14), dp(14), dp(14));
-        card.addView(new TvGlyph(this), new LinearLayout.LayoutParams(dp(48), dp(48)));
-
         LinearLayout words = Ui.column(this);
-        words.setPaddingRelative(dp(14), 0, dp(8), 0);
         words.addView(Ui.small(this, getString(R.string.tv_found)));
         TextView host = Ui.latin(Ui.text(this, t.host, Ui.PLASTER, 18, Ui.semibold()));
         host.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -262,11 +295,21 @@ public final class MainActivity extends Activity {
         if (t.tls > 0) words.addView(door(R.string.badge_wireless, t.tls, true), Ui.wide(this, 6));
         if (t.classic > 0) words.addView(door(R.string.badge_network, t.classic, false), Ui.wide(this, 4));
         if (t.pairing > 0) words.addView(door(R.string.badge_pair, t.pairing, true), Ui.wide(this, 4));
-        card.addView(words, Ui.fill(this));
+        return tvRow(words, () -> connect(t.host, t.tls, t.classic));
+    }
 
-        TextView chevron = Ui.text(this, "›", Ui.GOLD_400, 26, Ui.medium());
-        card.addView(chevron);
-        card.setOnClickListener(v -> go(() -> connect(t.host, t.tls, t.classic)));
+    /** A gold-lined row to tap: a small TV, its words, and a chevron. */
+    private View tvRow(LinearLayout words, Runnable open) {
+        LinearLayout card = Ui.row(this);
+        GradientDrawable bg = Ui.round(Ui.LAPIS_800, 18, this);
+        bg.setStroke(dp(1), 0x66d8b46a);
+        Ui.pressable(card, bg, 0x33d8b46a);
+        card.setPadding(dp(14), dp(14), dp(14), dp(14));
+        card.addView(new TvGlyph(this), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        words.setPaddingRelative(dp(14), 0, dp(8), 0);
+        card.addView(words, Ui.fill(this));
+        card.addView(Ui.text(this, "›", Ui.GOLD_400, 26, Ui.medium()));
+        card.setOnClickListener(v -> go(open));
         return card;
     }
 
@@ -299,18 +342,9 @@ public final class MainActivity extends Activity {
         card.addView(Ui.label(this, getString(R.string.manual_title)));
         card.addView(Ui.small(this, getString(R.string.manual_body)), Ui.wide(this, 6));
         LinearLayout row = Ui.row(this);
-        EditText field = new EditText(this);
-        field.setHint(R.string.manual_hint);
-        field.setHintTextColor(0x809fb0cc);
-        field.setTextColor(Ui.PLASTER);
-        field.setTextSize(16);
-        field.setTypeface(Ui.medium());
-        field.setSingleLine();
+        EditText field = Ui.field(this, R.string.manual_hint);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
-        field.setBackground(Ui.round(Ui.LAPIS_900, 12, this));
-        field.setPadding(dp(14), dp(12), dp(14), dp(12));
-        Ui.latin(field);
         field.setText(getPreferences(MODE_PRIVATE).getString("last_tv", ""));
         row.addView(field, Ui.fill(this));
         TextView go = Ui.primary(this, getString(R.string.connect), v -> typed(field.getText().toString()));
@@ -581,13 +615,14 @@ public final class MainActivity extends Activity {
                     fail(g, getString(R.string.tv_too_old));
                     return;
                 }
-                boolean live = getPreferences(MODE_PRIVATE).getBoolean("live", true);
-                boolean dev = getPreferences(MODE_PRIVATE).getBoolean("dev", false);
-                String asset = Setup.asset(live);
-                String tag = Setup.tag(dev, asset);
+                boolean original = getPreferences(MODE_PRIVATE).getBoolean("original", false);
+                boolean live = !original && getPreferences(MODE_PRIVATE).getBoolean("live", true);
+                boolean dev = !original && getPreferences(MODE_PRIVATE).getBoolean("dev", false);
+                String repo = original ? Setup.ORIGINAL : Setup.FORK, asset = Setup.asset(live);
+                String tag = Setup.tag(repo, dev, asset);
                 if (tag == null) throw new IOException(getString(R.string.no_release));
                 version = tag == null ? "" : tag.replaceFirst("^v", "");
-                steps = Setup.steps(tag);
+                steps = Setup.steps(repo, tag);
                 String onTv = tv.afnonVersion();
                 // Already the latest: nothing to download, but the setup runs again (it is safe to repeat). The builds
                 // with and without live share a version, so it must be the one picked too; an Afnon that doesn't say
@@ -611,7 +646,7 @@ public final class MainActivity extends Activity {
                     runSteps(g, a);
                     return;
                 }
-                File apk = Setup.download(getCacheDir(), tag, asset, (done, total) -> post(g, () -> {
+                File apk = Setup.download(getCacheDir(), repo, tag, asset, (done, total) -> post(g, () -> {
                     if (total <= 0) return;
                     hero.progress(0.45f * done / total);
                     timeline.note(0, getString(R.string.mb_of, mb(done), mb(total)));
@@ -624,7 +659,7 @@ public final class MainActivity extends Activity {
     }
 
     private Timeline timeline() {
-        if (steps == null) steps = Setup.steps(null);
+        if (steps == null) steps = Setup.steps(Setup.FORK, null);
         List<String> labels = new ArrayList<>();
         labels.add(getString(R.string.t_download));
         labels.add(getString(R.string.t_send));
@@ -645,8 +680,8 @@ public final class MainActivity extends Activity {
             hero.progress(0.45f + 0.45f * f);
             timeline.note(1, getString(R.string.mb_of, mb((long) (f * size)), mb(size)));
         }));
-        if (result.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") && !replacing) {
-            // A copy of Afnon signed with another key is on the TV; only removing it lets this one in.
+        if (Setup.mustReplace(result) && !replacing) {
+            // Another copy of Afnon is on the TV; only removing it lets this one in.
             post(g, () -> askReplace(g, a, apk));
             return;
         }
@@ -764,7 +799,7 @@ public final class MainActivity extends Activity {
         tip.addView(Ui.small(this, getString(R.string.tip_body)), Ui.wide(this, 8));
         add(tip, 12);
         foot(Ui.primary(this, getString(R.string.finish), v -> finish()));
-        foot(Ui.secondary(this, getString(R.string.another), v -> go(this::showGuide)));
+        foot(Ui.secondary(this, getString(R.string.another), v -> go(this::showKinds)));
         back = this::finish;
     }
 
@@ -795,10 +830,22 @@ public final class MainActivity extends Activity {
     }
 
     // Debug builds only: one screen with sample data, for screenshots and checking layouts without a TV.
-    // adb shell am start -n tv.afnon.installer/.MainActivity --es screen find|allow|pair|install|done|partly|problem
+    // adb shell am start -n tv.afnon.installer/.MainActivity --es screen guide|lg|lite|home|find|allow|pair|install|done|partly|problem
 
     private void showDemo(String screen) {
         switch (screen) {
+            case "guide":
+                showGuide();
+                break;
+            case "lg":
+                new Lg(this).start();
+                break;
+            case "lite":
+                new Lg(this).lite();
+                break;
+            case "home":
+                new Lg(this).home();
+                break;
             case "find": {
                 showFind(false);
                 Finder.Tv wireless = new Finder.Tv("192.168.1.50");
@@ -859,7 +906,7 @@ public final class MainActivity extends Activity {
                 fail(gen, getString(R.string.error_connect, "192.168.1.50"));
                 break;
             default:
-                showGuide();
+                showKinds();
         }
     }
 
@@ -910,6 +957,7 @@ public final class MainActivity extends Activity {
     /** Prepare · Connect · Install: done in plaster, now in gold, to come in lapis. */
     private void stages(int now) {
         stages.removeAllViews();
+        if (now == NONE) return;
         int[] names = {R.string.stage_prepare, R.string.stage_connect, R.string.stage_install, R.string.stage_personal};
         for (int i = 0; i < names.length; i++) {
             LinearLayout s = Ui.column(this);

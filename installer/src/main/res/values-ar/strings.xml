@@ -8,6 +8,60 @@
     <string name="stage_connect">الاتصال</string>
     <string name="stage_install">التثبيت</string>
 
+    <!-- The kind of TV -->
+    <string name="kind_title">ما نوع تلفازك؟</string>
+    <string name="kind_lead">لكل نوع من أجهزة التلفاز أفنون خاص به. اختر نوع تلفازك لتظهر خطواته.</string>
+    <string name="kind_android">تلفاز أندرويد أو Google TV</string>
+    <string name="kind_android_body">مثل TCL وXiaomi وSony وغيرها. يُثبَّت أفنون عليه من هذا الهاتف.</string>
+    <string name="kind_lg">تلفاز LG</string>
+    <string name="kind_lg_body">بنظام webOS الخاص بشركة LG. تظهر لك الخطوات لتتبعها.</string>
+    <string name="kind_help_title">لا تعرف نوعه؟</string>
+    <string name="kind_help_body">إذا كان Google Play على التلفاز فهو تلفاز أندرويد.</string>
+
+    <!-- An LG TV: which one, then its steps (Lg.java) -->
+    <string name="lg_title">أيّ تلفاز LG؟</string>
+    <string name="lg_lead">لأفنون نسختان لتلفاز LG. إذا كنت لا تعرف ما الروت فتلفازك هو الأول.</string>
+    <string name="lg_sold">تلفاز LG عادي</string>
+    <string name="lg_sold_body">أفنون LG لايت: تطبيق تفتحه، ويُرفع فيه الأذان عند دخول الوقت.</string>
+    <string name="lg_rooted">تلفاز LG بعد الروت</string>
+    <string name="lg_rooted_body">أفنون LG: الشاشة الرئيسية للتلفاز. يحتاج إلى Homebrew Channel على التلفاز.</string>
+    <string name="lg_address">عنوان التلفاز</string>
+    <string name="lg_send">أرسل الخطوات إلى حاسوب</string>
+
+    <string name="lite_title">أفنون LG لايت</string>
+    <string name="lite_lead">لتلفازات LG بنظام webOS 5 فأحدث. إلى أن يُنشر في متجر LG يحتاج تثبيته إلى حاسوب.</string>
+    <string name="lite_store_title">قريبًا في متجر LG</string>
+    <string name="lite_store_body">هو قيد المراجعة عند LG. حين يُنشر، ابحث عن Afnon LG Lite في متجر LG Content Store على التلفاز، ولن تحتاج إلى الخطوات الآتية.</string>
+    <string name="lite_1_title">فعّل وضع المطوّر</string>
+    <string name="lite_1_body">على التلفاز ثبّت هذا التطبيق من متجر LG Content Store:</string>
+    <string name="lite_1_account">أنشئ هنا حساب مطوّر مجانيًا من LG، وسجّل الدخول به في التطبيق:</string>
+    <string name="lite_1_then">ثم فعّل هذا الخيار في التطبيق. يُعاد تشغيل التلفاز:</string>
+    <string name="lite_2_title">فعّل خادم المفاتيح</string>
+    <string name="lite_2_body">افتح التطبيق مجددًا وفعّل هذا الخيار، ودوّن عنوان IP وعبارة المرور اللذين يظهران:</string>
+    <string name="lite_3_title">جهّز الحاسوب</string>
+    <string name="lite_3_body">على حاسوب في شبكة التلفاز نفسها ثبّت Node.js 20 أو أحدث، ثم نزّل ملف \u200E.ipk\u200E من آخر إصدار:</string>
+    <string name="lite_4_title">ثبّته</string>
+    <string name="lite_4_body">اكتب عنوان التلفاز هنا، ثم شغّل هذه الأوامر على الحاسوب في المجلد الذي فيه الملف. يطلب الأمر الثالث عبارة المرور.</string>
+    <string name="lite_5_title">أبقِه على التلفاز</string>
+    <string name="lite_5_body">يحذف التلفاز أفنون عند انتهاء وضع المطوّر. مدّد مدته من تطبيق Developer Mode.</string>
+
+    <string name="home_title">أفنون LG</string>
+    <string name="home_lead">لتلفازات LG بنظام webOS 5 فأحدث، بعد الروت. يحتاج تثبيته إلى حاسوب بنظام Windows مرة واحدة.</string>
+    <string name="home_1_title">اعمل الروت للتلفاز</string>
+    <string name="home_1_body">إذا لم تعمل له الروت بعد فابحث هنا عن طرازه وإصداره. الأداة المناسبة له تثبّت Homebrew Channel. الروت على مسؤوليتك، فاتبع خطوات الأداة وتحذيراتها.</string>
+    <string name="home_2_title">جهّز الحاسوب</string>
+    <string name="home_2_body">على حاسوب بنظام Windows في شبكة التلفاز نفسها ثبّت Node.js، ثم شغّل هذا الأمر لتثبيت أدوات LG:</string>
+    <string name="home_3_title">نزّل مشروعين</string>
+    <string name="home_3_body">أفنون LG، وأفنون LG لايت من أجل تسجيلاته. فُكّ ضغطهما على الحاسوب:</string>
+    <string name="home_4_title">أضف الأذان</string>
+    <string name="home_4_body">التسجيلات بلا ترخيص، ولذلك ليست في التنزيل. افتح PowerShell في مجلد أفنون LG لايت وشغّل هذا الأمر:</string>
+    <string name="home_4_then">ثم انسخ منه مجلد \u200Eapp\\sounds\u200E إلى مجلد app في أفنون LG. بدونه يكون الأذان صامتًا.</string>
+    <string name="home_5_title">ثبّته</string>
+    <string name="home_5_body">اكتب عنوان التلفاز هنا (على التلفاز: الإعدادات › الشبكة)، ثم افتح PowerShell في مجلد أفنون LG وشغّل هذا الأمر:</string>
+    <string name="home_5_then">إذا سألك Windows عن السماح لبرنامج Node بالمرور من جدار الحماية فاسمح له.</string>
+    <string name="home_6_title">أطفئ التلفاز وشغّله</string>
+    <string name="home_6_body">يفتح أفنون أولًا. وبعد ذلك يعرض على التلفاز كل إصدار جديد. إذا كان أفنون LG لايت على التلفاز أيضًا فاحذفه، وإلا سمعت الأذان مرتين.</string>
+
     <string name="guide_title">أفنون على تلفازك</string>
     <string name="guide_lead">ثبّت أفنون من هذا الهاتف في دقائق، دون حاسوب. أولًا أربع خطوات على التلفاز بجهاز التحكم.</string>
     <string name="g1_title">افتح «حول»</string>
@@ -62,7 +116,7 @@
     <string name="t_send">الإرسال إلى التلفاز</string>
     <string name="mb_of">%1$s من %2$s ميغابايت</string>
     <string name="old_signature_title">على التلفاز نسخة أخرى من أفنون</string>
-    <string name="old_signature_body">وُقّعت بمفتاح مختلف فلا يمكن تحديثها مباشرة. حذفها يحذف إعداداتها أيضًا (المدينة والمفضلة واختيارات الأذان). أتحذفها وتثبّت أحدث إصدار؟</string>
+    <string name="old_signature_body">هي نسخة مختلفة، فلا تُثبَّت هذه فوقها. حذفها يحذف إعداداتها أيضًا (المدينة والمفضلة واختيارات الأذان). أتحذفها وتثبّت النسخة التي اخترتها؟</string>
     <string name="remove_and_install">احذف وثبّت</string>
     <string name="cancel">إلغاء</string>
 
@@ -156,6 +210,9 @@
     <string name="guide_both">قوائم التلفاز معروضة بالعربية والإنجليزية</string>
     <string name="g3_wireless">وإن وجدت هذا أيضًا ففعّله:</string>
     <string name="build_title">أيّ أفنون</string>
+    <string name="build_fork">اشتقاق alequab</string>
+    <string name="build_original">الأصلي من egyjs</string>
+    <string name="build_original_help">أفنون الذي بُني عليه هذا الاشتقاق، من آخر إصدار لدى egyjs. ليس فيه البث المباشر من مكة والمدينة.</string>
     <string name="build_live">مع البث المباشر من مكة والمدينة</string>
     <string name="build_plain">بدون البث</string>
     <string name="channel_stable">ثابتة</string>
