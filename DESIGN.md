@@ -380,6 +380,7 @@ Mistakes made once on this launcher, each now a check before any UI change ships
 - **An extra OK costs nothing.** Every screen opens with something focused, and a double press lands on it. What it does there must
   be harmless, or open a list on the current choice; never switch something off. What comes up by itself (the call to
   prayer, Home's reminder) waits before it takes OK and Back, with nothing lit: they were meant for what was on (`motion.key-pause`).
+  A button that turns into its opposite when pressed (the call's Stop into Play) hands the remote on, or the second OK undoes the first.
 - **Nothing sounds by being opened.** A list whose rows are heard plays what the remote moves to, not the row it opens on.
 - **Focus is on top.** A focused tile is raised (`FocusTile`, z 1) so the next one can't cover its ring. A view laid over a
   screen takes the focus from the tiles under it, or stands higher itself (the room direction's picker, z 2).

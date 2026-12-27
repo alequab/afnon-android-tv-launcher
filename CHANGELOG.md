@@ -14,6 +14,8 @@ that has 0.10.0.2:
 - Arranging the favourites keeps the saved apps that aren't installed just now.
 - TCL remote buttons: Afnon changes only its own. It used to clear the ones that the TV or other apps had set.
 - The phone installer in Arabic: the dots of a final «ي» and the tails under a line are no longer cut («في» read «فى»).
+- The call to prayer: a double press on Stop no longer starts the adhan again. The first OK stops it and the remote moves to
+  Dismiss, so a second OK closes the screen. The same when the adhan ends by itself. Up and OK still play it again.
 
 ### Added
 - Home counts the days to Ramadan in Indonesian too, and the phone installer speaks Indonesian.
