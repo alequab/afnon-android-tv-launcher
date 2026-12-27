@@ -97,10 +97,10 @@ export function prayerDay(now: Date, prefs: Prefs) {
     kahf: weekday === 5,
     weekday,
     ramadan: h.month === RAMADAN,
-    daysToRamadan: daysToRamadan(now, prefs.hijriOffset + eve),
     // The calendar day itself is fasted, and so is the next one.
     ramadanDay: hijriMonthOf(now, prefs.hijriOffset) === RAMADAN,
     ramadanTomorrow: hijriMonthOf(now, 1 + prefs.hijriOffset) === RAMADAN,
+    daysToRamadan: daysToRamadan(now, prefs.hijriOffset + eve),
     hijri: h,
     qibla: Qibla(where) as number, // degrees clockwise from true north
   };

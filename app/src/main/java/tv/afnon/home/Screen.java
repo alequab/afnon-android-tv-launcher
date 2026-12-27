@@ -125,8 +125,8 @@ abstract class Screen extends Activity {
     }
 
     /**
-     * Gone behind something else (Home, another app): a list left open closes, so coming back hours later doesn't show
-     * an old list where the next OK would pick, say, another calculation method.
+     * Gone behind something else (Home, another app): an open list closes, so coming back hours later doesn't show an old
+     * one, where the next OK would pick, say, another calculation method.
      */
     @Override
     protected void onStop() {
@@ -693,16 +693,14 @@ abstract class Screen extends Activity {
     // ---------------------------------------------------------------- what comes up by itself
 
     /**
-     * The call to prayer and Home's reminder come up by themselves. For this long OK and Back do nothing there and no button is
-     * lit: they were meant for what was on. An OK pressed just then ended the adhan as it began, or closed the reminder unread.
+     * The call to prayer and Home's reminder come up by themselves. For {@link Tokens#MOTION_KEY_PAUSE_MS} OK and Back do
+     * nothing there and no button is lit: they were meant for what was on. This is true once that pause is over.
      */
-    static final long PAUSE_MS = 2_500;
-    /** The pause is over, and the buttons have the remote. */
     boolean ready;
     /** The OK or Back being held was pressed after the pause. */
     private boolean pressed;
 
-    /** An OK or Back that began before or in the pause; it doesn't count when it is let go after it either. */
+    /** An OK or Back that began before the pause was over; it doesn't count when it is let go after it either. */
     boolean stray(KeyEvent e) {
         int k = e.getKeyCode();
         if (k != KeyEvent.KEYCODE_BACK && k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER

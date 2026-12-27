@@ -37,8 +37,8 @@ export const PAGES: Page[] = [
     nav: { ar: 'الرئيسية', en: 'Home' },
     title: { ar: 'أفنون · شاشة رئيسية لتلفاز أندرويد حول يوم الصلاة', en: 'Afnon · An Android TV home screen built around the prayer day' },
     description: {
-      ar: 'أفنون شاشة رئيسية مجانية ومفتوحة المصدر لتلفاز أندرويد: مواقيت الصلاة دون إنترنت، عدّ تنازلي للصلاة القادمة داخل محراب، القبلة، الأذان في وقته، وإذاعة القرآن الكريم.',
-      en: 'Afnon is a free, open-source Android TV launcher: offline prayer times, a countdown to the next prayer inside a mihrab arch, Qibla, the adhan on time and Quran radio.',
+      ar: 'أفنون شاشة رئيسية مجانية ومفتوحة المصدر لتلفاز أندرويد، تدور حول يوم الصلاة: مواقيت دون إنترنت لـ 245 مدينة في 45 دولة، القبلة، الأذان بـ 16 صوتًا، وضعا رمضان والجمعة، و19 محطة إذاعة قرآن. بالعربية والإنجليزية والإندونيسية، والتثبيت من الهاتف بلا حاسوب.',
+      en: 'Afnon is a free, open-source Android TV launcher built around the prayer day: offline prayer times for 245 cities in 45 countries, Qibla, adhan (16 voices), Ramadan and Friday modes, 19 Quran radio stations. Arabic, English and Indonesian. Install from your phone, no computer needed.',
     },
     body: {
       ar: [
@@ -64,14 +64,14 @@ export const PAGES: Page[] = [
     nav: { ar: 'زيادات هذا الاشتقاق', en: "This fork's additions" },
     title: { ar: 'زيادات هذا الاشتقاق · أفنون', en: "This fork's additions · Afnon" },
     description: {
-      ar: 'هذا اشتقاق من أفنون: نسخة منه في حساب alequab على GitHub، مبنية على أفنون \u20660.10\u2069 من egyjs، ومزيدة. فيه تذكير الصيام بعد كل صلاة، وتفاصيل اليوم بأحاديثها، والتحديث من إصداراته، وقناة تجريبية لنسخ الاختبار.',
-      en: "This is a fork of Afnon: a copy in alequab's GitHub account, built on egyjs's 0.10 with additions. It has fasting reminders after each prayer, the day in detail with its hadiths, updates from its own releases, and a dev channel for test builds.",
+      ar: 'هذا اشتقاق من أفنون: نسخة منه في حساب alequab على GitHub، مبنية على أفنون \u20660.12\u2069 من egyjs، ومزيدة. فيه تذكير الصيام بعد كل صلاة، وتفاصيل اليوم بأحاديثها، والتحديث من إصداراته، وقناة تجريبية لنسخ الاختبار.',
+      en: "This is a fork of Afnon: a copy in alequab's GitHub account, built on egyjs's 0.12 with additions. It has fasting reminders after each prayer, the day in detail with its hadiths, updates from its own releases, and a dev channel for test builds.",
     },
     body: {
       ar: ['الاشتقاق نسخة من مشروع في حساب آخر على GitHub، تُبنى عليها زيادات. وهذه الزيادات في هذا الاشتقاق وحده، وجُرّبت على تلفاز TCL. والمعاينة تحتها هي الرئيسية نفسها.',
-        'تفاصيل اليوم، والعدّ إلى رمضان، وحجم الخط المناسب، وقناتا التحديث: في الإصدار \u20660.10.0.1\u2069 وما بعده. وتجربة المحطات، ومعاينة الألوان، واستمرار البث المباشر: من \u20660.10.0.2\u2069.'],
+        'تفاصيل اليوم، وحجم الخط المناسب، وقناتا التحديث: في الإصدار \u20660.10.0.1\u2069 وما بعده. وتجربة المحطات، ومعاينة الألوان، واستمرار البث المباشر: من \u20660.10.0.2\u2069.'],
       en: ['A fork is a copy of a project in another GitHub account, with additions built on it. These additions are in this fork only, tried on a TCL TV. The preview below is Home itself.',
-        'The day in detail, the Ramadan countdown, the suggested text size and the two update channels are in 0.10.0.1 and later. Trying stations, seeing colours first and live that goes on are in 0.10.0.2 and later.'],
+        'The day in detail, the suggested text size and the two update channels are in 0.10.0.1 and later. Trying stations, seeing colours first and live that goes on are in 0.10.0.2 and later.'],
     },
     sections: {
       ar: [
@@ -87,13 +87,11 @@ export const PAGES: Page[] = [
           'ثلاثة أشكال: نصف دائرة، وصلاة بصلاة، وشريط اليوم.',
           'لكل وقت حديثه بنصّه ومصدره، بعد مطابقته حرفًا بحرف.',
         ] },
-        { h: 'رمضان وحجم الخط', items: [
-          'من أول رجب يعدّ سطر في المحراب الأيام الباقية إلى رمضان.',
+        { h: 'حجم الخط وساعة التلفاز', items: [
           'حجم الخط يناسب حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية قبل الحفظ.',
           'إذا كانت ساعة التلفاز غير مضبوطة بعد انقطاع الكهرباء، توقفت المواقيت والأذان حتى تُضبط، بدل أن تظهر مواقيت خاطئة.',
         ] },
-        { h: 'الأذان والإذاعة والألوان', items: [
-          'شاشة الأذان وبطاقة التذكير لا تستجيبان لزر OK ولا لزر الرجوع في أول ثانيتين ونصف، فلا توقف الأذانَ ضغطة عابرة.',
+        { h: 'الإذاعة والألوان', items: [
           'قائمة محطات الإذاعة تبقى مفتوحة ما دامت الإذاعة تعمل، والقرّاء بجانبها، فتُجرَّب محطة بعد أخرى.',
           'يظهر كل لون على الشاشة كلها قبل حفظه.',
         ] },
@@ -126,13 +124,11 @@ export const PAGES: Page[] = [
           'Three looks: a half circle, one prayer at a time, and the day band.',
           'Every window shows its hadith and source, matched word for word.',
         ] },
-        { h: 'Ramadan and text size', items: [
-          'From 1 Rajab, a line in the arch counts the days left to Ramadan.',
+        { h: 'Text size and the TV’s clock', items: [
           'Text size suits the screen size and how far away you sit, with a preview of Home before saving.',
           'If the TV’s clock is wrong after a power cut, prayer times and the adhan pause until it is set, instead of showing wrong times.',
         ] },
-        { h: 'The adhan, the radio and colours', items: [
-          'The call to prayer and the reminder card ignore OK and Back for their first two and a half seconds, so a stray press never stops the adhan.',
+        { h: 'The radio and colours', items: [
           'The list of radio stations stays open while the radio plays, with the reciters beside it, to try one after another.',
           'Every colour is shown on the whole screen before it is saved.',
         ] },

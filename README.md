@@ -14,6 +14,12 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 **[⬇ Phone installer](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)** · [APK with live](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-live.apk) · [APK without live](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon.apk) · [Releases](https://github.com/alequab/afnon-android-tv-launcher/releases) · **[Try it in your browser](https://alequab.github.io/afnon-android-tv-launcher/)**
 
+<a href="https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk"><img src="site/public/installer-qr.png" width="180" alt="رمز QR لتنزيل مثبّت الهاتف · QR code to download the phone installer"></a>
+
+<p dir="rtl">للتثبيت بلا حاسوب: امسح الرمز بهاتف أندرويد على شبكة الواي فاي نفسها التي عليها التلفاز، لتنزيل مثبّت الهاتف.</p>
+
+No computer needed: scan the code with an Android phone on the same Wi-Fi as the TV to download the phone installer.
+
 ![Afnon home screen in Arabic](docs/screenshots/home-ar.png)
 
 </div>
@@ -22,18 +28,16 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 
 ## هذا الاشتقاق: أفنون لتلفاز TCL
 
-هذا اشتقاق [alequab](https://github.com/alequab/afnon-android-tv-launcher) من [أفنون](https://github.com/egyjs/afnon-android-tv-launcher) الذي أنشأه egyjs. وهو مبنيّ على أفنون ‏0.10 وما بعده، وفيه زيادات جُرّبت على تلفاز TCL. وهذه الزيادات:
+هذا اشتقاق [alequab](https://github.com/alequab/afnon-android-tv-launcher) من [أفنون](https://github.com/egyjs/afnon-android-tv-launcher) الذي أنشأه egyjs. وهو مبنيّ على أفنون ‏0.12، وفيه زيادات جُرّبت على تلفاز TCL. وهذه الزيادات:
 
 - **تذكير الصيام بعد كل صلاة** من الصلوات الخمس التي تسبق سحور يوم الصيام: فجر اليوم السابق وظهره وعصره، ثم مغربه وعشاؤه. يذكر التذكير أيّ يوم هو (أول الأيام البيض وثانيها وآخرها، واليوم من ذي الحجة) واسم يومه من الأسبوع، ووقت انتهاء السحور. الاثنين والخميس تذكير هادئ واحد بعد المغرب، ومعه حديثه.
 - **إذا وافق الصيامُ يومَ الاثنين أو الخميس** ظهر سطر بالجمع بين النيتين، مع قول ابن باز «وافق خيرًا على خير» (فتاوى نور على الدرب 16/434).
 - **زر تذكير الصيام في الرئيسية** بجانب التاريخ، لمن فاته التذكير: يعيد عرضه حتى يُضغط أي زر، وعليه إطار ذهبي حتى يُفتح.
 - **التحديث من إصدارات هذا الاشتقاق**: يسأل أفنون GitHub مرة في اليوم عن إصدار أحدث، فيظهر زر «تحديث» في الرئيسية وتذكير واحد، ولا يُثبَّت شيء إلا بعد «تحديث الآن» أو من الإعدادات ← الجهاز ← تحديث أفنون.
 - **تفاصيل اليوم**: أوقات النهي، ووقت الاختيار ووقت الضرورة للعصر والعشاء، والضحى، والثلث الآخر من الليل، بثلاثة أشكال، ولكل وقت حديثه ومصدره.
-- **العدّ إلى رمضان**: من أول رجب يذكر المحراب الأيام الباقية، ومعها في يوم الجمعة تذكير سورة الكهف.
 - **حجم الخط المناسب**: يُقترح من حجم الشاشة وبُعد مكان الجلوس، مع معاينة للرئيسية.
 - **الألوان قبل حفظها**: يظهر كل لون على الشاشة كلها عند الانتقال إليه، ولا يُحفظ إلا بزر OK.
 - **محطات الإذاعة**: تُفتح القائمة على محطتك، والقرّاء بجانبها. وتبقى مفتوحة ما دامت الإذاعة تعمل، فتجرّب محطة بعد أخرى.
-- **الضغطة العابرة لا توقف الأذان**: شاشة الأذان وبطاقة التذكير لا تستجيبان لزر OK ولا لزر الرجوع في أول ثانيتين ونصف، لأن الضغطة حينها تكون لما كان على الشاشة قبلهما.
 - **البث المباشر من مكة والمدينة**، في `afnon-live.apk` وحده: على الرئيسية أو بملء الشاشة. يستمر صوته في شاشات أفنون الأخرى، ويعود بعد الأذان، ويبدأ بالمسجد الذي شاهدته آخر مرة.
 - **أسرع وأخفّ**: على تلفاز TCL الذي جُرّب عليه يفتح في 0.6 ثانية بدل ثانيتين، ويستهلك ذاكرة أقل بنسبة 21٪.
 - **ساعة التلفاز غير المضبوطة**: يقول أفنون ذلك بدل عرض مواقيت خاطئة.
@@ -80,9 +84,10 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
   المحلية (كما في الولايات المتحدة) فاضبط التعديل.
 - **القبلة واتجاه الغرفة**: اتجاه القبلة من مدينتك، وإعداد لمرة واحدة لاتجاه التلفاز، فتقول لك الشاشة
   «القبلة خلفك».
-- **الأذان**: 16 صوتًا وأذان خاص للفجر. إن كان الصوت مكتومًا يرتفع للأذان ثم يعود كما كان.
+- **الأذان**: 16 صوتًا وأذان خاص للفجر. إن كان الصوت مكتومًا يرتفع للأذان ثم يعود كما كان. ولا توقفه ضغطة عابرة: شاشة الأذان وبطاقة التذكير لا تستجيبان
+  لزر OK ولا لزر الرجوع في أول ثانيتين ونصف، لأن الضغطة حينها تكون لما كان على الشاشة قبلهما.
 - **التنبيهات**: بطاقة على الرئيسية، أو شريط فوق التطبيقات الأخرى، قبل كل صلاة.
-- **الجمعة ورمضان**: تتغير الشاشة وحدها؛ الجمعة مكان الظهر مع تذكير بسورة الكهف، والإفطار والسحور في رمضان.
+- **الجمعة ورمضان**: تتغير الشاشة وحدها؛ الجمعة مكان الظهر مع تذكير بسورة الكهف، والإفطار والسحور في رمضان. ومن أول رجب تعدّ الرئيسية الأيام إلى رمضان.
 - **إذاعة القرآن الكريم**: من القاهرة (98.2 إف إم) افتراضيًا، بث مباشر، وأعمدة تتحرك مع صوت التلاوة نفسه. تتوقف
   للأذان ثم تُستأنف، ويمكن إطفاء الشاشة أثناء الاستماع لتوفير الكهرباء. ومن الإعدادات ← الإذاعة ← المحطة:
   إذاعات القرآن الكريم من نابلس وشباب إف إم وقطر وعُمان والأردن والسعودية، أو قناة أحد القرّاء العشرة على مدار الساعة.
@@ -100,7 +105,7 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
 ## This fork: Afnon for a TCL TV
 
 **This fork** ([alequab](https://github.com/alequab/afnon-android-tv-launcher)) is built on [egyjs's Afnon](https://github.com/egyjs/afnon-android-tv-launcher),
-0.10 and later, with these additions, tried on a TCL TV:
+0.12, with these additions, tried on a TCL TV:
 
 - **Fasting reminders after each prayer** of the five before a fast's suhoor: Fajr, Dhuhr and Asr of the day before,
   then its Maghrib and Isha. Each says which day it is (first, second or last White Day, the day of Dhul-Hijjah), its
@@ -113,13 +118,10 @@ Arabic first (RTL), English and Indonesian · Offline prayer times for 245 citie
   chip and one banner, and nothing installs until you press Update now (or Settings → Device → Afnon updates).
 - **The day in detail**: the forbidden times, the chosen and necessity times for Asr and Isha, Duha and the last
   third of the night, in three looks, each with its hadith and source.
-- **Days to Ramadan**: from 1 Rajab the arch counts the days left, and on Fridays shows them with the Al-Kahf reminder.
 - **A text size that fits**: suggested from the screen's size and how far you sit, with a preview of Home.
 - **Colours before you save them**: each one is on the whole screen as the remote reaches it, and only OK saves it.
 - **Radio stations**: the list opens on your station, with the reciters beside it. It stays open while the radio plays, so you
   can try one station after another.
-- **A stray OK doesn't stop the adhan**: the call to prayer and Home's reminder card ignore OK and Back for their first two and
-  a half seconds, because a press then was meant for what was on the screen before them.
 - **Live from Makkah and Madinah**, in `afnon-live.apk` only: on Home or full screen. Its sound goes on in Afnon's other screens,
   it comes back after the adhan, and it starts with the mosque you watched last.
 - **Faster and lighter**: on the TCL TV it was tested on, it opens in 0.6 seconds instead of 2 and uses 21% less memory.
@@ -206,8 +208,7 @@ Afnon started from [cleanyourtv](https://github.com/Gathin23/cleanyourtv):
 
 ![Home in each colour scheme](docs/screenshots/colours.png)
 
-**Colours.** Settings → Display → Colours: lapis (the default), emerald, deep emerald, turquoise, burgundy, plum
-and kiswa black, with the same gold and text; the last is burgundy in Arabic.
+**Colours.** Settings → Display → Colours.
 
 The pictures are drawn by the app's own code on a PC, with example apps and Cairo's times. The Live button in the header is in
 `afnon-live.apk` only.
@@ -215,25 +216,22 @@ The pictures are drawn by the app's own code on a PC, with example apps and Cair
 ## Features
 
 - **Prayer times, fully offline.** Calculated on the TV with
-  [adhan-java](https://github.com/batoulapps/adhan-java). It ships with 245 cities in 45 countries across
-  the Arab world, Asia, Europe, the Americas, Africa and Oceania, picked by region, then country, then city. Each
-  city starts on the method and Asr school its mosques use; you can still choose the calculation method (Egyptian,
-  Umm al-Qura, MWL, Karachi, Oman's Ministry of Awqaf, Morocco's Ministry of Habous and more), the Asr school
-  (Shafi'i or Hanafi) and a Hijri date offset. Oman's cities start on the Ministry of Awqaf's method, fitted to its
-  [published timetable](https://www.mara.gov.om/arabic/calendar_page1.asp) so every prayer is within a minute or two
-  of it (see `Method.OMAN_AWQAF`). Morocco's start on the Ministry of Habous's rules, recovered from its
-  [timetables](https://habous.gov.ma) (see `Habous`); Morocco has kept GMT all year since 20 September 2026, so a TV
-  with older time-zone data needs a GMT+0 zone until its firmware updates. The Hijri date and Ramadan mode always
-  use the Umm al-Qura calendar, so where local moon sighting differs (the United States, for one) set the offset.
+  [adhan-java](https://github.com/batoulapps/adhan-java): 245 cities in 45 countries, each starting on the method
+  and Asr school its mosques use. You can change the method, the Asr school (Shafi'i or Hanafi) and a Hijri date
+  offset. Oman and Morocco follow their ministries' timetables
+  ([Oman](https://www.mara.gov.om/arabic/calendar_page1.asp), [Morocco](https://habous.gov.ma)); a TV with time-zone
+  data older than 20 September 2026 needs a GMT+0 zone in Morocco. The Hijri date and Ramadan mode use the Umm
+  al-Qura calendar, so where moon sighting differs, set the offset.
 - **Qibla and room direction.** The Qibla bearing from your city, and a one-time "which way does
   the TV face" setting, so the screen can say *"Qibla is behind you"*.
 - **The adhan.** 16 voices to choose from, plus a separate Fajr adhan. If the TV is muted or at
   zero, the volume comes up for the adhan and goes back afterwards. It comes over the screensaver too. In Settings,
-  each voice plays as you move to it in the list.
+  each voice plays as you move to it in the list. The call to prayer and Home's reminder card ignore OK and Back for their
+  first two and a half seconds, because a press then was meant for what was on the screen before them.
 - **Reminders.** A card on Home, or a banner over other apps, 5 to 30 minutes before each prayer. It can
   also say «حان الآن موعد صلاة …», as can the start of a prayer whose adhan is off, and «أوشك وقت صلاة … على الانتهاء» before a
   prayer's time ends. Each lowers whatever is playing for a moment instead of pausing it.
-- **Friday and Ramadan.** Both modes switch themselves on from the date.
+- **Friday and Ramadan.** Both modes switch themselves on from the date. From 1 Rajab, Home counts the days to Ramadan.
 - **Quran Radio.** إذاعة القرآن الكريم from Cairo (98.2 FM) by default, streamed live. Station, on Home's
   radio card or in Settings → Radio, picks another. While the radio plays its list stays open, to try one after another:
   - Quran radios: Nablus, Shabab FM Quran (Nablus), Qatar 1 and 2, Oman, Jordan, and from the Saudi Broadcasting
@@ -417,6 +415,7 @@ Some of this is TCL-specific. Each piece fails quietly on other brands:
 - TCL remotes send Settings as `KEYCODE_NOTIFICATION` and the browser key as code `4159`.
 - The remote buttons go through TCL's own button remapping (`TclKeys.java`), so the accessibility
   service doesn't filter keys and holding Volume keeps changing it. Elsewhere the service filters keys itself.
+  Afnon changes only its own entries there; TCL's and other apps' button mappings are left alone.
 - `install.sh` grants TCL's `APP_AUTO_START` so the remote buttons service survives a reboot.
 - Android's `screen_brightness` setting does nothing on this TV, because TCL drives the backlight
   itself.
@@ -449,8 +448,6 @@ launcher off behind its safety switch). Notes:
 - The remote's Input button sends Source (`KEYCODE_TV_INPUT`, 178) and opens Afnon's Inputs panel, which
   starts with the TV channels.
 - Holding Volume and the Audio Only screen-off have not been checked there yet.
-- Free memory matters on this 1.8 GB set: a screen-mirroring app stuck at full CPU (AirScreen) had filled
-  RAM and swap and froze other apps before Afnon was installed.
 
 ## Project layout
 

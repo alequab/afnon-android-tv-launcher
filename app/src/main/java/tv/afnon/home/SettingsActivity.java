@@ -175,6 +175,7 @@ public class SettingsActivity extends Screen {
         preview.addView(previewValue);
         lineHeight(previewValue, 1.2f);
         ((LinearLayout.LayoutParams) previewValue.getLayoutParams()).topMargin += Ui.ipx(6);
+        preview.setClipToPadding(false);   // the tail of a time's م
         place(preview, 96, 1080 - 56 - 124, 424, 124);
 
         sectionLabel = caps(text(ui400, 22, Tokens.MIST_400));
@@ -681,6 +682,13 @@ public class SettingsActivity extends Screen {
         super.onPause();
     }
 
+    /** As an open list closes (Screen), a choice left half made is let go, as Back does. */
+    @Override
+    protected void onStop() {
+        if (editing != null) stopEditing(false);
+        super.onStop();
+    }
+
     private String[] digits(String[] s) {
         String[] out = new String[s.length];
         for (int i = 0; i < s.length; i++) out[i] = t.d(s[i]);
@@ -725,6 +733,9 @@ public class SettingsActivity extends Screen {
         line.setPadding(Ui.ipx(28), 0, Ui.ipx(28), 0);
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
+        // The lines' tails reach just past this box, and the row's.
+        words.setClipChildren(false);
+        line.setClipChildren(false);
         r.label = text(ui500, 26, Tokens.PLASTER_100);
         r.help = text(ui400, 20, Tokens.PLASTER_100);
         r.help.setSingleLine(true);
