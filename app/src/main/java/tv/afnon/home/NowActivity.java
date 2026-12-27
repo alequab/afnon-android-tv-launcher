@@ -16,10 +16,10 @@ import java.util.Date;
 
 /**
  * The call to prayer (design/Home.dc.html, mode "now"): over whatever was on, the arch, حي على الصلاة, the prayer
- * and its time, and the adhan, which starts by itself (Settings → Adhan). After a short pause ({@link #PAUSE_MS}) the
- * focused button stops or plays it again; Back or Dismiss closes, and so does leaving the screen. It closes by itself 1, 5 or 10 minutes after it
- * opens, or when the adhan ends (Settings → Reminders → Close the call screen; 10 minutes by default). It runs in
- * its own task, so closing returns to the app that was playing.
+ * and its time, and the adhan, which starts by itself (Settings → Adhan). After a short pause ({@link #stray}) the
+ * focused button stops or plays it again; Back or Dismiss closes, and so does leaving the screen. It closes by itself
+ * 1, 5 or 10 minutes after it opens, or when the adhan ends (Settings → Reminders → Close the call screen; 10 minutes
+ * by default). It runs in its own task, so closing returns to the app that was playing.
  *
  * <p>Opened with the TV in standby (Settings → Reminders → Turn the TV on for the adhan), it turns the screen on
  * (turnScreenOn in the manifest), and when it closes by itself, or with Back or Dismiss, it asks for standby again
@@ -140,7 +140,7 @@ public class NowActivity extends Screen {
         super.onResume();
         if (ready) return;
         tick.removeCallbacks(takeKeys);
-        tick.postDelayed(takeKeys, PAUSE_MS);
+        tick.postDelayed(takeKeys, Tokens.MOTION_KEY_PAUSE_MS);
     }
 
     /**

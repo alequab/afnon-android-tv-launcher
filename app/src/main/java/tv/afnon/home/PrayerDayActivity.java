@@ -16,8 +16,9 @@ import java.util.List;
 /**
  * Prayer day (design/PrayerDay.dc.html), opened with OK on the arch: the six times with their status and an
  * adhan bell each, and the Qibla. Up/Down move through the rows, Up from the first reaches the Home pill, OK on
- * a row turns its adhan on or off, Back returns Home. Toward the end side, the Qibla panel's room-direction
- * button opens a picker (with a how-to tip) for the way the viewer faces, so the dial can point from the sofa.
+ * a row opens its adhan's two choices, on and off, Back returns Home. Toward the end side, the Qibla panel's
+ * room-direction button opens a picker (with a how-to tip) for the way the viewer faces, so the dial can point from
+ * the sofa.
  */
 public class PrayerDayActivity extends Screen {
 
@@ -36,6 +37,11 @@ public class PrayerDayActivity extends Screen {
     private FocusTile roomButton;
     /** The row focus returns to from the Qibla side. */
     private int lastRow;
+    /**
+     * The row whose adhan is being chosen: the list gives it the focus back. Not lastRow: closed, the first row that can be
+     * focused again is given the focus at once.
+     */
+    private int bellRow;
     // Room-direction picker, shown over the screen while open.
     private FrameLayout picker;
     private QiblaView pickerDial;
@@ -202,9 +208,6 @@ public class PrayerDayActivity extends Screen {
             paintRow(i);
         });
     }
-
-    /** The row whose list is open. Not lastRow: closed, the first row to be focusable again is given the focus at once. */
-    private int bellRow;
 
     @Override
     LinearLayout hintLine() {

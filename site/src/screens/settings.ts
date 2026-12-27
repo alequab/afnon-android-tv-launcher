@@ -65,7 +65,7 @@ const minutesAr = (n: number) => (n === 1 ? 'دقيقة واحدة' : n === 2 ? 
 export const stationChoice = (t: Text, s: Station) => (s.reciter ? t.station(s) : t.station(s) + t.sep() + t.stationWhere(s));
 const radioRowHelp = (t: Text, s: Station) => t.stationWhere(s) + (t.ar ? ' · تحتاج إلى الإنترنت' : ' · needs the internet');
 const radioDarkHelp = (t: Text) =>
-  t.d(t.ar ? 'توفير الكهرباء: تنطفئ الشاشة وتستمر الإذاعة · أي زر يعيدها' : 'Saves power: the screen goes dark, the radio keeps playing · any key brings it back');
+  t.d(t.ar ? 'تستمر الإذاعة · أي زر يعيد الشاشة' : 'The radio plays on · any key wakes it');
 export const voiceName = (t: Text, id: string | undefined, fallback: string) => {
   const v = VOICES.find((x) => x.id === (id ?? fallback)) ?? VOICES[0];
   return t.ar ? v.ar : v.en;

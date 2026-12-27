@@ -21,11 +21,13 @@ const L = ar
       tvLabel: 'معاينة شاشة التلفاز', keys: 'الأسهم للتنقل · Enter موافق · Esc رجوع',
       plain: 'دون البث المباشر', installer: 'مثبّت الهاتف', releases: 'الإصدارات', upstream: 'أفنون الأصلي من egyjs',
       install: 'التثبيت', fork: 'اشتقاق alequab', skipText: 'الانتقال إلى النص', phone: 'المعاينة أوضح على شاشة أعرض أو بعد تدوير الهاتف.',
+      qr: 'للتثبيت بلا حاسوب: امسح الرمز بهاتف أندرويد على شبكة الواي فاي نفسها التي عليها التلفاز، لتنزيل مثبّت الهاتف.', qrAlt: 'رمز QR لتنزيل مثبّت الهاتف',
       foot: 'مجاني ومفتوح المصدر (MIT). المعاينة لا ترسل أي بيانات، وإعداداتك تُحفظ في هذا المتصفح فقط.' }
   : { download: 'Download Afnon (APK)', source: 'Source on GitHub', screens: 'Screens', lang: 'العربية', skip: 'Skip to the screen',
       tvLabel: 'TV screen preview', keys: 'Arrows move · Enter is OK · Esc is Back',
       plain: 'Without live', installer: 'Phone installer', releases: 'Releases', upstream: "egyjs's original Afnon",
       install: 'Install', fork: "alequab's fork", skipText: 'Skip to the text', phone: 'The preview reads better on a wider screen, or with the phone turned sideways.',
+      qr: 'No computer needed: scan the code with an Android phone on the same Wi-Fi as the TV to download the phone installer.', qrAlt: 'QR code to download the phone installer',
       foot: 'Free and open source (MIT). This preview sends no data; your settings stay in this browser.' };
 // The opening every page of this fork starts with (github-rules, own-repos 1): one Kufic picture, both lines in alt.
 const opening = 'بسم الله الرحمن الرحيم، والصلاة والسلام على رسول الله';
@@ -40,7 +42,7 @@ const jsonLd = {
   inLanguage: ['ar', 'en'],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   license: 'https://opensource.org/licenses/MIT',
-  downloadUrl: APK,
+  downloadUrl: INSTALLER,
   codeRepository: REPO,
   screenshot: ogImage,
   url: abs(href('', lang)),
@@ -110,6 +112,11 @@ const jsonLd = {
     </nav>
 
     {!page.textFirst && <About page={page} lang={lang} />}
+
+    <figure class="install-qr">
+      <a href={INSTALLER}><img src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'installer-qr.png'} alt={L.qrAlt} width="180" height="180" loading="lazy" /></a>
+      <figcaption>{L.qr}</figcaption>
+    </figure>
   </main>
 
   <footer class="foot">
@@ -158,6 +165,9 @@ const jsonLd = {
   }
   .opening { text-align: center; padding: var(--space-4) var(--gutter) 0; }
   .opening img { max-width: 100%; height: auto; }
+  .install-qr { text-align: center; margin: var(--space-6) 0; }
+  .install-qr img { background: #fff; padding: 10px; border-radius: var(--radius-tile); }
+  .install-qr figcaption { max-width: 42em; color: var(--color-mist-400); font-size: 16px; margin: var(--space-2) auto 0; text-wrap: balance; }
   .foot { border-top: 1px solid var(--color-line-soft); padding: var(--space-5) var(--gutter); text-align: center; color: var(--color-mist-400); font-size: 16px; }
   .foot p a { display: inline-block; padding: 12px 4px; }
   .foot .sacred { font-size: 24px; }

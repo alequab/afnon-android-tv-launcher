@@ -4,11 +4,18 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.widget.ImageView;
 
 import java.text.Collator;
@@ -148,7 +155,10 @@ final class Apps {
         return c.getSharedPreferences("afnon", Context.MODE_PRIVATE);
     }
 
-    /** At most {@link #FAVOURITES_MAX}, in Home order. Uninstalled ones are kept, so a reinstall brings them back. */
+    /**
+     * The saved favourites, in Home order. Uninstalled ones are kept, so a reinstall brings them back; with those
+     * there may be more than the {@link #FAVOURITES_MAX} Home shows.
+     */
     static List<String> favourites(Context c) {
         String s = prefs(c).getString("favourites", null);
         if (s == null) return new ArrayList<>(Arrays.asList(DEFAULT_FAVOURITES));
@@ -171,8 +181,21 @@ final class Apps {
         return out;
     }
 
-    static void saveFavourites(Context c, List<String> favs) {
-        prefs(c).edit().putString("favourites", TextUtils.join(",", favs)).apply();
+    /**
+     * Saves Home's row as someone arranged it. A saved app that isn't installed just now was never on the row for
+     * them to remove, so it keeps its place and comes back with a reinstall.
+     */
+    static void saveFavourites(Context c, List<String> shown) {
+        List<String> out = new ArrayList<>(shown);
+        // The defaults are not anyone's choice: only what was saved is kept.
+        if (prefs(c).contains("favourites")) {
+            List<String> installed = installed(c), saved = favourites(c);
+            for (int i = 0; i < saved.size(); i++) {
+                String p = saved.get(i);
+                if (!installed.contains(p) && !out.contains(p)) out.add(Math.min(i, out.size()), p);
+            }
+        }
+        prefs(c).edit().putString("favourites", TextUtils.join(",", out)).apply();
     }
 
     // ---------------------------------------------------------------- one app
@@ -195,6 +218,40 @@ final class Apps {
         } catch (PackageManager.NameNotFoundException e) {
             return null;
         }
+    }
+
+    /** The app's icon at its largest density, for Home's icons-only favourites; null if it has none of its own. */
+    static Drawable largeIcon(Context c, String pkg) {
+        if (pkg == null) return null;
+        try {
+            PackageManager pm = c.getPackageManager();
+            ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
+            if (info.icon == 0) return null;
+            return pm.getResourcesForApplication(info).getDrawableForDensity(info.icon, DisplayMetrics.DENSITY_XXXHIGH, null);
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Whether an icon fills its square, so it can be a tile by itself. A round one, one with a clear background or
+     * margins, or one that isn't square doesn't: it is drawn small and looked at near its corners and sides. Corners
+     * as round as a tile's still count as filled.
+     */
+    static boolean fillsSquare(Drawable d) {
+        if (d == null || d.getIntrinsicWidth() != d.getIntrinsicHeight()) return false;
+        int size = 48, last = size - 1, side = 2, corner = 5, mid = size / 2;
+        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Rect was = d.copyBounds();
+        d.setBounds(0, 0, size, size);
+        d.draw(new Canvas(b));
+        d.setBounds(was);
+        int[][] at = {{corner, corner}, {last - corner, corner}, {corner, last - corner}, {last - corner, last - corner},
+            {side, mid}, {last - side, mid}, {mid, side}, {mid, last - side}};
+        boolean fills = true;
+        for (int[] p : at) fills &= Color.alpha(b.getPixel(p[0], p[1])) > 200;
+        b.recycle();
+        return fills;
     }
 
     /**

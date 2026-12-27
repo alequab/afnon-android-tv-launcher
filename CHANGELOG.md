@@ -4,9 +4,148 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+Built on egyjs's 0.12: everything under 0.12, 0.11.2, 0.11.1 and 0.11 below is in it. Much of that began in this fork. New to a TV
+that has 0.10.0.2:
+
+### Fixed
+- Home no longer closes when Down is pressed while nothing is focused.
+- Settings: a choice being changed (◀▶, before OK) is dropped when you leave with the Home key. It was still there when you came
+  back, and the next OK saved it.
+- Arranging the favourites keeps the saved apps that aren't installed just now.
+- TCL remote buttons: Afnon changes only its own. It used to clear the ones that the TV or other apps had set.
+
+### Added
+- Home counts the days to Ramadan in Indonesian too, and the phone installer speaks Indonesian.
+- A QR code for this fork's phone installer, on the README and on every page of the website.
+
+### Changed
+- Favourites as icons only: larger icons with rounded corners. With six, an icon that fills its square needs no tile.
+
 ### Documentation
 - The README opens in Arabic, its links download this fork's files, and its pictures are drawn again from 0.10.0.2. The website,
   the tested TVs, the credits, the design system and the contributor guide follow 0.10.0.2 too.
+
+## [0.12] - 2026-12-25
+
+### Fixed
+- The adhan voices: the list opens in silence, and a voice plays when you move to it. It used to play the current adhan
+  aloud as it opened, at any hour.
+- Arabic: the titles of lists keep the marks above their letters (the hamza of «أذان الفجر», the shadda of «القرّاء»), and
+  «الحقيقي» under the Qibla the dots of its ي. On a 720p TV three labels in Settings lost those dots too.
+- Settings → Radio, in English and Indonesian: the help under Screen off while listening fits its line. It stopped in the
+  middle of a word, before saying that any key brings the screen back. In Indonesian the row's long choices also wrapped
+  its name and pushed the help out of the row; two of them are shorter.
+- Screensaver: the widest times stay on one line, a little smaller. 10:00 م or 10:00 PM broke into two (13 minutes a day in
+  Arabic with Western digits, 32 in English and Indonesian) and pushed the last line out of the arch.
+- The adhan while Afnon's screensaver shows: closing it could put the TV to sleep instead of opening the call, on TVs
+  that sleep once their idle time is over. Afnon now wakes the TV first.
+- The call to prayer and Home's reminder: as either comes up, OK and Back do nothing for two and a half seconds and no
+  button is lit. They were meant for what was on: an OK pressed just then stopped the adhan as it began, a Back closed
+  its screen, and on Home the reminder closed unread.
+- Today & Qibla: OK on a prayer opens its adhan's two choices, on the one it has now, so an extra OK changes nothing. One
+  OK used to turn it off, and the screen opens on the next prayer: a double press on Home's button silenced that adhan
+  until someone turned it on again. Sunrise, which has no adhan, no longer shows a bell.
+- The Home key closes what is open over Home: the radio's card, its station list and the inputs. It did nothing while one
+  of them was open.
+- Settings: a list, or a choice being changed, closes when you leave with the Home key. It was still there when you came
+  back, even hours later, and the next OK saved it: another calculation method, for one.
+- TCL remote buttons: when a button was let go and taken again within a second, two delayed writes ran in turn: the
+  first put the saved TCL entry back and deleted its copy, the second wrote Afnon's over it, and the saved entry was
+  lost. A newer write now replaces the one still waiting. Found in the review of #41.
+
+### Added
+- Home: from 1 Rajab the second line of the arch counts the days to Ramadan («رمضان بعد 45 يومًا»), by the Hijri date above
+  it with its adjustment. On a Friday it stands beside «سورة الكهف اليوم», and so does the suhoor on a Ramadan Friday, which
+  Al-Kahf used to hide by day.
+- Website pages for mosques, Ramadan 1448, and TCL / Xiaomi / Sony / Hisense TVs (Arabic and English).
+- The phone installer now speaks Indonesian, like the launcher (it was Arabic and English only).
+
+### Changed
+- Favourites as icons only: larger icons with rounded corners. With six, an icon that fills its square needs no tile.
+- Website and listings now lead with installing from your phone (the phone installer), with the APK as the
+  developers' link, and say the current numbers: 245 cities in 45 countries, 16 adhan voices, 19 Quran radio
+  stations and reciters, Arabic, English and Indonesian.
+
+## [0.11.2] - 2026-12-24
+
+### Fixed
+- TCL remote buttons: Afnon emptied every entry in TCL's key remapping that it didn't map itself, including
+  TCL's own and other apps', so those buttons stopped working. It now changes only its own entries, saves a TCL
+  entry it takes over, and puts it back when it lets that button go. `tools/restore.sh` does the same instead of
+  deleting the whole list. Reported by the Awan TV project (discussion #36).
+
+## [0.11.1] - 2026-12-24
+
+### Fixed
+- Android 8: Home and Today & Qibla crashed as they opened. They called `TextView.setLineHeight`, which is Android 9's; now
+  older versions get the same line spacing another way.
+- Settings → Calculation method names only the prayers a method adds minutes to. Most add one to Dhuhr alone, but the
+  line said Dhuhr, Asr and Maghrib. The times themselves were right.
+- Inputs in night mode: the focused row's words and dot take the focus colour (`focus.text`), not lapis, which is nearly
+  black on night mode's focus fill (1.5:1, now 6.5:1). By day nothing changes.
+- Ramadan on Home: by day the arch says the suhoor it shows is tomorrow's, and shows none on the last day (it named a
+  suhoor for Eid's morning). A Ramadan Friday keeps «سورة الكهف اليوم» until Maghrib. The Maghrib that begins the first
+  night is no longer tagged «الإفطار», and the last day's keeps its tag in the evening.
+- Arabic key hints put «OK» before what it does, as «رجوع» already was: a hint starting with Latin letters was laid out
+  left to right. All apps' hold hint names OK, as in English. In Arabic lines the ° follows its number, and the room
+  direction's keys use the chosen digits.
+- Today & Qibla: with the room direction set, the big number is how far to turn from the TV, as the needle and the words
+  under it already were. It stayed the bearing from north, so 157° could stand beside «القبلة أمامك».
+- Arabic: the dots of a final «ي» and marks above a letter are no longer cut («الوضع الليلي» read «الليلى»). A single line's box
+  stopped at the font's own height, and Arabic draws past it. Nothing moves.
+
+## [0.11] - 2026-12-24
+
+### Added
+- Settings → Display → **Colours**: lapis (as before, the default), emerald, deep emerald, turquoise, burgundy,
+  plum or kiswa black on every screen, each with a sample of its colours in the list. Only the ground, surfaces
+  and grey-blue text change; gold, plaster text and the calligraphy stay. Each keeps the lightness of the lapis
+  colour it replaces, so text keeps its contrast, and the star lattice is a little stronger where gold shows less
+  on the ground, so it stands out as on lapis. Night mode keeps its own palette over any of them. The web preview
+  has the same row.
+- `afnon-mihrab/tokens.themes.json`: the schemes, as overrides of `tokens.json` like `tokens.night.json`.
+  `npm run tokens` puts each into `Tokens.java` (`Tokens.use(theme, night)`, `Tokens.THEMES`) and the site's
+  CSS (`.tv[data-theme]`).
+- American English when the city in Location is in the United States: favorites and colors, and dates as
+  "December 21, 2026". Elsewhere English stays British, as before. Settings switches as soon as the city changes.
+- Settings → Display → **Screensaver**: the Quran's verses instead of the next prayer (which stays the default),
+  one after another from the first surah to the last or in the order of revelation, round to the start at the end.
+  Each order carries on from the last verse it showed, or starts from a surah picked from a list. Each verse is in
+  Amiri as large as fits, with its reference and, in English, the Saheeh International translation, stays as long as
+  it takes to read (20 s to 2 min) and has a spot of its own, so nothing burns in. **Time and next prayer under the
+  verse** can be turned off.
+- **Verse of the day** in the same list: one verse all day, the next one tomorrow, by the TV's date alone. It moves to
+  a new spot every minute.
+- The Quran text is Tanzil's (`assets/quran/quran-simple.txt`, CC BY 3.0, never edited), with its surah names and
+  order of revelation in `Mushaf`. The translation isn't in the source (Tanzil: non-commercial use only):
+  `tools/fetch-translation.sh` downloads it, from `install.sh` and the release steps in `gh.md`. Without it the
+  verses show in Arabic only.
+- Up to six favourites, all on Home at once. All apps' hold-OK menu has **Add to favourites** (while there are
+  fewer than six) and, on a favourite when there are more than four, **Remove from favourites**. Home's row fits
+  the number chosen: four look exactly as before, five or six share the same width with narrower tiles, and the
+  header's buttons go down to (and come back up from) the row's second, next-to-last and last tile.
+- Settings → Display: **Favourites as icons only**. Each favourite shows its icon alone, larger; the focused app's
+  name is in the key hints, and every favourite tile has the app's name for TalkBack.
+- Phone installer: **Your favourites** offers up to six on a TV with this release (four on older ones), and keeps
+  the five or six already chosen on the TV.
+- **Bahasa Indonesia.** Settings → Display & language → Language now offers Indonesia, and "TV" picks it when the
+  TV's language is Indonesian. Every screen is translated (`TextId`), with Kemenag/KBBI spelling for the prayers
+  (Subuh, Zuhur, Asar, Magrib, Isya) and the Hijri months, Indonesian dates and weekdays, and Indonesian country
+  names in Location. Surah names follow Kemenag too. What's new, radio stations, adhan voices and the screensaver's
+  verse translation stay in English. The phone installer's `SetupProvider` accepts `locale=id` (API 2).
+
+### Fixed
+- Today & Qibla: the next-prayer name and countdown in the arch, and the key hints, sit exactly where Home has
+  them, so they no longer jump when you open the screen and go back.
+- Home no longer crashes on D-pad Down when nothing has focus.
+- Arranging favourites (All apps or the phone installer) keeps the saved apps that aren't installed just now, so a
+  reinstall brings them back.
+- Phone installer: Indonesian can be chosen, on a TV whose Afnon has it.
+- The cleanup list no longer offers Android's VPN, certificate and hotel Wi-Fi sign-in packages.
+- `tools/fetch-translation.sh` leaves no half download in assets; `tools/install.sh` is executable again.
+
+### Changed
+- `SetupProvider.API` 2: `apps` rows' `fav` is 0–5 and `favourites` takes up to six packages.
 
 ## [0.10.0.2] - 2026-12-25
 
@@ -215,52 +354,7 @@ The fasting reminders and what came with them were in 0.9.0.1.
 - `SetupProvider.API` 4: this fork's 2 (`wifi_name`) and 3 (`update_channel`) together with egyjs's 2 (six favourites,
   `locale=id`).
 
-From egyjs's main, after 0.10:
-
-### Added
-- Settings → Display → **Colours**: lapis (as before, the default), emerald, deep emerald, turquoise, burgundy,
-  plum or kiswa black on every screen, each with a sample of its colours in the list. Only the ground, surfaces
-  and grey-blue text change; gold, plaster text and the calligraphy stay. Each keeps the lightness of the lapis
-  colour it replaces, so text keeps its contrast, and the star lattice is a little stronger where gold shows less
-  on the ground, so it stands out as on lapis. Night mode keeps its own palette over any of them. The web preview
-  has the same row.
-- `afnon-mihrab/tokens.themes.json`: the schemes, as overrides of `tokens.json` like `tokens.night.json`.
-  `npm run tokens` puts each into `Tokens.java` (`Tokens.use(theme, night)`, `Tokens.THEMES`) and the site's
-  CSS (`.tv[data-theme]`).
-- American English when the city in Location is in the United States: favorites and colors, and dates as
-  "December 21, 2026". Elsewhere English stays British, as before. Settings switches as soon as the city changes.
-- Settings → Display → **Screensaver**: the Quran's verses instead of the next prayer (which stays the default),
-  one after another from the first surah to the last or in the order of revelation, round to the start at the end.
-  Each order carries on from the last verse it showed, or starts from a surah picked from a list. Each verse is in
-  Amiri as large as fits, with its reference and, in English, the Saheeh International translation, stays as long as
-  it takes to read (20 s to 2 min) and has a spot of its own, so nothing burns in. **Time and next prayer under the
-  verse** can be turned off.
-- **Verse of the day** in the same list: one verse all day, the next one tomorrow, by the TV's date alone. It moves to
-  a new spot every minute.
-- The Quran text is Tanzil's (`assets/quran/quran-simple.txt`, CC BY 3.0, never edited), with its surah names and
-  order of revelation in `Mushaf`. The translation isn't in the source (Tanzil: non-commercial use only):
-  `tools/fetch-translation.sh` downloads it, from `install.sh` and the release steps in `gh.md`. Without it the
-  verses show in Arabic only.
-- Up to six favourites, all on Home at once. All apps' hold-OK menu has **Add to favourites** (while there are
-  fewer than six) and, on a favourite when there are more than four, **Remove from favourites**. Home's row fits
-  the number chosen: four look exactly as before, five or six share the same width with narrower tiles, and the
-  header's buttons go down to (and come back up from) the row's second, next-to-last and last tile.
-- Settings → Display: **Favourites as icons only**. Each favourite shows its icon alone, larger; the focused app's
-  name is in the key hints, and every favourite tile has the app's name for TalkBack.
-- Phone installer: **Your favourites** offers up to six on a TV with this release (four on older ones), and keeps
-  the five or six already chosen on the TV.
-- **Bahasa Indonesia.** Settings → Display & language → Language now offers Indonesia, and "TV" picks it when the
-  TV's language is Indonesian. Every screen is translated (`TextId`), with Kemenag/KBBI spelling for the prayers
-  (Subuh, Zuhur, Asar, Magrib, Isya) and the Hijri months, Indonesian dates and weekdays, and Indonesian country
-  names in Location. Surah names follow Kemenag too. What's new, radio stations, adhan voices and the screensaver's
-  verse translation stay in English. The phone installer's `SetupProvider` accepts `locale=id` (API 2).
-
-### Fixed
-- Today & Qibla: the next-prayer name and countdown in the arch, and the key hints, sit exactly where Home has
-  them, so they no longer jump when you open the screen and go back.
-
-### Changed
-- `SetupProvider.API` 2: `apps` rows' `fav` is 0–5 and `favourites` takes up to six packages.
+From egyjs's main, after 0.10: what is under 0.11 above, before its last fixes.
 
 ## [0.10] - 2026-12-11
 
@@ -639,6 +733,10 @@ First public release.
 - Arabic (RTL) first, with English.
 
 [Unreleased]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.2...tcl-live
+[0.12]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.11.2...v0.12
+[0.11.2]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.11.1...v0.11.2
+[0.11.1]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.11...v0.11.1
+[0.11]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.10...v0.11
 [0.10.0.2]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.10.0.1...v0.10.0.2
 [0.10.0.1]: https://github.com/alequab/afnon-android-tv-launcher/compare/v0.9.0.1...v0.10.0.1
 [0.10]: https://github.com/egyjs/afnon-android-tv-launcher/compare/v0.9...v0.10

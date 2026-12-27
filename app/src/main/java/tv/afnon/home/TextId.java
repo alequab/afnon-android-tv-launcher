@@ -85,6 +85,7 @@ final class TextId extends Text {
     @Override String jumuah() { return "Jumat"; }
     @Override String kahf() { return "Surah Al-Kahfi hari ini"; }
     @Override String kahfShort() { return "Al-Kahfi hari ini"; }
+    @Override String ramadanIn(int days) { return days == 1 ? "Ramadan besok" : d("Ramadan " + days + " hari lagi"); }
     @Override String iftarIn() { return "BERBUKA DALAM"; }
     @Override String iftar() { return "Berbuka"; }
     @Override String iftarTag() { return "BERBUKA"; }
