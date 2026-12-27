@@ -77,7 +77,10 @@ public final class MainActivity extends Activity {
 
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Ui.LAPIS_900);
+        // Ui.column lets Arabic's tails out of their boxes; here that let the whole page scroll over the stages and under the buttons.
+        root.setClipChildren(true);
         stages = Ui.row(this);
+        stages.setGravity(Gravity.TOP);   // the bars stay level when a stage's name takes two lines
         stages.setPadding(dp(20), dp(18), dp(20), dp(6));
         root.addView(stages, Ui.wide(this, 0));
         scroll = new ScrollView(this);
@@ -782,7 +785,7 @@ public final class MainActivity extends Activity {
                 LinearLayout row = Ui.row(this);
                 row.setGravity(Gravity.TOP);
                 TextView tick = Ui.text(this, "✓", Ui.GOLD_400, 15, Ui.semibold());
-                tick.setPadding(0, 0, dp(10), 0);
+                tick.setPaddingRelative(0, 0, dp(10), 0);
                 row.addView(tick);
                 row.addView(Ui.text(this, summary.get(i), Ui.PLASTER, 15, Ui.medium()), Ui.fill(this));
                 card.addView(row, Ui.wide(this, i == 0 ? 0 : 10));

@@ -52,12 +52,13 @@
     <string name="home_2_title">جهّز الحاسوب</string>
     <string name="home_2_body">على حاسوب بنظام Windows في شبكة التلفاز نفسها ثبّت Node.js، ثم شغّل هذا الأمر لتثبيت أدوات LG:</string>
     <string name="home_3_title">نزّل مشروعين</string>
-    <string name="home_3_body">أفنون LG، وأفنون LG لايت من أجل تسجيلاته. فُكّ ضغطهما على الحاسوب:</string>
+    <string name="home_3_body">أفنون LG، وأفنون LG لايت من أجل تسجيلاته. نزّلهما على الحاسوب وفُكّ ضغطهما:</string>
+    <string name="home_3_then">تحصل على مجلدين: \u200Eafnon-lg-main\u200E و\u200Eafnon-webos-main\u200E.</string>
     <string name="home_4_title">أضف الأذان</string>
-    <string name="home_4_body">التسجيلات بلا ترخيص، ولذلك ليست في التنزيل. افتح PowerShell في مجلد أفنون LG لايت وشغّل هذا الأمر:</string>
-    <string name="home_4_then">ثم انسخ منه مجلد \u200Eapp\\sounds\u200E إلى مجلد app في أفنون LG. بدونه يكون الأذان صامتًا.</string>
+    <string name="home_4_body">التسجيلات بلا ترخيص، ولذلك ليست في التنزيل. افتح PowerShell في المجلد \u200Eafnon-webos-main\u200E وشغّل هذا الأمر:</string>
+    <string name="home_4_then">ثم انسخ منه المجلد \u200Eapp\\sounds\u200E إلى المجلد app في \u200Eafnon-lg-main\u200E. بدونه يكون الأذان صامتًا.</string>
     <string name="home_5_title">ثبّته</string>
-    <string name="home_5_body">اكتب عنوان التلفاز هنا (على التلفاز: الإعدادات › الشبكة)، ثم افتح PowerShell في مجلد أفنون LG وشغّل هذا الأمر:</string>
+    <string name="home_5_body">اكتب عنوان التلفاز هنا (على التلفاز: الإعدادات › الشبكة)، ثم افتح PowerShell في المجلد \u200Eafnon-lg-main\u200E وشغّل هذا الأمر:</string>
     <string name="home_5_then">إذا سألك Windows عن السماح لبرنامج Node بالمرور من جدار الحماية فاسمح له.</string>
     <string name="home_6_title">أطفئ التلفاز وشغّله</string>
     <string name="home_6_body">يفتح أفنون أولًا. وبعد ذلك يعرض على التلفاز كل إصدار جديد. إذا كان أفنون LG لايت على التلفاز أيضًا فاحذفه، وإلا سمعت الأذان مرتين.</string>
@@ -192,7 +193,7 @@
     <string name="cleaning_title">جارٍ التنظيف</string>
     <string name="cleaning">%1$s من %2$s</string>
     <string name="restoring_title">جارٍ إعادة تشغيل التطبيقات</string>
-    <string name="sum_city">مواقيت الصلاة لـ%1$s</string>
+    <string name="sum_city">مواقيت الصلاة في %1$s</string>
     <string name="sum_favourites">المفضلة: %1$s</string>
     <string name="sum_cleaned">أُوقف %1$s من التطبيقات</string>
 

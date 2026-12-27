@@ -84,7 +84,8 @@ final class Lg {
                 command(() -> "npm install -g @webos-tools/cli"));
         step(R.string.home_3_title, words(R.string.home_3_body),
                 link("https://github.com/" + HOME + "/archive/refs/heads/main.zip"),
-                link("https://github.com/" + LITE + "/archive/refs/heads/main.zip"));
+                link("https://github.com/" + LITE + "/archive/refs/heads/main.zip"),
+                words(R.string.home_3_then));
         step(R.string.home_4_title, words(R.string.home_4_body),
                 command(() -> "powershell -ExecutionPolicy Bypass -File tools\\fetch-adhans.ps1"),
                 words(R.string.home_4_then));

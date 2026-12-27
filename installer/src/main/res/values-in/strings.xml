@@ -52,12 +52,13 @@
     <string name="home_2_title">Siapkan komputer</string>
     <string name="home_2_body">Di komputer Windows pada jaringan yang sama dengan TV, pasang Node.js. Lalu jalankan perintah ini untuk alat LG:</string>
     <string name="home_3_title">Unduh dua proyek</string>
-    <string name="home_3_body">Afnon LG, dan Afnon LG Lite untuk rekamannya. Ekstrak keduanya di komputer:</string>
+    <string name="home_3_body">Afnon LG, dan Afnon LG Lite untuk rekamannya. Unduh keduanya di komputer dan ekstrak:</string>
+    <string name="home_3_then">Anda mendapat dua folder: afnon-lg-main dan afnon-webos-main.</string>
     <string name="home_4_title">Tambahkan azan</string>
-    <string name="home_4_body">Rekamannya tidak berlisensi, jadi tidak ada di unduhan. Buka PowerShell di folder Afnon LG Lite dan jalankan ini:</string>
-    <string name="home_4_then">Lalu salin folder app\\sounds-nya ke folder app milik Afnon LG. Tanpanya azan tidak bersuara.</string>
+    <string name="home_4_body">Rekamannya tidak berlisensi, jadi tidak ada di unduhan. Buka PowerShell di folder afnon-webos-main dan jalankan ini:</string>
+    <string name="home_4_then">Lalu salin app\\sounds dari sana ke folder app di afnon-lg-main. Tanpanya azan tidak bersuara.</string>
     <string name="home_5_title">Pasang</string>
-    <string name="home_5_body">Ketik alamat TV di sini (di TV: Pengaturan › Jaringan). Lalu buka PowerShell di folder Afnon LG dan jalankan ini:</string>
+    <string name="home_5_body">Ketik alamat TV di sini (di TV: Pengaturan › Jaringan). Lalu buka PowerShell di folder afnon-lg-main dan jalankan ini:</string>
     <string name="home_5_then">Jika Windows bertanya apakah Node boleh melewati firewall, izinkan.</string>
     <string name="home_6_title">Matikan lalu nyalakan TV</string>
     <string name="home_6_body">Afnon terbuka lebih dulu. Setelah itu, setiap versi baru ditawarkan di TV. Jika Afnon LG Lite juga ada di TV, hapus, atau azan terdengar dua kali.</string>

@@ -54,12 +54,13 @@
     <string name="home_2_title">Prepare the computer</string>
     <string name="home_2_body">On a Windows computer on the TV’s network, install Node.js. Then run this command for LG’s tools:</string>
     <string name="home_3_title">Download two projects</string>
-    <string name="home_3_body">Afnon LG, and Afnon LG Lite for its recordings. Unpack both on the computer:</string>
+    <string name="home_3_body">Afnon LG, and Afnon LG Lite for its recordings. Download both on the computer and unpack them:</string>
+    <string name="home_3_then">You get two folders: afnon-lg-main and afnon-webos-main.</string>
     <string name="home_4_title">Add the adhan</string>
-    <string name="home_4_body">The recordings have no licence, so they aren’t in the download. Open PowerShell in Afnon LG Lite’s folder and run this:</string>
-    <string name="home_4_then">Then copy its app\\sounds folder into Afnon LG’s app folder. Without it the adhan is silent.</string>
+    <string name="home_4_body">The recordings have no licence, so they aren’t in the download. Open PowerShell in the folder afnon-webos-main and run this:</string>
+    <string name="home_4_then">Then copy app\\sounds from there into the app folder of afnon-lg-main. Without it the adhan is silent.</string>
     <string name="home_5_title">Install it</string>
-    <string name="home_5_body">Type the TV’s address here (on the TV: Settings › Network). Then open PowerShell in Afnon LG’s folder and run this:</string>
+    <string name="home_5_body">Type the TV’s address here (on the TV: Settings › Network). Then open PowerShell in the folder afnon-lg-main and run this:</string>
     <string name="home_5_then">If Windows asks to let Node through its firewall, allow it.</string>
     <string name="home_6_title">Turn the TV off and on</string>
     <string name="home_6_body">Afnon opens first. From then on it offers each new version on the TV. If Afnon LG Lite is on the TV too, remove it, or you hear the adhan twice.</string>

@@ -10,6 +10,12 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 - The phone installer can put egyjs's original Afnon on an Android TV too (**Which Afnon**).
 - The website's install page and footer link to all four versions of Afnon.
 
+### Fixed
+- The phone installer: what scrolls stays between the stages and the buttons. In 0.12.0.1 a long page, the first one too, showed
+  under the buttons.
+- The phone installer in Arabic: «مواقيت الصلاة في القاهرة» (it read «لـالقاهرة»), and the ticks on the last page stand clear of their
+  words. In Indonesian the stage bars are level.
+
 ## [0.12.0.1] - 2026-12-27
 
 Built on egyjs's 0.12: everything under 0.12, 0.11.2, 0.11.1 and 0.11 below is in it. Much of that began in this fork. New to a TV
