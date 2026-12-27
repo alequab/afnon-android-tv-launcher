@@ -4,6 +4,18 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 
 ## [Unreleased]
 
+### Added
+- The phone installer asks first which TV you have. For an LG TV it shows the steps for Afnon LG Lite (any LG TV) or Afnon LG
+  (a rooted one), with the TV's address and the newest version already in the commands, and sends them to your computer.
+- The phone installer can put egyjs's original Afnon on an Android TV too (**Which Afnon**).
+- The website's install page and footer link to all four versions of Afnon.
+
+### Fixed
+- The phone installer: what scrolls stays between the stages and the buttons. In 0.12.0.1 a long page, the first one too, showed
+  under the buttons. The installer in that release was replaced with this one (1.2.0) the same evening.
+- The phone installer in Arabic: «مواقيت الصلاة في القاهرة» (it read «لـالقاهرة»), and the ticks on the last page stand clear of their
+  words. In Indonesian the stage bars are level.
+
 ### Documentation
 - The README's Arabic list has every feature of the English one, and its permissions table the two for Wi-Fi. The documents say where
   to open an issue. The website tells of the days to Ramadan and of a second OK on Stop.

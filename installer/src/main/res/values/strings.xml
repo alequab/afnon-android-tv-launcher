@@ -10,6 +10,61 @@
     <string name="stage_connect">Connect</string>
     <string name="stage_install">Install</string>
 
+    <!-- The kind of TV -->
+    <string name="kind_title">Which TV do you have?</string>
+    <string name="kind_lead">Each kind of TV has an Afnon of its own. Pick yours to see its steps.</string>
+    <string name="kind_android">Android TV or Google TV</string>
+    <string name="kind_android_body">TCL, Xiaomi, Sony and others. Afnon is installed from this phone.</string>
+    <string name="kind_lg">LG TV</string>
+    <string name="kind_lg_body">With webOS, LG’s own system. You get the steps to follow.</string>
+    <string name="kind_help_title">Not sure?</string>
+    <string name="kind_help_body">If Google Play is on the TV, it is an Android TV.</string>
+
+    <!-- An LG TV: which one, then its steps (Lg.java) -->
+    <string name="lg_title">Which LG TV?</string>
+    <string name="lg_lead">Afnon has two versions for LG. If you don’t know what a rooted TV is, yours is the first.</string>
+    <string name="lg_sold">Ordinary LG TV</string>
+    <string name="lg_sold_body">Afnon LG Lite: an app you open, with the adhan at prayer time.</string>
+    <string name="lg_rooted">Rooted LG TV</string>
+    <string name="lg_rooted_body">Afnon LG: the TV’s home screen. The TV needs Homebrew Channel.</string>
+    <string name="lg_address">The TV’s address</string>
+    <string name="lg_send">Send the steps to a computer</string>
+
+    <string name="lite_title">Afnon LG Lite</string>
+    <string name="lite_lead">For LG TVs with webOS 5 or newer. Until it is in LG’s store, installing it takes a computer.</string>
+    <string name="lite_store_title">Coming to LG’s store</string>
+    <string name="lite_store_body">LG is reviewing it. Once it is there, search the LG Content Store on the TV for Afnon LG Lite. You won’t need the steps below.</string>
+    <string name="lite_1_title">Turn on Developer Mode</string>
+    <string name="lite_1_body">On the TV, install this app from the LG Content Store:</string>
+    <string name="lite_1_account">Make a free LG developer account here, and sign in with it in the app:</string>
+    <string name="lite_1_then">Then turn this on in the app. The TV restarts:</string>
+    <string name="lite_2_title">Turn on the key server</string>
+    <string name="lite_2_body">Open the app again and turn this on. Note the IP address and the passphrase it shows:</string>
+    <string name="lite_3_title">Prepare the computer</string>
+    <string name="lite_3_body">On a computer on the TV’s network, install Node.js 20 or newer. Then download the .ipk file of the latest release:</string>
+    <string name="lite_4_title">Install it</string>
+    <string name="lite_4_body">Type the TV’s address here. Then run these commands on the computer, in the folder with the file. The third one asks for the passphrase.</string>
+    <string name="lite_5_title">Keep it on the TV</string>
+    <string name="lite_5_body">When Developer Mode ends, the TV removes Afnon. Extend the time in the Developer Mode app.</string>
+
+    <string name="home_title">Afnon LG</string>
+    <string name="home_lead">For rooted LG TVs with webOS 5 or newer. Installing it takes a Windows computer, once.</string>
+    <string name="home_1_title">Root the TV</string>
+    <string name="home_1_body">If it isn’t rooted yet, look up your model and version here. The tool for it installs Homebrew Channel. Rooting is at your own risk: follow the tool’s own steps and warnings.</string>
+    <string name="home_2_title">Prepare the computer</string>
+    <string name="home_2_body">On a Windows computer on the TV’s network, install Node.js. Then run this command for LG’s tools:</string>
+    <string name="home_3_title">Download two projects</string>
+    <string name="home_3_body">Afnon LG, and Afnon LG Lite for its recordings. Download both on the computer and unpack them:</string>
+    <string name="home_3_then">You get two folders: afnon-lg-main and afnon-webos-main.</string>
+    <string name="home_4_title">Add the adhan</string>
+    <string name="home_4_body">The recordings have no licence, so they aren’t in the download. Open PowerShell in the folder afnon-webos-main and run this:</string>
+    <string name="home_4_then">Then copy app\\sounds from there into the app folder of afnon-lg-main. Without it the adhan is silent.</string>
+    <string name="home_5_title">Install it</string>
+    <string name="home_5_body">Type the TV’s address here (on the TV: Settings › Network). Then open PowerShell in the folder afnon-lg-main and run this:</string>
+    <string name="home_5_then">If Windows asks to let Node through its firewall, allow it.</string>
+    <string name="home_6_title">Turn the TV off and on</string>
+    <string name="home_6_body">Afnon opens first. From then on it offers each new version on the TV. If Afnon LG Lite is on the TV too, remove it, or you hear the adhan twice.</string>
+
     <string name="guide_title">Afnon on your TV</string>
     <string name="guide_lead">Install Afnon from this phone in a few minutes, no computer needed. First, four steps on the TV with its remote.</string>
     <string name="g1_title">Open About</string>
@@ -64,7 +119,7 @@
     <string name="t_send">Send to the TV</string>
     <string name="mb_of">%1$s of %2$s MB</string>
     <string name="old_signature_title">Another copy of Afnon is on the TV</string>
-    <string name="old_signature_body">It was signed with a different key, so it can’t be updated in place. Removing it also removes its settings (city, favourites, adhan choices). Remove it and install the latest?</string>
+    <string name="old_signature_body">It is a different build, so this one can’t go over it. Removing it also removes its settings (city, favourites, adhan choices). Remove it and install the one you picked?</string>
     <string name="remove_and_install">Remove and install</string>
     <string name="cancel">Cancel</string>
 
@@ -158,6 +213,9 @@
     <string name="guide_both">TV menus are shown in Arabic and English</string>
     <string name="g3_wireless">If you also see this, turn it on too:</string>
     <string name="build_title">Which Afnon</string>
+    <string name="build_fork">alequab’s fork</string>
+    <string name="build_original">egyjs’s original</string>
+    <string name="build_original_help">The Afnon this fork is built on, from egyjs’s latest release. It has no live Makkah and Madinah.</string>
     <string name="build_live">With live Makkah and Madinah</string>
     <string name="build_plain">Without live</string>
     <string name="channel_stable">Stable</string>

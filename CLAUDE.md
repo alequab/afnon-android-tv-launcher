@@ -127,6 +127,8 @@ the TV; both tools skip a step whose check passes and require it to pass after t
 cities, apps, icons and buttons from the TV through `SetupProvider` (`content query/read/insert`, guarded by DUMP).
 That provider is a contract: add to it, bump `SetupProvider.API`, never break what's there. Remote buttons are pref
 `keys` (`KEY=package`, KEY a keycode name or number), defaulting to `RemoteKeys.APP_KEYS`.
+Its first screen asks for the kind of TV. An LG gets steps to follow (`Lg`), taken from the READMEs of afnon-webos and afnon-lg: when
+those change, change them here.
 `--es screen <name>` opens any installer screen with sample data (debug builds); CI screenshots them.
 
 ## TCL specifics

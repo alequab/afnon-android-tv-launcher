@@ -20,15 +20,15 @@ import java.util.List;
  *
  * <p>This fork's installer: Afnon from the fork's releases (alequab), as afnon-live.apk (with the live Makkah and
  * Madinah player) or afnon.apk, from the stable channel (releases/latest) or the dev channel (the newest release or
- * pre-release, "v0.9.0.2-dev.3"), the same two channels as Afnon's own updates.
+ * pre-release, "v0.9.0.2-dev.3"), the same two channels as Afnon's own updates. Or the Afnon it is built on, egyjs's:
+ * afnon.apk from egyjs's latest release.
  */
 final class Setup {
     private Setup() {}
 
     static final String PACKAGE = "tv.afnon.home";
-    private static final String REPO = "alequab/afnon-android-tv-launcher";
-    private static final String LATEST = "https://github.com/" + REPO + "/releases/latest";
-    private static final String RAW = "https://raw.githubusercontent.com/" + REPO + "/";
+    /** Where Afnon for Android TV comes from: this fork, or egyjs's own. */
+    static final String FORK = "alequab/afnon-android-tv-launcher", ORIGINAL = "egyjs/afnon-android-tv-launcher";
     /** The clean catalogue isn't the fork's: egyjs's main keeps it fresh from cleanyourtv. */
     private static final String CATALOG = "https://raw.githubusercontent.com/egyjs/afnon-android-tv-launcher/main/tools/clean-catalog.tsv";
 
@@ -36,9 +36,9 @@ final class Setup {
     static String asset(boolean live) { return live ? "afnon-live.apk" : "afnon.apk"; }
 
     /** The tag to install: the latest release, or on the dev channel the newest release or pre-release with the file. */
-    static String tag(boolean dev, String asset) {
-        if (!dev) return latestTag();
-        String list = fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=20");
+    static String tag(String repo, boolean dev, String asset) {
+        if (!dev) return latestTag(repo);
+        String list = fetch("https://api.github.com/repos/" + repo + "/releases?per_page=20");
         return list == null ? null : newestTag(list, asset);
     }
 
@@ -123,8 +123,8 @@ final class Setup {
             + "?|appops get tv.afnon.home REQUEST_INSTALL_PACKAGES | grep -q allow\n";
 
     /** The setup steps for that release; never empty. */
-    static List<Step> steps(String tag) {
-        String text = tag == null ? null : fetch(RAW + tag + "/tools/setup-steps.txt");
+    static List<Step> steps(String repo, String tag) {
+        String text = tag == null ? null : fetch("https://raw.githubusercontent.com/" + repo + "/" + tag + "/tools/setup-steps.txt");
         List<Step> steps = parseSteps(text);
         return steps.isEmpty() ? parseSteps(FALLBACK_STEPS) : steps;
     }
@@ -182,10 +182,18 @@ final class Setup {
 
     interface Progress { void on(long done, long total); }
 
+    /**
+     * Whether the TV refused an install because its own Afnon must go first: signed with another key, or, as Android checks
+     * that before the key, with a higher version number (this fork's are higher than egyjs's).
+     */
+    static boolean mustReplace(String result) {
+        return result.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") || result.contains("INSTALL_FAILED_VERSION_DOWNGRADE");
+    }
+
     /** The latest release's tag ("v0.5"), from where releases/latest redirects; null if GitHub can't be reached. */
-    static String latestTag() {
+    static String latestTag(String repo) {
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL(LATEST).openConnection();
+            HttpURLConnection c = (HttpURLConnection) new URL("https://github.com/" + repo + "/releases/latest").openConnection();
             c.setInstanceFollowRedirects(false);
             c.setRequestMethod("HEAD");
             c.setConnectTimeout(15_000);
@@ -200,10 +208,10 @@ final class Setup {
     }
 
     /** Downloads that release's file into {@code dir} and checks it is a whole APK (a zip). */
-    static File download(File dir, String tag, String asset, Progress progress) throws IOException {
+    static File download(File dir, String repo, String tag, String asset, Progress progress) throws IOException {
         File part = new File(dir, "afnon.apk.part");
         File apk = new File(dir, "afnon.apk");
-        HttpURLConnection c = (HttpURLConnection) new URL("https://github.com/" + REPO + "/releases/download/" + tag + "/" + asset).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL("https://github.com/" + repo + "/releases/download/" + tag + "/" + asset).openConnection();
         c.setConnectTimeout(20_000);
         c.setReadTimeout(30_000);
         try {

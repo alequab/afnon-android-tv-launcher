@@ -3,6 +3,7 @@ package tv.afnon.installer;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -11,6 +12,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -176,6 +178,42 @@ final class Ui {
         t.setBackground(round(LAPIS_700, 8, c));
         t.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6));
         return t;
+    }
+
+    /** A web address to tap, or to read off and type on a computer. */
+    static TextView link(Context c, CharSequence s, View.OnClickListener open) {
+        TextView t = latin(text(c, s, GOLD_400, 13, medium));
+        t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        t.setPadding(dp(c, 12), dp(c, 13), dp(c, 12), dp(c, 13));
+        GradientDrawable bg = round(LAPIS_700, 10, c);
+        pressable(t, bg, 0x33d8b46a);
+        t.setOnClickListener(open);
+        return t;
+    }
+
+    /** Commands for a computer: left to right in one width, as it shows them; held, they can be copied. */
+    static TextView command(Context c, CharSequence s) {
+        TextView t = latin(text(c, s, GOLD_200, 12, Typeface.MONOSPACE));
+        t.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
+        t.setBackground(round(LAPIS_900, 10, c));
+        t.setPadding(dp(c, 12), dp(c, 10), dp(c, 12), dp(c, 10));
+        t.setTextIsSelectable(true);
+        return t;
+    }
+
+    /** A one-line field for an address. */
+    static EditText field(Context c, int hint) {
+        EditText f = new EditText(c);
+        f.setHint(hint);
+        f.setHintTextColor(0x809fb0cc);
+        f.setTextColor(PLASTER);
+        f.setTextSize(16);
+        f.setTypeface(medium);
+        f.setSingleLine();
+        f.setBackground(round(LAPIS_900, 12, c));
+        f.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
+        latin(f);
+        return f;
     }
 
     /**

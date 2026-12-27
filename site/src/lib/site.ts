@@ -7,6 +7,8 @@ export const REPO = 'https://github.com/alequab/afnon-android-tv-launcher';
 /** Where this fork's code and its README are: its default branch still shows egyjs's. */
 export const SOURCE = `${REPO}/tree/tcl-live`;
 export const UPSTREAM = 'https://github.com/egyjs/afnon-android-tv-launcher';
+/** Afnon for LG TVs: an app for any of them, and the Home screen of a rooted one. */
+export const LG_LITE = 'https://github.com/alequab/afnon-webos', LG = 'https://github.com/alequab/afnon-lg';
 export const RELEASES = `${REPO}/releases`;
 export const APK = `${REPO}/releases/latest/download/afnon-live.apk`;
 export const APK_PLAIN = `${REPO}/releases/latest/download/afnon.apk`;
@@ -164,9 +166,15 @@ export const PAGES: Page[] = [
     },
     sections: {
       ar: [
+        { h: 'أيّ أفنون لتلفازك', items: [
+          'تلفاز أندرويد أو Google TV: هذا الاشتقاق، أو أفنون الأصلي من egyjs الذي بُني عليه.',
+          'تلفاز LG عادي بنظام \u2066webOS 5\u2069 أو أحدث: أفنون LG لايت، وهو تطبيق يُفتح على التلفاز.',
+          'تلفاز LG بعد الروت بنظام \u2066webOS 5\u2069 أو أحدث: أفنون LG، وهو الشاشة الرئيسية للتلفاز.',
+          'يسأل مثبّت الهاتف أولًا عن نوع التلفاز، ثم يعرض الخطوات الخاصة به.',
+        ], links: [{ label: 'هذا الاشتقاق', href: SOURCE }, { label: 'أفنون الأصلي من egyjs', href: UPSTREAM }, { label: 'أفنون LG لايت', href: LG_LITE }, { label: 'أفنون LG', href: LG }] },
         { h: 'التثبيت من الهاتف', p: ['أسهل طريقة، بلا حاسوب. مثبّت الهاتف بالعربية والإنجليزية والإندونيسية، ويُثبَّت على هاتف أندرويد (\u20668\u2069 أو أحدث) على شبكة الواي فاي نفسها التي عليها التلفاز، ثم تُتّبع شاشاته:'], ordered: true, items: [
           'التحضير: تشغيل خيارات المطوّر في التلفاز (الإعدادات ← تفضيلات الجهاز ← حول، ثم الضغط على «الإصدار» سبع مرات)، ثم تشغيل تصحيح USB أو التصحيح اللاسلكي من خيارات المطوّر.',
-          'اختيار النسخة: مع البث المباشر أو بدونه، والقناة الثابتة أو التجريبية.',
+          'اختيار النسخة: هذا الاشتقاق، مع البث المباشر أو بدونه، والقناة الثابتة أو التجريبية؛ أو أفنون الأصلي من egyjs.',
           'الاتصال: يظهر التلفاز وحده، ثم الموافقة على «السماح بتصحيح USB» فيه.',
           'التثبيت والإعداد: الملف وخطوات الإعداد، ثم المدينة والمفضلة وتنظيف التطبيقات المثبتة مسبقًا.',
         ], links: [{ label: 'تنزيل مثبّت الهاتف', href: INSTALLER, primary: true }] },
@@ -186,9 +194,15 @@ export const PAGES: Page[] = [
         ] },
       ],
       en: [
+        { h: 'Which Afnon for your TV', items: [
+          "Android TV or Google TV: this fork, or egyjs's original Afnon, which it is built on.",
+          'An ordinary LG TV with webOS 5 or newer: Afnon LG Lite, an app you open on the TV.',
+          "A rooted LG TV with webOS 5 or newer: Afnon LG, the TV's home screen.",
+          'The phone installer asks first which TV you have, then shows its steps.',
+        ], links: [{ label: 'This fork', href: SOURCE }, { label: "egyjs's original", href: UPSTREAM }, { label: 'Afnon LG Lite', href: LG_LITE }, { label: 'Afnon LG', href: LG }] },
         { h: 'From your phone', p: ['The easiest way, no computer. The phone installer is in Arabic, English and Indonesian. Install it on an Android phone (8 or later) on the same Wi-Fi as the TV, then follow its screens:'], ordered: true, items: [
           'Prepare: turn on Developer options on the TV (Settings → Device Preferences → About, then press Build seven times), then USB debugging or Wireless debugging in Developer options.',
-          'Which Afnon: with or without the live player, the Stable or Dev channel.',
+          "Which Afnon: this fork's, with or without the live player, the Stable or Dev channel; or egyjs's original.",
           'Connect: the TV shows up by itself; accept “Allow USB debugging?” on it.',
           'Install and set up: the APK and the setup steps, then the city, favourites and a cleanup of preloaded apps.',
         ], links: [{ label: 'Download the phone installer', href: INSTALLER, primary: true }] },

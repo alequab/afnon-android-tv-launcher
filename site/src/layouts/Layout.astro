@@ -2,7 +2,7 @@
 // One page of the preview: SEO head, header, the TV (slot), the page's text and the footer.
 import '../styles/base.css';
 import About from '../components/About.astro';
-import { APK, APK_PLAIN, INSTALLER, PAGES, RELEASES, REPO, SOURCE, UPSTREAM, BASE, href, type Page } from '../lib/site';
+import { APK, APK_PLAIN, INSTALLER, LG, LG_LITE, PAGES, RELEASES, REPO, SOURCE, UPSTREAM, BASE, href, type Page } from '../lib/site';
 import type { Lang } from '../lib/text';
 
 interface Props { lang: Lang; page: Page; image?: string }
@@ -19,13 +19,13 @@ const heading = page.title[lang].split(' · ').find((p) => p !== name) ?? page.t
 const L = ar
   ? { download: 'تنزيل أفنون (APK)', source: 'الشيفرة المصدرية على GitHub', screens: 'الشاشات', lang: 'English', skip: 'الانتقال إلى الشاشة',
       tvLabel: 'معاينة شاشة التلفاز', keys: 'الأسهم للتنقل · Enter موافق · Esc رجوع',
-      plain: 'دون البث المباشر', installer: 'مثبّت الهاتف', releases: 'الإصدارات', upstream: 'أفنون الأصلي من egyjs',
+      plain: 'دون البث المباشر', installer: 'مثبّت الهاتف', releases: 'الإصدارات', upstream: 'أفنون الأصلي من egyjs', lite: 'أفنون LG لايت', lg: 'أفنون LG',
       install: 'التثبيت', fork: 'اشتقاق alequab', skipText: 'الانتقال إلى النص', phone: 'المعاينة أوضح على شاشة أعرض أو بعد تدوير الهاتف.',
       qr: 'للتثبيت بلا حاسوب: امسح الرمز بهاتف أندرويد على شبكة الواي فاي نفسها التي عليها التلفاز، لتنزيل مثبّت الهاتف.', qrAlt: 'رمز QR لتنزيل مثبّت الهاتف',
       foot: 'مجاني ومفتوح المصدر (MIT). المعاينة لا ترسل أي بيانات، وإعداداتك تُحفظ في هذا المتصفح فقط.' }
   : { download: 'Download Afnon (APK)', source: 'Source on GitHub', screens: 'Screens', lang: 'العربية', skip: 'Skip to the screen',
       tvLabel: 'TV screen preview', keys: 'Arrows move · Enter is OK · Esc is Back',
-      plain: 'Without live', installer: 'Phone installer', releases: 'Releases', upstream: "egyjs's original Afnon",
+      plain: 'Without live', installer: 'Phone installer', releases: 'Releases', upstream: "egyjs's original Afnon", lite: 'Afnon LG Lite', lg: 'Afnon LG',
       install: 'Install', fork: "alequab's fork", skipText: 'Skip to the text', phone: 'The preview reads better on a wider screen, or with the phone turned sideways.',
       qr: 'No computer needed: scan the code with an Android phone on the same Wi-Fi as the TV to download the phone installer.', qrAlt: 'QR code to download the phone installer',
       foot: 'Free and open source (MIT). This preview sends no data; your settings stay in this browser.' };
@@ -123,7 +123,7 @@ const jsonLd = {
     <p class="sacred" lang="ar" dir="rtl">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا</p>
     <p>{L.foot}</p>
     <p><a href={APK}>{L.download}</a> · <a href={APK_PLAIN}>{L.plain}</a> · <a href={INSTALLER}>{L.installer}</a> · <a href={RELEASES}>{L.releases}</a></p>
-    <p><a href={SOURCE}>{L.source}</a> · <a href={UPSTREAM}>{L.upstream}</a></p>
+    <p><a href={SOURCE}>{L.source}</a> · <a href={UPSTREAM}>{L.upstream}</a> · <a href={LG_LITE}>{L.lite}</a> · <a href={LG}>{L.lg}</a></p>
   </footer>
 </body>
 </html>

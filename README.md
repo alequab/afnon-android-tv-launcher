@@ -57,8 +57,9 @@ No computer needed: scan the code with an Android phone on the same Wi-Fi as the
 
 ### التثبيت من الهاتف، والقناة التجريبية
 
-مثبّت الهاتف الخاص بهذا الاشتقاق هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)، وهو مع كل إصدار، وشاشاته بالعربية والإنجليزية والإندونيسية. خطواته خطوات المثبّت في الأسفل، وفي شاشته الأولى بطاقة «أيّ أفنون» فيها خياران:
+مثبّت الهاتف الخاص بهذا الاشتقاق هو [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)، وهو مع كل إصدار، وشاشاته بالعربية والإنجليزية والإندونيسية. يسألك أولًا عن نوع تلفازك. لتلفاز LG يعرض خطوات [أفنون LG لايت](https://github.com/alequab/afnon-webos) أو [أفنون LG](https://github.com/alequab/afnon-lg) ويرسلها إلى حاسوبك. ولتلفاز أندرويد خطواته خطوات المثبّت في الأسفل، وفي شاشة التجهيز بطاقة «أيّ أفنون» فيها هذه الخيارات:
 
+- **اشتقاق alequab أو الأصلي من egyjs**: الأصلي هو آخر إصدار لدى egyjs، وليس فيه الخياران التاليان.
 - **مع البث المباشر أو بدونه**: يثبّت `afnon-live.apk` أو `afnon.apk`.
 - **ثابتة أو تجريبية**: الثابتة تثبّت آخر إصدار. والتجريبية تثبّت أحدث نسخة اختبار (إصدار تمهيدي على GitHub، مثل `v0.12.0.2-dev.1`) قبل أن تصدر للجميع. ويضبط المثبّت أفنون على التلفاز على القناة نفسها.
 
@@ -157,9 +158,12 @@ never from egyjs's releases.
 
 This fork's phone installer is
 [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk),
-which comes with every release and is in Arabic, English and Indonesian. It follows the same steps as the installer below, and
-its first screen adds a **Which Afnon** card with two choices:
+which comes with every release and is in Arabic, English and Indonesian. It asks first which TV you have. For an LG TV it shows
+the steps for [Afnon LG Lite](https://github.com/alequab/afnon-webos) or [Afnon LG](https://github.com/alequab/afnon-lg) and sends
+them to your computer. For an Android TV it follows the same steps as the installer below, and its Prepare screen adds a
+**Which Afnon** card with these choices:
 
+- **alequab's fork or egyjs's original**: the original is egyjs's latest release. It has neither of the next two choices.
 - **With or without live**: it installs `afnon-live.apk` or `afnon.apk`.
 - **Stable or Dev**: Stable installs the latest release. Dev installs the newest test build (a GitHub pre-release such
   as `v0.12.0.2-dev.1`) before everyone gets it. The installer sets Afnon on the TV to the same channel.
@@ -318,19 +322,19 @@ nothing from other sites except the station's stream when you press Play, and ke
 No computer needed. Install [`afnon-installer.apk`](https://github.com/alequab/afnon-android-tv-launcher/releases/latest/download/afnon-installer.apk)
 on an Android phone (8 or later) on the same Wi-Fi as the TV, open it and follow the screens:
 
-1. **Prepare.** How to turn on Developer options and USB debugging (or Wireless debugging) on the TV, and which Afnon to
-   install: with or without live, stable or dev.
+1. **Prepare.** Pick Android TV. Then: how to turn on Developer options and USB debugging (or Wireless debugging) on the TV, and
+   which Afnon to install: this fork's, with or without live, stable or dev, or egyjs's original.
 2. **Connect.** TVs on the Wi-Fi appear by themselves (mDNS for classic debugging, Wireless debugging's random
    port and the pairing port, and a sweep for port 5555); or type the address, with or without a port. Then accept
    "Allow USB debugging?" on the TV, or type the six-digit pairing code it shows.
-3. **Install.** The latest `afnon-live.apk` or `afnon.apk` from this fork's releases (skipped when the TV already has it),
+3. **Install.** The latest `afnon-live.apk` or `afnon.apk` from the releases of the Afnon you picked (skipped when the TV already has it),
    then the steps in [`tools/setup-steps.txt`](tools/setup-steps.txt) at that release's tag, the same file
    `tools/install.sh` runs.
 4. **Make it yours.** The city and prayer settings, up to six favourites (with the TV's own app icons) and a
    cleanup: ads, tracking and preloaded apps, turned off (never uninstalled) from
    [`tools/clean-catalog.tsv`](tools/clean-catalog.tsv), with an undo.
 
-The installer keeps no copies of what can change. The APK and the setup steps come from this fork, the cleanup list from
+The installer keeps no copies of what can change. The APK and the setup steps come from the repo of the Afnon you picked, the cleanup list from
 egyjs's repo, which refreshes it every week, and the cities and apps from Afnon on the TV (`SetupProvider`). So a new Afnon
 release needs no new installer. Source in `installer/` (plain Java, an ADB client library and Conscrypt for TLS).
 
@@ -487,7 +491,7 @@ app/src/main/java/tv/afnon/home/
   Live                The live player from Makkah and Madinah (only on the tcl-live branch)
   Screen              What the screens share: fonts, layout, the lists, the pause before a stray key counts
   PrayerDay, Prefs, Reminders, Adhans, Text, Tokens, Ui …
-installer/            The phone app that installs and sets up Afnon over ADB (Finder, Adb, Tv, Setup, Personalise)
+installer/            The phone app that installs and sets up Afnon over ADB (Finder, Adb, Tv, Setup, Personalise), and shows an LG TV's steps (Lg)
 tools/setup-steps.txt What Afnon needs after install: one list for install.sh and the phone installer
 tools/clean-catalog.tsv  The cleanup list, built weekly from cleanyourtv by tools/gen-clean-catalog.py
 tools/pack-sounds.py  Packs the spoken lines for a release without changing a sample
