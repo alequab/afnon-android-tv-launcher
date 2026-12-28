@@ -26,7 +26,7 @@ Machine- and TV-specific details (TV address, adb path) live in `CLAUDE.local.md
   `Screen.durationUp`; a ° or sign in Arabic through `Text.ltr`.
 - Every list is `Screen.openChooser`. What comes up by itself (the call, Home's reminder) asks `Screen.stray` about each key and
   lights nothing for `Tokens.MOTION_KEY_PAUSE_MS`.
-- Indonesian is `TextId.java`. Most of this fork's own strings aren't in it yet and show in English.
+- Indonesian is `TextId.java`. Only What's new, station names and the fasting hadiths' meaning stay in English.
 - `docs/screenshots` are drawn by the app's own code on the maintainer's PC, with example apps and Cairo's times, not taken on the TV.
 
 ## Target device
