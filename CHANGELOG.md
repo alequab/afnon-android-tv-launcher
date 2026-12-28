@@ -21,10 +21,12 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
 - Indonesian: this fork's own features no longer show in English: the fasting reminders, the day in detail, the text size, turning
   the TV on for the adhan, updates and the clock that isn't set. The hadiths' meaning stays in English until it has a checked
   translation. The spoken reminder's row now names the words it says.
+- The website's preview: in Eastern digits a version has the same separator throughout (0.11.2 read «٠٫١١.٢»).
 
 ### Documentation
 - The README's Arabic list has every feature of the English one, and its permissions table the two for Wi-Fi. The documents say where
   to open an issue. The website tells of the days to Ramadan and of a second OK on Stop.
+- The README says what still shows in English when Afnon is in Indonesian. Tested TVs has the TCL C06 after a restart.
 
 ## [0.12.0.1] - 2026-12-27
 

@@ -66,8 +66,8 @@ Kotlin, no Compose. It has to stay smooth on a TV with under 2 GB of RAM, so:
 new string or city shows up there by itself. If you change a screen's layout, change its component in
 `site/src/screens/` too: `cd site && npm install && npm run dev`.
 
-Good fits: more cities and methods, the strings `TextId.java` doesn't have yet, accessibility of the call screen, more
-reciters with clear licences, other brands' screen-off modes.
+Good fits: more cities and methods, a native speaker's look at the Indonesian in `TextId.java`, accessibility of the call
+screen, more reciters with clear licences, other brands' screen-off modes.
 
 Not a fit: content feeds, ads, telemetry, account sign-ins, anything that phones home.
 
