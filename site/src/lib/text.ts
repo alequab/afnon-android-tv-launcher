@@ -121,7 +121,7 @@ export function makeText(lang: Lang, eastern = lang === 'ar') {
       d(ar ? (tomorrow ? 'غدًا ' : 'اليوم ') + time + ' · بالدقائق، حتى 30 قبله أو بعده'
         : (tomorrow ? 'Tomorrow ' : 'Today ') + time + ' · in minutes, up to 30 earlier or later'),
     /** A release's heading on the What's new page: «أفنون 0.5» / "Afnon 0.5", in the chosen digits. */
-    newsVersion: (version: string) => (ar ? 'أفنون ' : 'Afnon ') + (eastern ? d(version).replace('.', '٫') : version),
+    newsVersion: (version: string) => (ar ? 'أفنون ' : 'Afnon ') + (eastern ? d(version).replaceAll('.', '٫') : version),
     roomButton: (set: boolean) =>
       ar ? (set ? 'تغيير اتجاه الغرفة' : 'حدّد اتجاه الغرفة') : set ? 'Change room direction' : 'Set room direction',
   };

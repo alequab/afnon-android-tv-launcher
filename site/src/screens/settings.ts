@@ -32,7 +32,7 @@ export const sectionName = (t: Text, i: number) =>
 /** Text.updateHelp before a check: the version (What's new's top group, as in the release) and what OK does. */
 function updateHelp(t: Text) {
   const v = (newsJson as Record<string, string[][]>)[t.lang][0][0];
-  const now = t.eastern ? t.d(v).replace('.', '٫') : v;
+  const now = t.eastern ? t.d(v).replaceAll('.', '٫') : v;
   return t.ar ? `الإصدار ${now}${t.d(' · ')}يتحقق مرة يوميًا، ولا يُثبَّت شيء دون OK`
     : `Version ${now} · checks once a day, installs only on OK`;
 }
