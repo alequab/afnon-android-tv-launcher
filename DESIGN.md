@@ -351,16 +351,20 @@ Mistakes made once on this launcher, each now a check before any UI change ships
   words in a fixed order, never overlap. The screensaver's clock broke the same way: 10:00 م and 10:49 PM took two lines
   and pushed the last line out (`Screen.fit` now).
 - **Look on the 720p TCL, not only the 1080p render.** The tag pressing on the prayer name showed only on the panel.
-- **Sweep, don't spot-check.** Arabic, English and Eastern digits; winter and summer; morning, inside each forbidden
+- **Sweep, don't spot-check.** Arabic, English, Indonesian and Eastern digits; winter and summer; morning, inside each forbidden
   time and night (pc-tests/render.ps1 in the local tools). One clock time hides most collisions.
 - **Labels never touch.** Anything placed by code (labels on a curve or a band) is checked against the header, the
   other labels, their ticks and the safe edges; it moves to the next free place, with a leader when it moved.
 - **Long text gets a plan.** A reason beside a column shrinks to the 20px floor, then wraps; a tile name stays on one
   line (re-check after any icon or padding change: bigger icons cut «كل التطبيقا…» and Arabic dots).
+  In the day in detail a row's name has 400px before its reason, and `AuditDayTest` doesn't see those rows: after a change of
+  words draw every page in every language.
 - **Lists end above the hint line.** A long section steps its rows closer rather than running into the hints.
 - **Gold means focus, always.** Nothing opens already gold (the day screen opened on a gold window), and an "on"
   switch is plaster. When focus stops being the default, check the ink on current.fill (it was dark on dark).
 - **Amiri needs room.** Its tall line squeezes small boxes; compact cells set Eastern digits in Alexandria.
+  What stands under a large number goes in a column with `Screen.lineHeight`, as on Home: at a fixed height Amiri's digits
+  reached it (the small Home beside the colours).
 - **Arabic tails need a box.** A final ي hangs its dots below the font's descent and the text view clips them;
   `Screen.lineHeight` and `Screen.tails` leave room. Look at «في», «الليلي», «الهجري». Marks above need it too, and a card with
   padding cuts what reaches into it (`setClipToPadding(false)`): look at «القرّاء», «القرآن» at full size.

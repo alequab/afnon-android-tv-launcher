@@ -14,7 +14,8 @@ Machine- and TV-specific details (TV address, adb path) live in `CLAUDE.local.md
   merge into `tcl-live`. Each branch keeps its own `Updates.ASSET` (`afnon.apk`, `afnon-live.apk`).
 - Versions come from `app/build.gradle`: `egyjsVersion` + `ours`. A plain build is `-dev.0`, `-PafnonDev=N` a test
   build, `-PafnonStable` the release. `gh.md` describes egyjs's releases, not this fork's.
-- After a stable release raise `ours`; on GitHub keep at most one dev pre-release.
+- A stable release puts its group on top of `Text.news()` (Settings → What's new), in Arabic and English and in plain strings, which
+  the web preview reads. After it raise `ours`; on GitHub keep at most one dev pre-release.
 - Speed: nothing that hasn't changed is set again on the once-a-second tick (`Screen.show`, `renderCountdown`), and Home asks
   other apps' names only when it must. Android opens each app's file for them.
 - PRs to egyjs start from `upstream/main`, never from these branches.

@@ -53,6 +53,7 @@ nothing has changed since:
 - It lacks TCL's remapping feature (`com.tcl.software.tinput_shortcut_config`), so the service filters keys there, unlike on the 55P7K.
 - It keeps no time through a power cut: the clock starts at 1 January until the internet sets it. Afnon says so.
 - Standby suspends the whole TV, so Afnon can't turn it on for the adhan.
+- After a restart on 28 December 2026 (0.12.0.1), Home, the remote buttons service and the screensaver came back by themselves.
 - Not checked yet: the remote's app buttons (YouTube, Settings, Inputs), holding Volume, a double press on the call's Stop,
   favourites as icons only, and the day in detail.
 

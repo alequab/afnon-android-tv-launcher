@@ -44,7 +44,7 @@ No computer needed: scan the code with an Android phone on the same Wi-Fi as the
 - **شاشة التوقف** أكبر بالخُمس، ولا يغلقها خيار «افتح أفنون عند تشغيل التلفاز».
 - وقبلها: تشغيل التلفاز للأذان، و«أوشك وقت الصلاة على الانتهاء» بصوت لطفي خميس، واسم شبكة الواي فاي دون تشغيل الموقع.
 
-هذه الزيادات بالعربية والإنجليزية. وفي الإندونيسية يظهر أكثرها بالإنجليزية، ما عدا البث المباشر.
+هذه الزيادات بالعربية والإنجليزية. وإذا كانت لغة أفنون الإندونيسية، يظهر أكثرها في الإصدار ‏0.12.0.1 بالإنجليزية، ما عدا البث المباشر. وفي الإصدار التالي تظهر كلها بالإندونيسية، إلا الأحاديث والأقوال المنقولة في تذكير الصيام، فتبقى ترجمتها بالإنجليزية.
 
 | | |
 |---|---|
@@ -141,7 +141,8 @@ No computer needed: scan the code with an Android phone on the same Wi-Fi as the
 - Earlier: turning the TV on for the adhan, the spoken «أوشك» before a prayer's time ends (Lutfi Khamis's voice),
   and the Wi-Fi name without Location.
 
-These additions are in Arabic and English. When Afnon is in Indonesian, most of them still show in English. Live is translated.
+These additions are in Arabic and English. When Afnon is in Indonesian, most of them show in English in 0.12.0.1, except Live. In the next
+version they are all in Indonesian. Only the hadiths and sayings quoted in the fasting reminders keep their English translation.
 
 | | |
 |---|---|
