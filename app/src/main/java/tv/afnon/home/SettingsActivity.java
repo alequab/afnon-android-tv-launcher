@@ -1185,16 +1185,22 @@ public class SettingsActivity extends Screen {
         arch.setGravity(Gravity.CENTER);
         shape(arch, 0, Tokens.GOLD_400_60, 2, 36, 176, 904, 440, 72);
 
+        // One under the other, as on Home: Amiri's digits are taller than Marcellus's.
+        LinearLayout when = new LinearLayout(this);
+        when.setOrientation(LinearLayout.VERTICAL);
         TextView clock = text(numbers, 88, Tokens.PLASTER_100);
         clock.setText(displayTime(now, 0.4f));
-        clock.setIncludeFontPadding(false);
-        place(clock, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        when.addView(clock);
         TextView date = text(ui400, 26, Tokens.PLASTER_100);
         date.setText(t.d(hijri(day) + t.sep() + t.city()));
-        place(date, Tokens.COURT_X, 152, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        when.addView(date);
         TextView gdate = text(ui400, 24, Tokens.MIST_400);
         gdate.setText(gregorian(now));
-        place(gdate, Tokens.COURT_X, 200, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        when.addView(gdate);
+        ((LinearLayout.LayoutParams) date.getLayoutParams()).topMargin = Ui.ipx(6);
+        ((LinearLayout.LayoutParams) gdate.getLayoutParams()).topMargin = Ui.ipx(6);
+        lineHeight(clock, 1f);
+        place(when, Tokens.COURT_X, 56, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         for (int i = 0; i < 3; i++) shape(new View(this), Tokens.LAPIS_800, Tokens.LINE_SOFT, 2, 36, Tokens.COURT_X + Tokens.COURT_W - 72 - i * 92, 56, 72, 72);
 
         float cw = (Tokens.COURT_W - 5 * 12) / 6f;
@@ -1211,6 +1217,8 @@ public class SettingsActivity extends Screen {
             fit(at, 40, 24, Ui.px(cw - 40));
             cell.addView(name);
             cell.addView(at);
+            lineHeight(at, 1.1f);
+            cell.setClipChildren(false);
             shape(cell, current ? Tokens.CURRENT_FILL : next ? 0 : Tokens.LAPIS_800, next ? Tokens.GOLD_400 : 0, next ? 3 : 0,
                 Tokens.RADIUS_CELL, Tokens.COURT_X + i * (cw + 12), 290, cw, 146);
         }

@@ -11,7 +11,8 @@ import java.util.Map;
  * Bahasa Indonesia. Every interface string of {@link Text}, overridden; layout, fonts and letter-spacing are
  * English's (left to right, Latin script). Prayer and Hijri month names follow Kemenag/KBBI spelling (Subuh, Zuhur,
  * Asar, Magrib, Isya; Muharam … Zulhijah). Settings → What's new stays in English ({@link Text#news()}), and so do
- * radio stations, reciters and adhan voices, which carry their own names, and the screensaver's verse translation.
+ * radio stations, reciters and adhan voices, which carry their own names, the screensaver's verse translation, and the
+ * hadiths and the scholar's words on fasting ({@link Text#fastVirtue}, {@link Text#fastBothSource}).
  */
 final class TextId extends Text {
 
@@ -292,7 +293,7 @@ final class TextId extends Text {
     @Override String remindHelp() { return "Di Beranda dan di atas video"; }
     @Override String[] remindChoices() { return new String[] {"5 mnt", "10 mnt", "15 mnt", "20 mnt", "30 mnt", "Mati"}; }
     @Override String remindVoiceRow() { return "Pengingat suara"; }
-    @Override String remindVoiceHelp() { return "Mengucapkan «اقترب موعد صلاة …» bersama pengingat"; }
+    @Override String remindVoiceHelp() { return "Mengucapkan «حان الآن موعد صلاة …» bersama pengingat"; }
     @Override String announceRow() { return "Umumkan masuk waktu"; }
     @Override String announceHelp() { return "Mengucapkan «حان الآن موعد صلاة …» saat azan salat itu dimatikan"; }
     @Override String adhanRow() { return "Azan"; }
@@ -420,4 +421,151 @@ final class TextId extends Text {
     }
 
     @Override String hijriSuffix() { return " H"; }
+
+    // ---------------------------------------------------------------- Only in this fork
+
+    @Override String hintAllApps() { return "▼  Semua aplikasi"; }
+    @Override String hintOkClose() { return "OK  Tutup"; }
+    @Override String adhanPill(CharSequence time) { return d("Azan " + time); }
+
+    @Override String clockWrongTitle() { return "Jam TV belum diatur"; }
+    @Override String clockWrongBody() {
+        return "Karena itu jadwal salat dan azan dijeda sampai jam diatur. TV mengaturnya sendiri saat tersambung ke internet, atau atur sendiri di Tanggal & waktu.";
+    }
+    @Override String clockSet() { return "Atur tanggal & waktu"; }
+
+    // Fasting reminders
+    @Override String fastLabel() { return "PENGINGAT PUASA"; }
+    private static String fastName(int kind, int hijriDay) {
+        switch (kind) {
+            case Fasts.WHITE_DAYS: return "Ayyamul Bidh ke-" + (hijriDay - 12);
+            case Fasts.DHUL_HIJJAH: return "Puasa " + hijriDay + " Zulhijah";
+            case Fasts.ARAFAH: return "Puasa Arafah";
+            case Fasts.TASUA: return "Puasa Tasua";
+            case Fasts.ASHURA: return "Puasa Asyura";
+            case Fasts.SHAWWAL: return "Enam hari Syawal";
+            case Fasts.MONDAY: return "Puasa Senin";
+            default: return "Puasa Kamis";
+        }
+    }
+    @Override String fastTitle(int kind, int hijriDay) { return d("Besok: " + fastName(kind, hijriDay)); }
+    @Override String fastDetail(int kind, int hijriDay) {
+        switch (kind) {
+            case Fasts.DHUL_HIJJAH: return d("Hari ke-" + hijriDay + " dari 9, berakhir dengan hari Arafah");
+            case Fasts.ARAFAH: return "Bagi yang tidak berhaji";
+            case Fasts.TASUA: return "Asyura pada hari berikutnya";
+            case Fasts.SHAWWAL: return "Enam hari, berurutan atau terpisah, hingga akhir Syawal";
+            default: return null;
+        }
+    }
+    @Override String fastSource(int kind) {
+        switch (kind) {
+            case Fasts.WHITE_DAYS:
+            case Fasts.THURSDAY: return "HR. Tirmidzi";
+            case Fasts.DHUL_HIJJAH: return "HR. Bukhari";
+            default: return "HR. Muslim";
+        }
+    }
+    @Override String fastHome(int kind, int hijriDay, String weekday, boolean tomorrow) {
+        boolean weekly = kind == Fasts.MONDAY || kind == Fasts.THURSDAY || weekday.isEmpty();
+        String wd = weekday.length() > 3 ? weekday.substring(0, 3) : weekday;
+        return d(fastName(kind, hijriDay)) + (tomorrow ? (weekly ? " besok" : " besok, " + wd) : " hari ini");
+    }
+    @Override String fastBoth(String weekday) { return "Juga hari " + weekday + ": satu puasa, dua niat"; }
+    @Override String fastChip() { return "Pengingat puasa"; }
+    @Override String fastRow() { return "Pengingat puasa"; }
+    @Override String fastHelp() { return "Setelah tiap salat sebelumnya; Senin dan Kamis setelah Magrib"; }
+    @Override String[] fastSwitches() {
+        return new String[] {"Ayyamul Bidh (13, 14, 15)", "Awal Zulhijah (1 sampai 8)", "Hari Arafah", "Tasua", "Asyura",
+                             "Enam hari Syawal", "Senin dan Kamis"};
+    }
+    @Override String fastValue(int on, int all) {
+        if (on == 0) return wakeOff();
+        return on == all ? "Semua" : d(on + " dari " + all);
+    }
+
+    // Turning the TV on, and what opens then
+    @Override String wakeRow() { return "Nyalakan TV untuk azan"; }
+    @Override String wakeHelp() { return "TV menyala sendiri dari siaga untuk memutar azan"; }
+    @Override String wakeBlocked() { return "Tidak berfungsi: Android memblokir alarm Afnon"; }
+    @Override String wakeOff() { return "Mati"; }
+    @Override String wakeAll() { return "Semua salat"; }
+    @Override String[] wakePrayers() { return new String[] {"Subuh", "Zuhur / Jumat", "Asar", "Magrib", "Isya"}; }
+    @Override String homeOnWakeRow() { return "Buka Afnon saat TV dinyalakan"; }
+    @Override String homeOnWakeHelp() { return "Salat berikutnya tampil dulu, bukan aplikasi terakhir"; }
+
+    // Screen and text size
+    @Override String screenSizeRow() { return "Ukuran layar"; }
+    @Override String screenSizeHelp() { return "Diagonalnya dalam inci, seperti di kotak TV"; }
+    @Override String screenSizeDetected(int inches) { return d("Menurut TV " + inches + "″; ubah jika keliru"); }
+    @Override String distanceRow() { return "Jarak duduk"; }
+    @Override String distanceHelp() { return "Dari layar, kira-kira"; }
+    @Override String textSizeRow() { return "Ukuran teks"; }
+    @Override String sizeRow() { return "Ukuran layar dan teks"; }
+    @Override String sizeHelp() { return "Ukuran teks disarankan dari layar dan jarak duduk Anda"; }
+    @Override String homePreview() { return "Pratinjau Beranda"; }
+    @Override String[] textSizes() { return new String[] {"Normal", "Besar", "Terbesar"}; }
+    @Override String textSizeHelp(String suggested) { return "Saran untuk layar dan jarak ini: " + suggested; }
+
+    // Updates
+    @Override String channelRow() { return "Saluran pembaruan"; }
+    @Override String[] channels() { return new String[] {"Stabil", "Dev"}; }
+    @Override String channelHelp(boolean dev, String current) {
+        if (dev) return "Termasuk versi uji, sebelum dirilis untuk semua";
+        if (current != null && current.contains("-dev.")) return "Ini versi uji; rilis stabil berikutnya menggantikannya";
+        return "Hanya rilis yang sudah selesai";
+    }
+    @Override String updateOffer(String latest) { return "Versi " + version(latest) + " tersedia"; }
+    @Override String updateWhere() { return "Dari tombol pembaruan di Beranda, atau Pengaturan"; }
+    @Override String updateChip(String latest) { return "Perbarui " + version(latest); }
+    @Override String updateNow() { return "Perbarui sekarang"; }
+    @Override String updateLater() { return "Nanti"; }
+    @Override String updateDownloading(int percent) { return d("Mengunduh " + percent) + (eastern ? "٪" : "%"); }
+    @Override String updateInstalling() { return "Memasang…"; }
+
+    /** The day in detail, by {@link Text#day}'s keys. A key that isn't here is the same in every language: the hadiths, in Arabic. */
+    private static final Map<String, String> DAY = new HashMap<>();
+    static {
+        String[][] rows = {
+            {"title", "Rincian hari ini"}, {"open", "Rincian hari"},
+            {"fajr", "Waktu Subuh"}, {"fajr.why", "Dari terbit fajar sadik hingga matahari terbit"},
+            {"afterFajr", "Terlarang usai salat Subuh"}, {"afterFajr.why", "Tidak ada salat sunah usai salat Subuh hingga terbit"},
+            {"sunrise", "Terlarang saat terbit"},
+            {"sunrise.why", "Dari terbit hingga matahari setinggi tombak · ≈ 15 mnt, perkiraan Ibnu Utsaimin"},
+            {"duha", "Duha"}, {"duha.why", "Tidak ada salat wajib; salat sunah boleh"},
+            {"zenith", "Terlarang saat istiwa"},
+            {"zenith.why", "Saat matahari tepat di puncak hingga tergelincir · ≈ 10 mnt, perkiraan Ibnu Utsaimin"},
+            {"dhuhr", "Waktu Zuhur"}, {"dhuhr.why", "Dari matahari tergelincir hingga masuk Asar"},
+            {"asr", "Asar · waktu ikhtiyar"}, {"asr.why", "Kerjakan sebelum matahari menguning"},
+            {"afterAsr", "Terlarang usai salat Asar"}, {"afterAsr.why", "Tidak ada salat sunah usai salat Asar hingga terbenam"},
+            {"yellow", "Asar · waktu darurat"},
+            {"yellow.why", "Waktu terlarang: Asar jangan ditunda ke sini tanpa uzur · mulai saat matahari setinggi tombak, ≈ 15 mnt"},
+            {"maghrib", "Waktu Magrib"}, {"maghrib.why", "Dari matahari terbenam hingga hilangnya syafak"},
+            {"isha", "Isya · waktu ikhtiyar"}, {"isha.why", "Hingga tengah malam"},
+            {"ishaNeed", "Isya · waktu darurat"}, {"ishaNeed.why", "Tengah malam hingga Subuh: hanya jika ada uzur"},
+            {"src.afterFajr", "Bukhari 586"}, {"src.afterAsr", "Bukhari 586"}, {"src.lastThird", "Bukhari 1145"},
+            {"s.duha", "Duha"}, {"s.dhuhr", "Zuhur"}, {"s.asr", "Ikhtiyar"}, {"s.maghrib", "Magrib"},
+            {"s.isha", "Isya · ikhtiyar"}, {"s.ishaNeed", "Darurat"}, {"s.fajr", "Subuh"},
+            {"half", "Tengah malam"}, {"lastThird", "Sepertiga akhir"}, {"lastThird.row", "Sepertiga malam terakhir"},
+            {"lastThird.why", "Waktu salat malam"},
+            {"c.sunrise", "Terbit"}, {"c.zenith", "Istiwa"}, {"c.yellow", "Menguning"},
+            {"sunUp", "Matahari naik"}, {"yellowing", "Menguning"}, {"zenithMark", "Istiwa"}, {"pageDuha", "Terbit & Duha"},
+            {"chosen", "Waktu ikhtiyar"}, {"need", "Waktu darurat"}, {"needForbidden", "Darurat · terlarang"},
+            {"left", "sisa %s"}, {"until", "hingga %s"}, {"from", "dari %s"}, {"passed", "Sudah lewat hari ini"},
+            {"nowAt", "Kini %s"}, {"leftUntil", "lagi, hingga %s"},
+            {"r.now", "Kini terlarang, %s, hingga %s"}, {"r.next", "Kini tidak terlarang · berikutnya %s, %s"},
+            {"r.afterFajr", "usai salat Subuh"}, {"r.sunrise", "saat terbit"}, {"r.zenith", "saat istiwa"},
+            {"r.afterAsr", "usai salat Asar"}, {"r.yellow", "saat menguning"},
+            {"look0", "Setengah lingkaran"}, {"look1", "Satu per satu"}, {"look2", "Pita hari"},
+            {"hintLook", "OK  Tampilan berikutnya: %s"}, {"hintMoveLR", "◀ ▶  Pindah"},
+            {"hintPrayer", "◀ ▶  Salat sebelum dan sesudahnya"}, {"hintBack", "Kembali  Jadwal hari ini"},
+            {"hintNow", "Kembali  Kini"}, {"hintDetails", "Rincian hari: waktu terlarang dan ikhtiyar"},
+        };
+        for (String[] r : rows) DAY.put(r[0], r[1]);
+    }
+    @Override String day(String key, String... arg) {
+        String s = DAY.get(key);
+        if (s == null) return super.day(key, arg);
+        return d(arg.length > 0 ? String.format(Locale.US, s, (Object[]) arg) : s);
+    }
 }

@@ -9,12 +9,18 @@ All notable changes to Afnon. Versions match `versionName` in `app/build.gradle`
   (a rooted one), with the TV's address and the newest version already in the commands, and sends them to your computer.
 - The phone installer can put egyjs's original Afnon on an Android TV too (**Which Afnon**).
 - The website's install page and footer link to all four versions of Afnon.
+- Settings → What's new lists this fork's versions too, from 0.9.0.1.
 
 ### Fixed
 - The phone installer: what scrolls stays between the stages and the buttons. In 0.12.0.1 a long page, the first one too, showed
   under the buttons. The installer in that release was replaced with this one (1.2.0) the same evening.
 - The phone installer in Arabic: «مواقيت الصلاة في القاهرة» (it read «لـالقاهرة»), and the ticks on the last page stand clear of their
   words. In Indonesian the stage bars are level.
+- Settings → Colours: with Eastern digits the small Home's clock no longer touches the date, and the prayers' names sit inside their
+  cells.
+- Indonesian: this fork's own features no longer show in English: the fasting reminders, the day in detail, the text size, turning
+  the TV on for the adhan, updates and the clock that isn't set. The hadiths' meaning stays in English until it has a checked
+  translation. The spoken reminder's row now names the words it says.
 
 ### Documentation
 - The README's Arabic list has every feature of the English one, and its permissions table the two for Wi-Fi. The documents say where
